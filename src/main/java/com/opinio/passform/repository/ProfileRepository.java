@@ -16,4 +16,6 @@ public interface ProfileRepository extends JpaRepository<Profile, UUID> {
 	// 남의 프로필은 없는 것과 같다(AC2).
 	Optional<Profile> findByIdAndUserId(UUID id, UUID userId);
 
+	long countByUserId(UUID userId);
+
 }

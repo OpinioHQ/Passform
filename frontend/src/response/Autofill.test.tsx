@@ -525,6 +525,7 @@ describe('프로필 화면 (AC3, AC5)', () => {
   it('프로필을 추가한다', async () => {
     await openLive('/me/profile', profileServer([]));
     fireEvent.click(await screen.findByRole('button', { name: '프로필 추가' }));
+    fireEvent.click(await screen.findByRole('button', { name: '개인' }));
     fireEvent.change(await field('프로필 이름'), { target: { value: ' 학교 ' } });
     fireEvent.change(await field('이름'), { target: { value: '김가상' } });
     fireEvent.change(await field('주소'), { target: { value: '가상로 1' } });
@@ -539,6 +540,7 @@ describe('프로필 화면 (AC3, AC5)', () => {
   it('프로필 이름이 없으면 보내지 않는다', async () => {
     await openLive('/me/profile', profileServer([]));
     fireEvent.click(await screen.findByRole('button', { name: '프로필 추가' }));
+    fireEvent.click(await screen.findByRole('button', { name: '개인' }));
     fireEvent.click(await screen.findByRole('button', { name: '저장' }));
 
     expect(await screen.findByText('프로필 이름을 입력해 주세요.')).toBeTruthy();
@@ -578,6 +580,7 @@ describe('프로필 화면 (AC3, AC5)', () => {
       ),
     );
     fireEvent.click(await screen.findByRole('button', { name: '프로필 추가' }));
+    fireEvent.click(await screen.findByRole('button', { name: '학교' }));
     fireEvent.change(await field('프로필 이름'), { target: { value: '학교' } });
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
 
@@ -642,6 +645,7 @@ describe('코드 검토 반영', () => {
       ),
     );
     fireEvent.click(await screen.findByRole('button', { name: '프로필 추가' }));
+    fireEvent.click(await screen.findByRole('button', { name: '개인' }));
     fireEvent.change(await field('프로필 이름'), { target: { value: '학교' } });
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
 

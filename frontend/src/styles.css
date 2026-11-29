@@ -2499,6 +2499,24 @@ textarea::placeholder {
 .profile-actions {
   margin-top: 18px;
 }
+/* 저장한 프로필 목록은 2열이다. 좁은 화면에서는 1열로 쌓는다. */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.profile-grid .profile-card {
+  max-width: none;
+}
+.profile-grid .profile-card + .profile-card {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .autofill-panel,
 .autofill-hint {
   margin: 14px 0;

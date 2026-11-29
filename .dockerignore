@@ -10,6 +10,7 @@ data
 docs
 evals
 load
+logs
 tests
 .claude
 .vscode

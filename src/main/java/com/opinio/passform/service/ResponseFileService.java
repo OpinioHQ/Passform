@@ -33,6 +33,8 @@ public class ResponseFileService {
 
 	private final SubmissionService submissions;
 
+	private final SubmitQueue queue;
+
 	private final ResponseChangeService changes;
 
 	private final StorageQuotaService quota;
@@ -43,9 +45,10 @@ public class ResponseFileService {
 
 	private final FileCleanup cleanup;
 
-	public ResponseFileService(SubmissionService submissions, ResponseChangeService changes, StorageQuotaService quota,
-			AttachmentTransactions transactions, FileStorage storage, FileCleanup cleanup) {
+	public ResponseFileService(SubmissionService submissions, SubmitQueue queue, ResponseChangeService changes,
+			StorageQuotaService quota, AttachmentTransactions transactions, FileStorage storage, FileCleanup cleanup) {
 		this.submissions = submissions;
+		this.queue = queue;
 		this.changes = changes;
 		this.quota = quota;
 		this.transactions = transactions;
@@ -56,7 +59,8 @@ public class ResponseFileService {
 	public SubmissionResult submit(SubmitCommand command, List<UploadedFile> files) {
 		UUID ownerId = submissions.checkBeforeUpload(command, questionIdsOf(files));
 		List<Inspected> inspected = inspect(files, Map.of(), 0, ownerId);
-		return withUploaded(command.formId(), inspected, stored -> submissions.submit(command, stored));
+		// 업로드는 줄 밖에서 하고, 잠금 안의 최종 판정과 저장만 같은 제작자의 줄을 선다(#183).
+		return withUploaded(command.formId(), inspected, stored -> queue.submit(ownerId, command, stored));
 	}
 
 	public EditedResponse edit(EditCommand command, List<UploadedFile> files) {

@@ -21,6 +21,7 @@ import com.opinio.passform.service.ResponseHistoryService.AttachmentItem;
 import com.opinio.passform.service.SubmissionResult;
 import com.opinio.passform.service.SubmissionService;
 import com.opinio.passform.service.SubmitCommand;
+import com.opinio.passform.service.SubmitQueue;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
@@ -37,6 +38,8 @@ public class SubmissionController {
 
 	private ExperienceSurveyService experience;
 
+	private SubmitQueue queue;
+
 	// 로그인 제출은 그 사용자의 응답이다(SPEC 5절 225행). 비로그인이면 null이고, 세션만 있고 User가 없으면 401이다.
 	public SubmissionController(SubmissionService submissions, CurrentUserService currentUser) {
 		this.submissions = submissions;
@@ -49,6 +52,12 @@ public class SubmissionController {
 		this.experience = experience;
 	}
 
+	// 같은 제작자의 제출을 DB 연결 밖에서 줄 세운다(#183). 앱 문맥에는 항상 있고, 제출 controller만 띄운 시험 문맥에만 없다.
+	@Autowired(required = false)
+	public void setQueue(SubmitQueue queue) {
+		this.queue = queue;
+	}
+
 	@PostMapping("/forms/{formId}/responses")
 	@ResponseStatus(HttpStatus.CREATED)
 	public Object submit(@PathVariable String formId, @Valid @RequestBody SubmissionRequest request) {
@@ -57,9 +66,9 @@ public class SubmissionController {
 			.map(answer -> new Answer(answer.questionId(), answer.value()))
 			.toList();
 		UUID id = parseFormId(formId);
-		SubmissionResult result = submissions.submit(new SubmitCommand(id, currentUser.findUserId().orElse(null),
-				request.formVersion(), answers, request.consentAgreed(), request.aiSummaryAgreed(),
-				request.draftResponseId()));
+		SubmitCommand command = new SubmitCommand(id, currentUser.findUserId().orElse(null), request.formVersion(),
+				answers, request.consentAgreed(), request.aiSummaryAgreed(), request.draftResponseId());
+		SubmissionResult result = queue == null ? submissions.submit(command) : queue.submit(command);
 		return withExperience(experience, id, SubmissionResponse.from(result));
 	}
 

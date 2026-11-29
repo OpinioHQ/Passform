@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -69,6 +70,12 @@ public class SubmissionService {
 		return submit(command, List.of());
 	}
 
+	// 제출 줄(SubmitQueue)을 고르려고 잠금 전에 제작자만 읽는다. 트랜잭션은 바로 끝난다. 판정은 submit이 다시 한다.
+	@Transactional(readOnly = true)
+	public Optional<UUID> ownerOf(UUID formId) {
+		return forms.findOwnerIdById(formId);
+	}
+
 	// 파일 없이 판정할 수 있는 것을 S3 업로드 전에 본다. 저장하지 않고 잠그지도 않는다. 제작자 ID를 돌려준다.
 	@Transactional(readOnly = true)
 	public UUID checkBeforeUpload(SubmitCommand command, Set<String> fileQuestionIds) {
@@ -85,6 +92,7 @@ public class SubmissionService {
 	}
 
 	// 잠금 안의 최종 판정과 저장. 파일은 이미 S3에 있고, 실패하면 호출자가 지운다.
+	// 요청 경로는 SubmitQueue로 같은 제작자의 줄을 먼저 잡은 뒤 부른다. 아래 DB 잠금은 다른 경로·다른 서버와의 정확성을 맡는다.
 	@Transactional
 	public SubmissionResult submit(SubmitCommand command, List<StoredFile> files) {
 		// 폼 행을 잠그므로 같은 폼의 제출은 한 번에 하나씩 인원을 세고 저장한다(AC85). 시각은 잠금을 얻은 뒤에 읽는다.
@@ -98,6 +106,8 @@ public class SubmissionService {
 				: responses.findByIdForUpdate(command.draftResponseId())
 					.filter(found -> found.isDraftOf(command.userId(), command.formId()))
 					.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
+		// 제작자 본인의 초안이면 그 답이 usedBefore에 들어 있다. 바꾸기 전에 잰다(#183). 파일 있는 제출은 아래에서 전체를 다시 센다.
+		long draftBytes = draft == null || !files.isEmpty() ? 0 : storageRules.draftBytes(form.getOwnerId(), draft.getId());
 		// 시각은 모든 잠금을 얻은 뒤에 읽는다. 기다리는 사이 마감이 지나면 닫힌 폼이다(AC16).
 		Instant now = clock.instant();
 
@@ -124,7 +134,15 @@ public class SubmissionService {
 		}
 		recordInInbox(command.userId(), command.formId(), now);
 		List<AttachmentItem> attached = storageRules.attachToResponse(command.formId(), saved.getId(), files, now);
-		storageRules.requireWithinLimit(form.getOwnerId(), usedBefore);
+		// 넘으면 409이고 트랜잭션이 되돌아가 아무것도 바뀌지 않는다(AC65).
+		// 파일 없는 제출은 전체를 다시 세지 않고 이번 응답만 더한다(#183). 파일 있는 제출은 지금처럼 전체를 다시 센다
+		// (첨부 원자성 시험이 이 확인에 실패를 넣어 본다, 사람 결정 11/29). 두 판정의 의미는 같다.
+		if (files.isEmpty()) {
+			storageRules.requireSubmissionWithinLimit(form.getOwnerId(), usedBefore, draftBytes, saved.getId());
+		}
+		else {
+			storageRules.requireWithinLimit(form.getOwnerId(), usedBefore);
+		}
 		return new SubmissionResult(saved.getId(), saved.getFormVersion(), submittedAnswers(content, validated.onPath()),
 				attached, now);
 	}

@@ -44,6 +44,17 @@ public interface FormStorageRules {
 	// 저장 뒤 사용량이 한도를 넘고 저장 전보다 늘었으면 409다. 정확히 500,000,000바이트는 허용한다.
 	void requireWithinLimit(UUID ownerId, long usedBefore);
 
+	// 제출 경로 전용(#183). 제출할 초안이 소유자 사용량에 세이던 바이트다. 저장 전에 부른다.
+	default long draftBytes(UUID ownerId, UUID draftResponseId) {
+		return 0;
+	}
+
+	// 제출 경로 전용(#183). 저장 뒤 사용량을 전체 다시 세지 않고 usedBefore - 초안 바이트 + 이번 응답의 바이트로 본다.
+	// 판정은 requireWithinLimit과 같다. 기본 구현은 전체를 다시 센다.
+	default void requireSubmissionWithinLimit(UUID ownerId, long usedBefore, long draftBytes, UUID responseId) {
+		requireWithinLimit(ownerId, usedBefore);
+	}
+
 	// 작업 정의에서 빠진 첨부 중 어느 버전도 참조하지 않는 것의 행을 지우고, 커밋 뒤 원본을 지운다.
 	void releaseUnreferenced(UUID formId, Set<String> attachmentIds);
 

@@ -41,16 +41,18 @@ export function RowButton({
   text,
   onClick,
   disabled,
+  variant = 'ghost',
 }: {
   label: string;
   text: string;
   onClick: () => void;
   disabled?: boolean;
+  variant?: 'ghost' | 'secondary';
 }) {
   return (
     <button
       type="button"
-      className="btn btn-ghost"
+      className={`btn btn-${variant}`}
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
@@ -92,6 +94,8 @@ export function QuestionEditor({
 }) {
   const [ownInfoCleared, setOwnInfoCleared] = React.useState(false);
   const name = `질문 ${number}`;
+  const note = q.question_note.trim();
+  const heading = `질문 ${String(number).padStart(2, '0')}${note ? ` · ${note}` : ''}`;
   const duplicated = (option: string) => q.options.filter((o) => o === option).length > 1;
 
   /** 문구나 형식을 바꿔 본인 정보 선택이 지워졌으면 다시 확인하도록 알린다(AC72). */
@@ -101,9 +105,11 @@ export function QuestionEditor({
   }
 
   return (
-    <div className="builder-question">
+    <div className="builder-question question-card">
       <div className="question-top">
-        <span className="overline">질문 {String(number).padStart(2, '0')}</span>
+        <span className="overline question-card-heading" title={note || undefined}>
+          {heading}
+        </span>
         <Badge>{QUESTION_TYPE_LABELS[q.question_type]}</Badge>
         <div className="button-row builder-actions">
           <RowButton

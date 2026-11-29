@@ -425,41 +425,46 @@ export function BuilderPage({
             const sectionId = section.section_id;
             const sectionName = `섹션 ${sectionIndex + 1}`;
             return (
-              <Panel className="builder-section" key={sectionId}>
-                <div className="section-title">
-                  <input
-                    className="builder-section-title"
-                    value={section.title}
-                    aria-label={`${sectionName} 제목`}
-                    placeholder={`${sectionName} 제목`}
-                    onChange={(e) => {
-                      const title = e.target.value;
-                      edit((d) => updateSectionTitle(d, sectionId, title));
-                    }}
-                  />
-                  <div className="button-row builder-actions">
-                    <RowButton
-                      label={`${sectionName} 위로`}
-                      text="위로"
-                      disabled={sectionIndex === 0}
-                      onClick={() => edit((d) => moveSection(d, sectionId, -1))}
+              <Panel className="builder-section section-block" key={sectionId}>
+                <div className="section-head">
+                  <span className="overline section-head-count">
+                    {`${sectionName} · 문항 ${section.questions.length}개`}
+                  </span>
+                  <div className="section-title">
+                    <input
+                      className="builder-section-title"
+                      value={section.title}
+                      aria-label={`${sectionName} 제목`}
+                      placeholder={`${sectionName} 제목`}
+                      onChange={(e) => {
+                        const title = e.target.value;
+                        edit((d) => updateSectionTitle(d, sectionId, title));
+                      }}
                     />
-                    <RowButton
-                      label={`${sectionName} 아래로`}
-                      text="아래로"
-                      disabled={sectionIndex === definition.sections.length - 1}
-                      onClick={() => edit((d) => moveSection(d, sectionId, 1))}
-                    />
-                    <RowButton
-                      label={`${sectionName} 복제`}
-                      text="복제"
-                      onClick={() => edit((d) => duplicateSection(d, sectionId))}
-                    />
-                    <RowButton
-                      label={`${sectionName} 삭제`}
-                      text="삭제"
-                      onClick={() => edit((d) => removeSection(d, sectionId))}
-                    />
+                    <div className="button-row builder-actions">
+                      <RowButton
+                        label={`${sectionName} 위로`}
+                        text="위로"
+                        disabled={sectionIndex === 0}
+                        onClick={() => edit((d) => moveSection(d, sectionId, -1))}
+                      />
+                      <RowButton
+                        label={`${sectionName} 아래로`}
+                        text="아래로"
+                        disabled={sectionIndex === definition.sections.length - 1}
+                        onClick={() => edit((d) => moveSection(d, sectionId, 1))}
+                      />
+                      <RowButton
+                        label={`${sectionName} 복제`}
+                        text="복제"
+                        onClick={() => edit((d) => duplicateSection(d, sectionId))}
+                      />
+                      <RowButton
+                        label={`${sectionName} 삭제`}
+                        text="삭제"
+                        onClick={() => edit((d) => removeSection(d, sectionId))}
+                      />
+                    </div>
                   </div>
                 </div>
                 {section.questions.map((question, questionIndex) => {

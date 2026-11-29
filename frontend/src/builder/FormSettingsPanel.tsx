@@ -89,7 +89,7 @@ function ConsentField({
         </select>
       </label>
       {selected && (
-        <div className="small muted">
+        <div className="small muted consent-template-info">
           <p>목적: {selected.purpose}</p>
           <p className="keep-lines">보유 기간: {selected.retention}</p>
         </div>

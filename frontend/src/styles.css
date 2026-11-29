@@ -1246,14 +1246,20 @@ textarea::placeholder {
   padding: 0;
 }
 .builder-own-info label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-right: 14px;
 }
 .builder-question input[type='radio'],
 .builder-question input[type='checkbox'] {
   width: auto;
 }
+/* 체크박스와 글자를 세로 가운데로 맞춘다. */
 .builder-check {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 14px;
   font-size: 14px;
 }
@@ -1269,6 +1275,118 @@ textarea::placeholder {
 }
 .builder-question .muted {
   margin-top: 14px;
+}
+/* 빌더 섹션 머리: 섹션 번호·문항 수, 제목 줄, 아래 구분선. 섹션 사이는 넓게 띄운다. */
+.builder-section.section-block {
+  margin-top: var(--space-12);
+}
+.section-head {
+  border-bottom: 1px solid var(--color-hairline);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.section-head-count,
+.question-card-heading {
+  font-size: 14px;
+}
+.builder-actions .btn-ghost {
+  font-size: 12px;
+}
+.section-head-count {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+.builder-section .section-head .section-title {
+  margin-bottom: 0;
+}
+/* 문항 카드: 섹션 판(흰색) 안에서 연회색으로 떨어져 보인다. 입력칸·선택칸·배지·분기 규칙 상자는 흰색.
+   .builder-question은 분기 규칙 상자와 가짜 데이터 빌더도 써서 여기서만 꾸민다.
+   배경 #f8f9fa 위 보조 글자(#6b7280) 대비 4.59:1. */
+.question-card {
+  background: var(--color-surface-soft);
+}
+.question-card > input {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+}
+.question-card > input:focus-visible {
+  outline: 0;
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.question-card select,
+.question-card .badge,
+.question-card .builder-question {
+  background: var(--color-canvas);
+}
+/* 글자 버튼의 마우스 올림 배경(#f8f9fa)이 카드 배경과 같아, 카드 안에서는 한 단계 진하게. */
+.question-card .btn-ghost:hover {
+  background: var(--color-surface-strong);
+}
+/* 카드 안 간격: 필수 문항·응답자 파일 첨부 허용은 붙여 두고, 분기 규칙 이름과 첫 규칙 상자는 가깝게,
+   규칙의 "조건 결합" 칸과 첫 조건 줄은 조건 줄끼리만큼 띄운다. */
+.question-card .builder-check + .builder-check {
+  margin-top: 5px;
+}
+.question-card .builder-field > .builder-question:first-of-type {
+  margin-top: 0;
+}
+.question-card .builder-field + .builder-option {
+  margin-top: var(--space-2);
+}
+/* 분기 규칙 설명은 물음표를 눌러야 보인다. */
+.builder-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-1);
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+}
+.builder-help-text {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 12px;
+  color: var(--color-body);
+}
+.builder-help-text li + li {
+  margin-top: 2px;
+}
+/* n번째 규칙 오른쪽 위로·아래로·삭제: 문항 머리 버튼과 같은 크기·간격. */
+.branch-rule-head {
+  gap: 2px;
+}
+.branch-rule-head strong {
+  margin-right: var(--space-2);
+}
+.branch-rule-head .btn-ghost {
+  padding: 0 var(--space-2);
+  font-size: 12px;
+}
+/* 폼 설정의 제출 후 수정 허용·제출 취소 허용 사이. */
+.builder-settings .builder-check + .builder-check {
+  margin-top: 6px;
+}
+.consent-template-info {
+  margin-top: var(--space-2);
+}
+.question-card-heading {
+  flex: 1 1 10em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .explore-grid {
   display: grid;

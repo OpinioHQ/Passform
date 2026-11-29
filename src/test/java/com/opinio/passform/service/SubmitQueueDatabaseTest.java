@@ -106,7 +106,7 @@ class SubmitQueueDatabaseTest extends DatabaseTest {
 		try {
 			List<Future<MockHttpServletResponse>> submits = new ArrayList<>();
 			// 시험 스레드가 그 제작자의 줄을 먼저 잡아 제출들이 줄에서 기다리게 한다.
-			MockHttpServletResponse view = queue.inLine(ownerId, () -> {
+			MockHttpServletResponse view = queue.inLine(ownerId, formId, () -> {
 				for (int i = 0; i < WAITERS; i++) {
 					submits.add(threads.submit(() -> submit(formId)));
 				}

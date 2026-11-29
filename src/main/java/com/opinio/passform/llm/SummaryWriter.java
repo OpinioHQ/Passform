@@ -16,7 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class SummaryWriter {
 
-	private static final String MODEL = "gpt-6.1-terra";
+	static final String MODEL = "gpt-6.1-terra";
 
 	private static final String PROMPT_PATH = "response_analysis/prompts/summarize.md";
 

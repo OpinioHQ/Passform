@@ -2,6 +2,7 @@ package com.opinio.passform.service.analysis;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.opinio.passform.domain.analysis.ConditionMatch;
@@ -63,6 +65,8 @@ public class AnalysisService {
 
 	private final PathAwareEvaluation pathAwareEvaluation = new PathAwareEvaluation();
 
+	private AnalysisTracer tracer = AnalysisTracer.NONE;
+
 	public AnalysisService(FormRepository forms, FormVersionRepository formVersions, ResponseRepository responses,
 			QueryParser parser, ConditionMatcher matcher, RequestContextSchema contextSchema, SummaryService summaries) {
 		this.forms = forms;
@@ -74,10 +78,39 @@ public class AnalysisService {
 		this.summaries = summaries;
 	}
 
+	// 추적 기록(ARCHITECTURE 8절). 저장소 없이 판정만 시험하는 테스트와 골든 실행기에서는 주입되지 않아 NONE이다.
+	@Autowired(required = false)
+	public void setTracer(AnalysisTracer tracer) {
+		this.tracer = tracer;
+	}
+
 	public AnalyzeView analyze(AnalyzeCommand command) {
 		// 본문을 읽기 전에 소유를 확인한다. 형식 오류 때문에 403과 400이 뒤바뀌지 않는다.
+		// 소유 확인 전에 끝나는 401·403·404는 분석을 하지 않은 요청이라 추적 기록을 남기지 않는다.
 		Form form = requireOwnedForm(command.userId(), command.formId());
-		JsonNode request = readRequest(command.body());
+		AnalysisTrace trace = AnalysisTrace.start(tracer, command.userId(), form.getId());
+		try {
+			AnalyzeView view = analyze(form, command.body(), trace);
+			trace.output(view);
+			return view;
+		}
+		catch (DomainException e) {
+			trace.error(e.getErrorCode());
+			throw e;
+		}
+		catch (RuntimeException e) {
+			trace.error(ErrorCode.INTERNAL_ERROR);
+			throw e;
+		}
+		finally {
+			trace.finish();
+		}
+	}
+
+	private AnalyzeView analyze(Form form, String body, AnalysisTrace trace) {
+		trace.received(body);
+		JsonNode request = readRequest(body);
+		trace.input(request);
 		// 통계 표현이 문항 문구·선택지인지 보려면 표 3행 전에 버전 정의가 필요하다. 판정은 하지 않고 읽기만 한다.
 		Candidates candidates = candidates(form);
 		List<VersionQuestions> versions = candidates.versions();
@@ -87,29 +120,45 @@ public class AnalysisService {
 		RequestContext context;
 		if (request.hasNonNull("query")) {
 			query = request.get("query").asString();
-			if (QueryText.asksVersionScope(query)) {
+			long scopeStarted = System.nanoTime();
+			boolean asksVersionScope = QueryText.asksVersionScope(query);
+			trace.scope(asksVersionScope, scopeStarted);
+			if (asksVersionScope) {
+				trace.clarifyAt("scope");
 				return AnalyzeView.clarify(null, ClarifyRules.unsupportedScope());
 			}
-			Optional<RequestContext> parsed = parse(query);
+			long parseStarted = System.nanoTime();
+			Optional<RequestContext> parsed = parse(query, trace);
+			trace.parseDone(parseStarted);
 			if (parsed.isEmpty()) {
+				trace.clarifyAt("parse");
 				return AnalyzeView.clarify(null, ClarifyRules.parseFailed());
 			}
 			statistics = QueryText.asksStatistics(query, versions);
 			// 스키마 재검증 뒤, 표 3행 전에 보정한다(SPEC 334행). 조건이 있으면 선택지 문구를, 없으면 남는 낱말을 되살린다.
 			// 파서가 문항 이름을 topic에 넣었으면 되살리기보다 먼저 target으로 옮긴다(SPEC 319행).
-			context = statistics ? parsed.get()
-					: QueryText.reviveDroppedConditions(query,
-							QueryText.reviveDroppedOptions(query, QueryText.topicToTarget(parsed.get(), versions), versions),
-							versions);
-			if (!statistics) {
-				context = liftTargetOption(query, parsed.get(), context, versions);
+			// 추적 기록에 어느 보정이 값을 바꿨는지 적도록 단계마다 값을 남긴다. 순서와 입력은 한 식으로 쓰던 때와 같다.
+			Map<String, RequestContext> steps = new LinkedHashMap<>();
+			if (statistics) {
+				context = parsed.get();
 			}
+			else {
+				RequestContext toTarget = QueryText.topicToTarget(parsed.get(), versions);
+				steps.put("topic_to_target", toTarget);
+				RequestContext revivedOptions = QueryText.reviveDroppedOptions(query, toTarget, versions);
+				steps.put("revive_dropped_options", revivedOptions);
+				RequestContext revived = QueryText.reviveDroppedConditions(query, revivedOptions, versions);
+				steps.put("revive_dropped_conditions", revived);
+				context = liftTargetOption(query, parsed.get(), revived, versions);
+				steps.put("lift_target_option", context);
+			}
+			trace.correction(statistics, parsed.get(), steps, context);
 		}
 		else {
 			context = RequestContextSchema.toContext(request.get("context"));
 		}
-		Evaluated evaluated = evaluate(form, query, statistics, context, candidates);
-		return evaluated.clarify() != null ? evaluated.clarify() : result(evaluated, candidates);
+		Evaluated evaluated = evaluate(form, query, statistics, context, candidates, trace);
+		return evaluated.clarify() != null ? evaluated.clarify() : result(evaluated, candidates, trace);
 	}
 
 	// 내보내기의 context 필터(AC49). analyze와 같은 되묻기·매칭·평가·정렬을 쓰고, 요약 경로는 부르지 않는다.
@@ -119,7 +168,8 @@ public class AnalysisService {
 			throw invalidContext();
 		}
 		Candidates candidates = candidates(form);
-		Evaluated evaluated = evaluate(form, null, false, RequestContextSchema.toContext(context), candidates);
+		Evaluated evaluated = evaluate(form, null, false, RequestContextSchema.toContext(context), candidates,
+				AnalysisTrace.OFF);
 		if (evaluated.clarify() != null) {
 			return new ExportSelection(evaluated.clarify().clarify(), List.of());
 		}
@@ -146,20 +196,23 @@ public class AnalysisService {
 
 	// 표 3행부터 조건 평가까지다(analyze_api.md 2절). 되묻기면 clarify만 채워 돌려준다.
 	private Evaluated evaluate(Form form, String query, boolean statistics, RequestContext requested,
-			Candidates candidates) {
+			Candidates candidates, AnalysisTrace trace) {
 		RequestContext context = requested.withoutUnusedKeys();
 		List<VersionQuestions> versions = candidates.versions();
 		Optional<ClarifyView> clarify = ClarifyRules.beforeMatching(query, context, aiSummaryEnabled(form), statistics,
 				versions);
 		if (clarify.isPresent()) {
+			trace.clarifyAt("before_matching");
 			return new Evaluated(AnalyzeView.clarify(context, clarify.get()), context, null, null);
 		}
 
 		Set<Integer> versionNumbers = versions.stream().map(VersionQuestions::formVersion).collect(Collectors.toSet());
+		long matchStarted = System.nanoTime();
 		List<ConditionMatch> matches = matcher.match(context.conditions(), versions)
 			.stream()
 			.filter(entry -> versionNumbers.contains(entry.formVersion()))
 			.toList();
+		trace.match(matches, versions, matchStarted);
 
 		List<ResponseRecord> records = candidates.submitted().stream().map(Response::toResponseRecord).toList();
 		Map<Integer, FormDefinition> definitions = new TreeMap<>();
@@ -169,11 +222,14 @@ public class AnalysisService {
 
 		clarify = ClarifyRules.afterMatching(context, matches, versions, sort);
 		if (clarify.isPresent()) {
+			trace.clarifyAt("after_matching");
 			return new Evaluated(AnalyzeView.clarify(context, clarify.get()), context, null, null);
 		}
 		MatchMode mode = context.match() == null ? null : MatchMode.valueOf(context.match().toUpperCase(Locale.ROOT));
-		return new Evaluated(null, context, pathAwareEvaluation.evaluate(context.conditions(), mode, matches, records, definitions),
-				sort);
+		long evaluateStarted = System.nanoTime();
+		EvaluationResult evaluation = pathAwareEvaluation.evaluate(context.conditions(), mode, matches, records, definitions);
+		trace.evaluate(evaluation, evaluateStarted);
+		return new Evaluated(null, context, evaluation, sort);
 	}
 
 	// 파서가 조건을 target에 섞은 꼴("홍보 지원자의 지원 동기")이면 그 선택지를 조건으로, 문항 문구를 target으로 고친다(SPEC 338행).
@@ -253,12 +309,13 @@ public class AnalysisService {
 	}
 
 	// 형식 오류에만 1회 다시 부른다(AC30). operation null은 스키마에 맞으므로 여기서 걸리지 않는다.
-	private Optional<RequestContext> parse(String query) {
+	private Optional<RequestContext> parse(String query, AnalysisTrace trace) {
 		String previousError = null;
 		for (int attempt = 0; attempt < 2; attempt++) {
 			String output = parser.parse(query, previousError);
 			Optional<JsonNode> json = readJson(output);
 			List<String> errors = json.isEmpty() ? List.of("JSON 객체가 아니다") : contextSchema.errors(json.get());
+			trace.parseAttempt(json.orElse(null), errors);
 			if (errors.isEmpty()) {
 				return json.map(RequestContextSchema::toContext);
 			}
@@ -307,12 +364,12 @@ public class AnalysisService {
 	}
 
 	// 결과 처리(analyze_api.md 2절 ⑤·⑥). sort는 list에 sort가 있을 때만 있다.
-	private AnalyzeView result(Evaluated evaluated, Candidates candidates) {
+	private AnalyzeView result(Evaluated evaluated, Candidates candidates, AnalysisTrace trace) {
 		RequestContext context = evaluated.context();
 		EvaluationResult evaluation = evaluated.evaluation();
 		List<VersionQuestions> versions = candidates.versions();
 		if (RequestContext.SUMMARIZE.equals(context.operation())) {
-			return summaryResult(context, versions, candidates.submitted(), evaluation);
+			return summaryResult(context, versions, candidates.submitted(), evaluation, trace);
 		}
 		List<String> responseIds = null;
 		List<Integer> sortUnavailable = null;
@@ -339,13 +396,15 @@ public class AnalysisService {
 
 	// 요약 대상은 조건 평가가 정한 일치 응답이고, 위에서 한 번 읽은 응답에서 고른다(AC20, AC88).
 	private AnalyzeView summaryResult(RequestContext context, List<VersionQuestions> versions, List<Response> submitted,
-			EvaluationResult evaluation) {
+			EvaluationResult evaluation, AnalysisTrace trace) {
 		Set<String> matchedIds = Set.copyOf(evaluation.responseIds());
 		List<Response> matched = submitted.stream()
 			.filter(response -> matchedIds.contains(response.getId().toString()))
 			.sorted(Comparator.comparing(response -> response.getId().toString()))
 			.toList();
+		long summaryStarted = System.nanoTime();
 		SummaryService.Outcome outcome = summaries.summarize(context, versions, matched);
+		trace.summary(outcome, summaryStarted);
 		return AnalyzeView.ok(context, matchedViews(evaluation.matched(), versions),
 				CoverageView.of(evaluation.coverage().withSummaryUnavailable(outcome.unavailableVersions()), null),
 				new ResultView(context.operation(), evaluation.count(), evaluation.responseIds(), outcome.summary()));

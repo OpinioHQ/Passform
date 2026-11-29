@@ -69,10 +69,16 @@ curl -s https://api.passform.kr/health   # {"status":"ok"}
 
 ```sh
 cd ~/Passform && git pull
-cd deploy && docker compose up -d --build app
+cd deploy && GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build app
 docker compose logs --tail 100 app
 docker image prune -f   # 이전 빌드가 남긴 이름 없는 이미지를 지운다
 ```
+
+- `GIT_COMMIT`은 추적 기록의 `versions.commit`이 된다. 빼고 빌드하면 `unknown`으로 남는다.
+- 추적 기록(AI 결과 탐색 요청마다 한 줄, README "추적 기록"): `.env`에 `TRACE_ENABLED=true`와 `TRACE_PSEUDONYM_KEY`(`openssl rand -hex 32`로 만든 값)를 넣고 `docker compose up -d app`으로 다시 띄운다. 파일은 볼륨 `trace_data` 안의 `/app/logs/trace.jsonl`에만 있고 저장소에 올리지 않는다. 열람은 팀 두 사람만 한다.
+  - 보기: `docker compose exec app tail -n 5 /app/logs/trace.jsonl`
+  - 서버 안에서 집계용으로 꺼내기: `docker compose cp app:/app/logs/trace.jsonl ~/trace-server.jsonl` (꺼낸 파일도 집계 뒤 지운다)
+  - 지우기(최종 평가 2026-12-09 집계 뒤): `.env`의 `TRACE_ENABLED`를 비운 뒤 `docker compose stop app && docker compose rm -f app && docker volume rm passform_trace_data && docker compose up -d app`. 꺼낸 사본도 `rm ~/trace-server.jsonl`로 지운다. DB 백업에는 추적 기록이 들어가지 않는다.
 
 - 디스크 확인: `df -h /`로 남은 공간을, `docker system df`로 이미지·컨테이너·볼륨이 차지한 양을 본다.
 - 사용 경험 평가 켜기·끄기(테스트 기간 한정): `.env`의 `EXPERIENCE_SURVEY_ENABLED`를 `true` 또는 `false`로 바꾼 뒤 `docker compose up -d app`으로 app만 다시 띄운다. 켠 시각과 끈 시각은 `docs/experience_survey.md`의 기록 칸에 적는다. 켜기 전에 그 문서의 제외 목록을 확정한다.

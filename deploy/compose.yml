@@ -32,11 +32,17 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      # 추적 기록에 남길 커밋. 재배포 때 GIT_COMMIT=$(git rev-parse --short HEAD)로 넘긴다(deploy/README.md 7절).
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     restart: unless-stopped
     logging: *logging
     depends_on:
       db:
         condition: service_healthy
+    # AI 결과 탐색 추적 기록. 볼륨 안에만 쓰고 저장소에 넣지 않는다. 최종 평가 집계 뒤 사람이 지운다(deploy/README.md 7절).
+    volumes:
+      - trace_data:/app/logs
     # 비밀값은 .env에서 이름을 지정해 넘긴다. 빈 값이면 띄우지 않는다.
     environment:
       DB_HOST: db
@@ -58,6 +64,10 @@ services:
       MAIL_PORT: ${MAIL_PORT:-587}
       # 테스트 기간 한정 사용 경험 평가. 켜고 끄는 절차와 기록은 docs/experience_survey.md.
       EXPERIENCE_SURVEY_ENABLED: ${EXPERIENCE_SURVEY_ENABLED:-false}
+      # AI 결과 탐색 추적 기록(ARCHITECTURE 8절). 비우면 꺼짐이다. 가명 키 비밀값이 비면 사용자 칸이 null이다.
+      TRACE_ENABLED: ${TRACE_ENABLED:-false}
+      TRACE_PATH: /app/logs/trace.jsonl
+      TRACE_PSEUDONYM_KEY: ${TRACE_PSEUDONYM_KEY:-}
       # 사람이 정한 배포 값(ARCHITECTURE 10절). 비밀이 아니므로 여기 고정한다.
       SESSION_COOKIE_SECURE: "true"
       FRONTEND_ORIGIN: https://app.passform.kr
@@ -89,3 +99,4 @@ volumes:
   db_data:
   caddy_data:
   caddy_config:
+  trace_data:

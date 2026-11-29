@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class ThemeClassifier {
 
-	private static final String MODEL = "gpt-6-luna";
+	static final String MODEL = "gpt-6-luna";
 
 	private static final String PROMPT_PATH = "response_analysis/prompts/classify_themes.md";
 

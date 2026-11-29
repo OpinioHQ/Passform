@@ -21,7 +21,13 @@ RUN ./gradlew --no-daemon bootJar
 FROM eclipse-temurin:17-jre-noble
 RUN groupadd --system passform && useradd --system --gid passform --no-create-home passform
 WORKDIR /app
+# 추적 기록 폴더. compose의 이름 있는 볼륨(trace_data)이 여기 붙는다. 빈 볼륨은 처음 붙을 때 이 폴더의 소유자를 따르므로
+# 런타임 사용자 passform이 쓸 수 있게 미리 만든다.
+RUN mkdir -p /app/logs && chown passform:passform /app/logs
 COPY --from=build /src/build/libs/passform-*.jar app.jar
+# 이미지에는 .git이 없으므로 추적 기록의 커밋은 빌드 인자로 받는다(deploy/README.md 7절). 없으면 unknown이다.
+ARG GIT_COMMIT=unknown
+ENV TRACE_COMMIT=${GIT_COMMIT}
 USER passform
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

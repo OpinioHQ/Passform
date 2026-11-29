@@ -95,7 +95,9 @@ describe('분기 규칙 설명', () => {
     expect(help.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByText(first)).toBeTruthy();
     expect(
-      screen.getByText(/맞는 규칙이 없으면 이 문항의 바로 아래 문항으로 넘어가요/),
+      screen.getByText(
+        /맞는 규칙이 없으면 다음 문항으로 넘어가요. 섹션의 마지막 문항이면 다음 섹션으로, 폼의 마지막 문항이면 응답을 제출해요/,
+      ),
     ).toBeTruthy();
     fireEvent.click(help);
     expect(screen.queryByText(first)).toBeNull();

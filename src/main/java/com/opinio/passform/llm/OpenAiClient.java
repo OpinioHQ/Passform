@@ -27,9 +27,11 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 
 	private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
 
-	private static final String EMBEDDING_MODEL = "text-embedding-3-small";
+	static final String EMBEDDING_MODEL = "text-embedding-3-small";
 
 	private static final int EMBEDDING_BATCH = 256;
+
+	private static final String EMBEDDINGS = "/embeddings";
 
 	private final RestClient rest;
 
@@ -61,13 +63,14 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 			body.put("model", EMBEDDING_MODEL);
 			body.put("input", batch);
 			body.put("encoding_format", "float");
-			vectors.addAll(vectorsOf(post("/embeddings", body, purpose, EMBEDDING_MODEL), batch.size()));
+			vectors.addAll(vectorsOf(post(EMBEDDINGS, body, purpose, EMBEDDING_MODEL), batch.size()));
 		}
 		return vectors;
 	}
 
 	private JsonNode post(String path, Map<String, Object> body, String purpose, String model) {
 		if (apiKey == null || apiKey.isBlank()) {
+			LlmCallLog.report(new LlmCallLog.Call(purpose, model, 0, null, null, null, NOT_CONFIGURED));
 			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 		}
 		long started = System.nanoTime();
@@ -79,20 +82,51 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 				.body(body)
 				.retrieve()
 				.body(JsonNode.class);
+			long elapsed = (System.nanoTime() - started) / 1_000_000;
 			if (response == null) {
+				LlmCallLog.report(new LlmCallLog.Call(purpose, model, elapsed, null, null, null, EMPTY_RESPONSE));
 				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 			}
-			JsonNode usage = response.path("usage");
+			Usage usage = Usage.of(response.path("usage"), EMBEDDINGS.equals(path));
 			log.info("llm_call purpose={} model={} elapsed_ms={} input_tokens={} output_tokens={} total_tokens={}", purpose,
-					model, (System.nanoTime() - started) / 1_000_000, usage.path("input_tokens").asInt(-1),
-					usage.path("output_tokens").asInt(-1), usage.path("total_tokens").asInt(-1));
+					model, elapsed, Usage.forLog(usage.input()), Usage.forLog(usage.output()), Usage.forLog(usage.total()));
+			LlmCallLog.report(new LlmCallLog.Call(purpose, model, elapsed, usage.input(), usage.output(), usage.total(), null));
 			return response;
 		}
 		catch (RestClientException e) {
-			log.warn("llm_call_failed purpose={} model={} elapsed_ms={} error={}", purpose, model,
-					(System.nanoTime() - started) / 1_000_000, e.getClass().getSimpleName());
+			long elapsed = (System.nanoTime() - started) / 1_000_000;
+			log.warn("llm_call_failed purpose={} model={} elapsed_ms={} error={}", purpose, model, elapsed,
+					e.getClass().getSimpleName());
+			LlmCallLog.report(
+					new LlmCallLog.Call(purpose, model, elapsed, null, null, null, e.getClass().getSimpleName()));
 			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 		}
+	}
+
+	// 키가 없어 부르지 못한 호출과 본문 없는 응답의 error 값이다. 그 밖의 실패는 예외 클래스 이름이다.
+	static final String NOT_CONFIGURED = "not_configured";
+
+	static final String EMPTY_RESPONSE = "empty_response";
+
+	// Responses API는 input_tokens·output_tokens·total_tokens, 임베딩 API는 prompt_tokens·total_tokens를 준다.
+	// 임베딩은 출력 토큰이 없으므로 0으로 둔다. 응답에 없는 값은 null이고 로그에는 -1로 찍는다.
+	record Usage(Integer input, Integer output, Integer total) {
+
+		static Usage of(JsonNode usage, boolean embedding) {
+			Integer input = embedding ? intOrNull(usage, "prompt_tokens") : intOrNull(usage, "input_tokens");
+			Integer output = embedding ? Integer.valueOf(0) : intOrNull(usage, "output_tokens");
+			return new Usage(input, output, intOrNull(usage, "total_tokens"));
+		}
+
+		private static Integer intOrNull(JsonNode usage, String field) {
+			JsonNode value = usage.path(field);
+			return value.isNumber() ? Integer.valueOf(value.asInt()) : null;
+		}
+
+		static int forLog(Integer value) {
+			return value == null ? -1 : value;
+		}
+
 	}
 
 	private static Map<String, Object> responseBody(LlmRequest request) {

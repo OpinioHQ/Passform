@@ -34,7 +34,9 @@ public class OpenAiQueryParser implements QueryParser {
 
 	private static final Logger log = LoggerFactory.getLogger(OpenAiQueryParser.class);
 
-	private static final String MODEL = "gpt-6.1-terra";
+	static final String MODEL = "gpt-6.1-terra";
+
+	private static final String PURPOSE = "parse_query";
 
 	private static final String PROMPT_PATH = "response_analysis/prompts/parse_query.md";
 
@@ -68,6 +70,7 @@ public class OpenAiQueryParser implements QueryParser {
 	@Override
 	public String parse(String query, String previousError) {
 		if (apiKey == null || apiKey.isBlank()) {
+			LlmCallLog.report(new LlmCallLog.Call(PURPOSE, MODEL, 0, null, null, null, OpenAiClient.NOT_CONFIGURED));
 			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 		}
 		long started = System.nanoTime();
@@ -79,17 +82,24 @@ public class OpenAiQueryParser implements QueryParser {
 				.body(requestBody(query, previousError))
 				.retrieve()
 				.body(JsonNode.class);
+			long elapsed = (System.nanoTime() - started) / 1_000_000;
 			if (response == null) {
+				LlmCallLog.report(
+						new LlmCallLog.Call(PURPOSE, MODEL, elapsed, null, null, null, OpenAiClient.EMPTY_RESPONSE));
 				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 			}
-			log.info("llm_call purpose=parse_query model={} elapsed_ms={} input_tokens={} output_tokens={}", MODEL,
-					(System.nanoTime() - started) / 1_000_000, response.path("usage").path("input_tokens").asInt(-1),
-					response.path("usage").path("output_tokens").asInt(-1));
+			OpenAiClient.Usage usage = OpenAiClient.Usage.of(response.path("usage"), false);
+			log.info("llm_call purpose=parse_query model={} elapsed_ms={} input_tokens={} output_tokens={} total_tokens={}",
+					MODEL, elapsed, OpenAiClient.Usage.forLog(usage.input()), OpenAiClient.Usage.forLog(usage.output()),
+					OpenAiClient.Usage.forLog(usage.total()));
+			LlmCallLog.report(new LlmCallLog.Call(PURPOSE, MODEL, elapsed, usage.input(), usage.output(), usage.total(), null));
 			return outputText(response);
 		}
 		catch (RestClientException e) {
-			log.warn("llm_call_failed purpose=parse_query model={} elapsed_ms={} error={}", MODEL,
-					(System.nanoTime() - started) / 1_000_000, e.getClass().getSimpleName());
+			long elapsed = (System.nanoTime() - started) / 1_000_000;
+			log.warn("llm_call_failed purpose=parse_query model={} elapsed_ms={} error={}", MODEL, elapsed,
+					e.getClass().getSimpleName());
+			LlmCallLog.report(new LlmCallLog.Call(PURPOSE, MODEL, elapsed, null, null, null, e.getClass().getSimpleName()));
 			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 		}
 	}

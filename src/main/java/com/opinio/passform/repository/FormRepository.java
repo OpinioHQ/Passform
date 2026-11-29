@@ -20,6 +20,10 @@ public interface FormRepository extends JpaRepository<Form, UUID> {
 	@Query("select f from Form f where f.id = :formId")
 	Optional<Form> findByIdForUpdate(@Param("formId") UUID formId);
 
+	// 제출을 제작자별로 줄 세울 때 잠금 전에 읽는다. 소유자는 바뀌지 않으므로 잠그지 않고 읽어도 된다.
+	@Query("select f.ownerId from Form f where f.id = :formId")
+	Optional<UUID> findOwnerIdById(@Param("formId") UUID formId);
+
 	Optional<Form> findBySlug(String slug);
 
 	// 내가 만든 폼 목록의 순서다(AGENTS 5절). 삭제된 폼은 빠진다.

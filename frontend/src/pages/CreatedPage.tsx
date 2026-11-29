@@ -5,6 +5,8 @@ import { ShareQr } from '../builder/ShareQr';
 import { statusLabel } from '../builder/messages';
 import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
+import { createdOrders, viewCreated, type CreatedOrder } from '../inbox/createdView';
+import { shownCount, useShowMore } from '../inbox/listTools';
 import type { CreatorFormSummary, StorageUsage } from '../types/api';
 import { type CleanupKind, FormCleanupActions } from './FormCleanupActions';
 
@@ -57,6 +59,11 @@ export function CreatedPage({
   onCleaned?: (formId: string, kind: CleanupKind) => void;
 }) {
   const now = Date.now();
+  const [order, setOrder] = React.useState<CreatedOrder>('recent');
+  const [filter, setFilter] = React.useState('');
+  const [limit, more] = useShowMore(`${order}\n${filter}`);
+  const shown = viewCreated(forms, order, filter, now);
+  const count = shownCount(limit, shown.length);
   const [qrFor, setQrFor] = React.useState<string | null>(null);
   const [copying, setCopying] = React.useState<string | null>(null);
   const [copyFailed, setCopyFailed] = React.useState<string | null>(null);
@@ -109,8 +116,35 @@ export function CreatedPage({
       {load === 'ready' && forms.length === 0 && (
         <p className="muted">아직 만든 폼이 없어요. 새 폼을 만들어 보세요.</p>
       )}
+      {load === 'ready' && forms.length > 0 && (
+        <div className="list-tools">
+          <label className="search-inline">
+            <Icon name="search" size={16} />
+            <input
+              aria-label="폼 검색"
+              placeholder="폼 이름 검색"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </label>
+          <select
+            aria-label="정렬"
+            value={order}
+            onChange={(e) => setOrder(e.target.value as CreatedOrder)}
+          >
+            {createdOrders.map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {load === 'ready' && forms.length > 0 && shown.length === 0 && (
+        <p className="muted">여기에 해당하는 폼이 없어요.</p>
+      )}
       <div className="creator-grid">
-        {forms.map((form) => {
+        {shown.slice(0, count).map((form) => {
           const label = statusLabel(form.status, form.deadline, now);
           const name = displayTitle(form.title.trim());
           const showingQr = qrFor === form.form_id;
@@ -211,6 +245,13 @@ export function CreatedPage({
           </Panel>
         )}
       </div>
+      {count < shown.length && (
+        <div className="list-more">
+          <Button variant="secondary" onClick={() => more(count)}>
+            더 보기
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

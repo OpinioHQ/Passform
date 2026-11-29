@@ -647,6 +647,12 @@ h3 {
   font-size: 12px;
   width: 235px;
 }
+/* 목록 맨 아래 "더 보기" 버튼(제출 내역·내가 만든 폼). */
+.list-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
 .form-list {
   display: flex;
   flex-direction: column;
@@ -1864,6 +1870,18 @@ textarea::placeholder {
   .history-layout,
   .creator-grid {
     grid-template-columns: 1fr;
+  }
+  /* 좁은 화면에서는 검색 칸이 줄어들어 정렬 칸이 밖으로 밀리지 않는다. */
+  .list-tools {
+    gap: var(--space-3);
+  }
+  .search-inline {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .search-inline input {
+    width: 100%;
+    min-width: 0;
   }
   .explore-grid.with-assistant {
     grid-template-columns: 1fr;

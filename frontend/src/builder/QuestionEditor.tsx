@@ -24,6 +24,7 @@ const INPUT_FORMAT_LABELS: Record<InputFormatKind, string> = {
   landline_phone: '집전화 번호',
   address: '주소',
   student_id: '학번',
+  department: '학과',
   email: '이메일',
   date: '날짜',
 };

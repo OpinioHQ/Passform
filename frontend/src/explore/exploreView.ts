@@ -270,6 +270,7 @@ const personalKinds = new Set([
   'landline_phone',
   'address',
   'student_id',
+  'department',
   'email',
 ]);
 

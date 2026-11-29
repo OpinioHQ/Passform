@@ -11,7 +11,7 @@ public final class ConsentItems {
 	private static final String UNFORMATTED = "문항별 응답 내용";
 
 	private static final Map<String, String> LABELS = Map.of("name", "이름", "mobile_phone", "휴대전화 번호", "landline_phone",
-			"집전화 번호", "address", "주소", "student_id", "학번", "email", "이메일", "date", "날짜");
+			"집전화 번호", "address", "주소", "student_id", "학번", "department", "학과", "email", "이메일", "date", "날짜");
 
 	private ConsentItems() {
 	}

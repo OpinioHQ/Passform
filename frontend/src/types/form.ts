@@ -4,7 +4,14 @@ export type QuestionType =
 export type ProfileKey =
   'name' | 'student_id' | 'department' | 'phone_number' | 'email' | 'address' | 'birth_date';
 export type InputFormatKind =
-  'name' | 'mobile_phone' | 'landline_phone' | 'address' | 'student_id' | 'email' | 'date';
+  | 'name'
+  | 'mobile_phone'
+  | 'landline_phone'
+  | 'address'
+  | 'student_id'
+  | 'department'
+  | 'email'
+  | 'date';
 export type DisplayMode = 'one_question' | 'all_questions' | 'section_page';
 
 export interface InputFormat {

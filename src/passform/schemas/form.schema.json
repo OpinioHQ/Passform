@@ -160,7 +160,7 @@
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["name", "mobile_phone", "landline_phone", "address", "student_id", "email", "date"]
+          "enum": ["name", "mobile_phone", "landline_phone", "address", "student_id", "department", "email", "date"]
         },
         "placeholder": { "type": "string", "description": "안내용. 검증 기준이 아니다." }
       },

@@ -39,6 +39,7 @@ export function formatAccepts(kind: InputFormatKind, value: string): boolean {
     case 'name':
     case 'address':
     case 'student_id':
+    case 'department':
       return true;
     case 'mobile_phone': {
       const number = digits(value);
@@ -79,6 +80,7 @@ const formatHints: Record<InputFormatKind, { sentence: string; example?: string 
   name: { sentence: '이름을 입력해 주세요.' },
   address: { sentence: '주소를 한 칸에 입력해 주세요.' },
   student_id: { sentence: '학번을 입력해 주세요.' },
+  department: { sentence: '학과를 입력해 주세요.' },
   mobile_phone: { sentence: '휴대전화 번호를 입력해 주세요.', example: '010-1234-5678' },
   landline_phone: { sentence: '전화번호를 입력해 주세요.', example: '02-123-4567' },
   email: { sentence: '이메일을 입력해 주세요.', example: 'name@example.com' },

@@ -278,6 +278,7 @@ const OWN_INFO: Record<InputFormatKind, { key: ProfileKey; ask: string }> = {
   landline_phone: { key: 'phone_number', ask: '응답자 본인의 집전화 번호인가요?' },
   address: { key: 'address', ask: '응답자 본인의 주소인가요?' },
   student_id: { key: 'student_id', ask: '응답자 본인의 학번인가요?' },
+  department: { key: 'department', ask: '응답자 본인의 학과인가요?' },
   email: { key: 'email', ask: '응답자 본인의 이메일인가요?' },
   date: { key: 'birth_date', ask: '응답자의 생년월일인가요?' },
 };
@@ -333,6 +334,7 @@ const CONSENT_LABELS: Record<InputFormatKind, string> = {
   landline_phone: '집전화 번호',
   address: '주소',
   student_id: '학번',
+  department: '학과',
   email: '이메일',
   date: '날짜',
 };

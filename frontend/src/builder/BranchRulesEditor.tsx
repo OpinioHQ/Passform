@@ -1,3 +1,4 @@
+import React from 'react';
 import type { BranchCondition, BranchTarget, FormDefinition } from '../types/api';
 import {
   addCondition,
@@ -45,6 +46,7 @@ export function BranchRulesEditor({
   name: string;
   onChange: (change: (def: FormDefinition) => FormDefinition) => void;
 }) {
+  const [helpOpen, setHelpOpen] = React.useState(false);
   const placed = placeQuestions(def).find((p) => p.question.question_id === questionId);
   if (!placed) return null;
   const rules = placed.question.branch_rules;
@@ -55,7 +57,28 @@ export function BranchRulesEditor({
 
   return (
     <div className="builder-field">
-      <span>분기 규칙 (위에서부터 검사해 처음 맞는 규칙으로 이동해요)</span>
+      <span>
+        분기 규칙{' '}
+        <button
+          type="button"
+          className="builder-help"
+          aria-label={`${name} 분기 규칙 설명`}
+          aria-expanded={helpOpen}
+          onClick={() => setHelpOpen(!helpOpen)}
+        >
+          ?
+        </button>
+      </span>
+      {helpOpen && (
+        <ul className="builder-help-text">
+          <li>위에서부터 검사해 처음 맞는 규칙 하나로 이동해요.</li>
+          <li>조건은 이 문항이나 앞쪽 선택형 문항의 답으로 만들어요.</li>
+          <li>
+            맞는 규칙이 없으면 다음 문항으로 넘어가요. 섹션의 마지막 문항이면 다음 섹션으로, 폼의
+            마지막 문항이면 응답을 제출해요.
+          </li>
+        </ul>
+      )}
       {rules.map((rule, ruleIndex) => {
         const ruleName = `${name} 분기 ${ruleIndex + 1}`;
         const problems = ruleProblems(def, questionId, rule);
@@ -64,7 +87,7 @@ export function BranchRulesEditor({
         const currentTarget = targets.find((t) => targetKey(t.go_to) === targetKey(rule.go_to));
         return (
           <div className="builder-question" key={ruleIndex}>
-            <div className="button-row">
+            <div className="button-row branch-rule-head">
               <strong>{ruleIndex + 1}번째 규칙</strong>
               <RowButton
                 label={`${ruleName} 위로`}
@@ -202,6 +225,7 @@ export function BranchRulesEditor({
           <RowButton
             label={`${name} 분기 규칙 추가`}
             text="분기 규칙 추가"
+            variant="secondary"
             disabled={!canAddRule(def, questionId)}
             onClick={() => onChange((d) => addRule(d, questionId))}
           />

@@ -25,7 +25,7 @@
                 "question_note": { "type": "string" },
                 "question_type": { "type": "string", "enum": ["multiple_choice", "dropdown", "checkbox", "short_answer", "long_answer"] },
                 "options": { "type": "array", "items": { "type": "string" } },
-                "is_personal": { "type": "boolean", "description": "서버 판정 값(SPEC 5절 168행). profile_key가 있거나 input_format.kind가 name, mobile_phone, landline_phone, address, student_id, email이면 true. LLM 요청에는 보내지 않는다." }
+                "is_personal": { "type": "boolean", "description": "서버 판정 값(SPEC 5절 168행). profile_key가 있거나 input_format.kind가 name, mobile_phone, landline_phone, address, student_id, department, email이면 true. LLM 요청에는 보내지 않는다." }
               },
               "required": ["number", "latest_number", "question_id", "question_note", "question_type", "options", "is_personal"],
               "additionalProperties": false

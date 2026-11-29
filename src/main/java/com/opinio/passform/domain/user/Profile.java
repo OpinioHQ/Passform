@@ -23,6 +23,9 @@ public class Profile {
 
 	private static final int LABEL_MAX_CHARS = 30;
 
+	/** 한 사용자가 가질 수 있는 프로필 수(사람 결정). 넘는 추가는 invalid_request로 거절한다. */
+	public static final int MAX_PER_USER = 20;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	@Column(name = "profile_id")

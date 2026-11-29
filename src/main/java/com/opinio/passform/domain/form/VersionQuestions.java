@@ -9,7 +9,7 @@ import java.util.Set;
 public record VersionQuestions(int formVersion, List<Question> questions) {
 
 	private static final Set<String> PERSONAL_FORMATS = Set.of("name", "mobile_phone", "landline_phone", "address",
-			"student_id", "email");
+			"student_id", "department", "email");
 
 	public static VersionQuestions of(int formVersion, Map<String, Object> definition) {
 		List<Question> questions = new ArrayList<>();

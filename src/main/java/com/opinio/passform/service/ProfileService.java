@@ -12,6 +12,7 @@ import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
 import com.opinio.passform.domain.user.Profile;
 import com.opinio.passform.repository.ProfileRepository;
+import com.opinio.passform.repository.UserRepository;
 
 // 다중 프로필(SPEC 5절 102~105행). 소유자는 호출한 쪽이 CurrentUserService로 얻은 사용자다. 프로필 값을 로그에 남기지 않는다.
 @Service
@@ -19,10 +20,13 @@ public class ProfileService {
 
 	private final ProfileRepository profiles;
 
+	private final UserRepository users;
+
 	private final Clock clock;
 
-	public ProfileService(ProfileRepository profiles, Clock clock) {
+	public ProfileService(ProfileRepository profiles, UserRepository users, Clock clock) {
 		this.profiles = profiles;
+		this.users = users;
 		this.clock = clock;
 	}
 
@@ -33,7 +37,14 @@ public class ProfileService {
 
 	@Transactional
 	public UUID create(ProfileCommand command) {
+		// 허용 키·이름 검사(AC3 unsupported_key)를 상한보다 먼저 한다.
 		Profile profile = Profile.create(command.userId(), command.label(), command.personalInfo(), clock.instant());
+		// 같은 사용자의 추가가 동시에 와도 상한을 넘지 않게 사용자 행을 잠그고 센다.
+		users.findByIdForUpdate(command.userId());
+		if (profiles.countByUserId(command.userId()) >= Profile.MAX_PER_USER) {
+			throw new DomainException(ErrorCode.INVALID_REQUEST,
+					Map.of("reason", "profile_limit_reached", "limit", Profile.MAX_PER_USER));
+		}
 		return profiles.save(profile).getId();
 	}
 

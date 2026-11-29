@@ -122,7 +122,7 @@ public final class AnswerValidator {
 	// SPEC 5절 161~164행의 kind별 규칙. 맞지 않으면 빈 값이다.
 	static Optional<String> normalize(String kind, String value) {
 		return switch (kind) {
-			case "name", "address", "student_id" -> Optional.of(value.strip());
+			case "name", "address", "student_id", "department" -> Optional.of(value.strip());
 			case "mobile_phone" -> digits(value).filter(AnswerValidator::validMobilePhone);
 			case "landline_phone" -> digits(value).filter(number -> number.length() >= 9 && number.length() <= 11);
 			case "email" -> Optional.of(value.strip()).filter(AnswerValidator::validEmail);

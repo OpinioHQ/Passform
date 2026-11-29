@@ -40,7 +40,7 @@
 | `number` | 그 버전에서 섹션 순서대로 이어 센 번호 | 스파이크 |
 | `latest_number` | 같은 `question_id`의 최신 버전 번호. 없으면 `null` | `docs/spikes/condition_matching_data/label_rules.md` 4절(팀 결정) |
 | `question_id` | 버전을 넘어 같은 문항의 기준 | AC19, 시드 README |
-| `is_personal` | `profile_key`가 있거나 `input_format.kind`가 이름·휴대전화·집전화·주소·학번·이메일 | SPEC 168행 |
+| `is_personal` | `profile_key`가 있거나 `input_format.kind`가 이름·휴대전화·집전화·주소·학번·학과·이메일 | SPEC 168행 |
 
 ## 누가 쓰나
 

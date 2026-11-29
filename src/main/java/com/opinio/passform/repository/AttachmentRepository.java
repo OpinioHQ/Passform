@@ -61,4 +61,35 @@ public interface AttachmentRepository extends JpaRepository<Attachment, UUID> {
 			""")
 	long usedBytes(@Param("userId") UUID userId);
 
+	// 제출 한 건이 usedBytes(userId)에 더하는 바이트(#183). usedBytes의 받은 제출 응답 항(답·첨부)과 같은 조건을
+	// 그 응답 한 행(기본 키)에만 건다. 첨부는 그 응답에 연결된 행 전부다. 작성 중이던 응답의 행은 usedBytes가 세지 않으므로
+	// 초안이 제출로 바뀌는 경우에도 전부 새로 더해진 바이트다.
+	@Query(nativeQuery = true, value = """
+			select cast(
+			  coalesce((select sum(octet_length(cast(r.content as text)))
+			            from responses r join forms f on f.form_id = r.form_id
+			            where r.response_id = :responseId and f.owner_id = :userId and f.deleted_at is null
+			              and r.status = 'SUBMITTED' and r.creator_deleted_at is null), 0)
+			+ coalesce((select sum(a.size_bytes)
+			            from attachments a
+			            join responses r on r.response_id = a.response_id
+			            join forms f on f.form_id = r.form_id
+			            where a.response_id = :responseId and f.owner_id = :userId and f.deleted_at is null and a.available
+			              and r.status = 'SUBMITTED' and r.creator_deleted_at is null), 0)
+			as bigint)
+			""")
+	long submittedResponseBytes(@Param("userId") UUID userId, @Param("responseId") UUID responseId);
+
+	// 작성 중 응답 한 건이 usedBytes(userId)에 세이는 바이트(#183). usedBytes의 "내 계정의 작성 중 답" 항과 같은 조건이다.
+	// 남의 초안이면 0이다(그 답은 응답자의 사용량이다).
+	@Query(nativeQuery = true, value = """
+			select cast(
+			  coalesce((select sum(octet_length(cast(r.content as text)))
+			            from responses r join forms f on f.form_id = r.form_id
+			            where r.response_id = :responseId and r.user_id = :userId
+			              and r.status = 'IN_PROGRESS' and f.deleted_at is null), 0)
+			as bigint)
+			""")
+	long draftResponseBytes(@Param("userId") UUID userId, @Param("responseId") UUID responseId);
+
 }

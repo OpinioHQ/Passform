@@ -72,6 +72,23 @@ public class StorageQuotaService implements FormStorageRules {
 
 	@Override
 	@Transactional
+	public long draftBytes(UUID ownerId, UUID draftResponseId) {
+		return attachments.draftResponseBytes(ownerId, draftResponseId);
+	}
+
+	// 제출은 바뀌는 행이 응답 한 건(과 그 첨부)뿐이라 그만큼만 잰다. 소유자 행을 잠근 채라 다른 저장이 끼어들지 않는다.
+	@Override
+	@Transactional
+	public void requireSubmissionWithinLimit(UUID ownerId, long usedBefore, long draftBytes, UUID responseId) {
+		attachments.flush();
+		long usedAfter = usedBefore - draftBytes + attachments.submittedResponseBytes(ownerId, responseId);
+		if (usedAfter > LIMIT_BYTES && usedAfter > usedBefore) {
+			throw new DomainException(ErrorCode.STORAGE_QUOTA_EXCEEDED);
+		}
+	}
+
+	@Override
+	@Transactional
 	public void releaseUnreferenced(UUID formId, Set<String> attachmentIds) {
 		if (attachmentIds.isEmpty()) {
 			return;

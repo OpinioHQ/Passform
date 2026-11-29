@@ -106,6 +106,8 @@ public class SubmissionService {
 				: responses.findByIdForUpdate(command.draftResponseId())
 					.filter(found -> found.isDraftOf(command.userId(), command.formId()))
 					.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
+		// 제작자 본인의 초안이면 그 답이 usedBefore에 들어 있다. 바꾸기 전에 잰다(#183). 파일 있는 제출은 아래에서 전체를 다시 센다.
+		long draftBytes = draft == null || !files.isEmpty() ? 0 : storageRules.draftBytes(form.getOwnerId(), draft.getId());
 		// 시각은 모든 잠금을 얻은 뒤에 읽는다. 기다리는 사이 마감이 지나면 닫힌 폼이다(AC16).
 		Instant now = clock.instant();
 
@@ -132,7 +134,15 @@ public class SubmissionService {
 		}
 		recordInInbox(command.userId(), command.formId(), now);
 		List<AttachmentItem> attached = storageRules.attachToResponse(command.formId(), saved.getId(), files, now);
-		storageRules.requireWithinLimit(form.getOwnerId(), usedBefore);
+		// 넘으면 409이고 트랜잭션이 되돌아가 아무것도 바뀌지 않는다(AC65).
+		// 파일 없는 제출은 전체를 다시 세지 않고 이번 응답만 더한다(#183). 파일 있는 제출은 지금처럼 전체를 다시 센다
+		// (첨부 원자성 시험이 이 확인에 실패를 넣어 본다, 사람 결정 11/29). 두 판정의 의미는 같다.
+		if (files.isEmpty()) {
+			storageRules.requireSubmissionWithinLimit(form.getOwnerId(), usedBefore, draftBytes, saved.getId());
+		}
+		else {
+			storageRules.requireWithinLimit(form.getOwnerId(), usedBefore);
+		}
 		return new SubmissionResult(saved.getId(), saved.getFormVersion(), submittedAnswers(content, validated.onPath()),
 				attached, now);
 	}

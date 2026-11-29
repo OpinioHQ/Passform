@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { responseAttachmentUrl, useLiveApi } from '../api/client';
-import { Badge, Button, Heading, Panel } from '../components/UI';
+import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
+import { historyOrders, viewHistory, type HistoryOrder } from '../inbox/historyView';
+import { shownCount, useShowMore } from '../inbox/listTools';
 import { paths } from '../routes/paths';
 import type {
   AnswerValue,
@@ -161,6 +163,16 @@ export function HistoryPage({
   onEdit,
   onCancel,
 }: Props) {
+  const [order, setOrder] = React.useState<HistoryOrder>('recent');
+  const [filter, setFilter] = React.useState('');
+  const [limit, more] = useShowMore(`${order}\n${filter}`);
+  const shown = viewHistory(items ?? [], order, filter);
+  // 주소로 고른 항목은 목록에서 가려지지 않게 그 항목까지 보인다. 검색으로 빠진 항목은 상세만 남는다.
+  const count = shownCount(
+    limit,
+    shown.length,
+    shown.findIndex((item) => item.response_id === selectedId),
+  );
   const formId = items?.find((item) => item.response_id === selectedId)?.form_id;
   // 가짜 데이터 모드에는 받을 파일이 없어 이름만 보인다.
   const linkOf: FileLink = (attachmentId) =>
@@ -196,52 +208,88 @@ export function HistoryPage({
           <p className="muted">제출 내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         </Panel>
       ) : (
-        <div className="history-layout">
-          <Panel className="history-list">
-            <h3>제출 내역 목록</h3>
-            {items === null && <p className="muted">불러오는 중이에요.</p>}
-            {items?.length === 0 && <p className="muted">아직 제출한 응답이 없어요.</p>}
-            {items?.map((x) => (
-              <button
-                key={x.response_id}
-                className={`history-choice ${x.response_id === selectedId ? 'active' : ''}`}
-                onClick={() => onSelect(x.response_id)}
-              >
-                <strong>{displayTitle(x.form_title)}</strong>
-                <span>{seoulTime(x.submitted_at)}</span>
-                <Badge tone="green">제출 완료</Badge>
-              </button>
-            ))}
-          </Panel>
-          <Panel className="history-detail">
-            {detail.status === 'ready' ? (
-              <Detail detail={detail.detail} linkOf={linkOf} />
-            ) : (
-              <p className="muted">
-                {detail.status === 'not_found'
-                  ? '이 제출 내역을 찾을 수 없어요.'
-                  : detail.status === 'failed'
-                    ? '제출 내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
-                    : detail.status === 'loading'
-                      ? '불러오는 중이에요.'
-                      : '목록에서 제출 내역을 고르세요.'}
-              </p>
-            )}
-            <div className="button-row">
-              {detail.status === 'ready' && selectedId !== undefined && (
-                <ChangeActions
-                  key={selectedId}
-                  detail={detail.detail}
-                  onEdit={() => onEdit(selectedId)}
-                  onCancel={() => onCancel(selectedId)}
+        <>
+          {items && items.length > 0 && (
+            <div className="list-tools">
+              <label className="search-inline">
+                <Icon name="search" size={16} />
+                <input
+                  aria-label="폼 검색"
+                  placeholder="폼 이름 검색"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
                 />
-              )}
-              <Button variant="secondary" onClick={onNavigate}>
-                내 폼함으로
-              </Button>
+              </label>
+              <select
+                aria-label="정렬"
+                value={order}
+                onChange={(e) => setOrder(e.target.value as HistoryOrder)}
+              >
+                {historyOrders.map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </div>
-          </Panel>
-        </div>
+          )}
+          <div className="history-layout">
+            <Panel className="history-list">
+              <h3>제출 내역 목록</h3>
+              {items === null && <p className="muted">불러오는 중이에요.</p>}
+              {items?.length === 0 && <p className="muted">아직 제출한 응답이 없어요.</p>}
+              {items && items.length > 0 && shown.length === 0 && (
+                <p className="muted">여기에 해당하는 폼이 없어요.</p>
+              )}
+              {shown.slice(0, count).map((x) => (
+                <button
+                  key={x.response_id}
+                  className={`history-choice ${x.response_id === selectedId ? 'active' : ''}`}
+                  onClick={() => onSelect(x.response_id)}
+                >
+                  <strong>{displayTitle(x.form_title)}</strong>
+                  <span>{seoulTime(x.submitted_at)}</span>
+                  <Badge tone="green">제출 완료</Badge>
+                </button>
+              ))}
+              {count < shown.length && (
+                <div className="list-more">
+                  <Button variant="secondary" onClick={() => more(count)}>
+                    더 보기
+                  </Button>
+                </div>
+              )}
+            </Panel>
+            <Panel className="history-detail">
+              {detail.status === 'ready' ? (
+                <Detail detail={detail.detail} linkOf={linkOf} />
+              ) : (
+                <p className="muted">
+                  {detail.status === 'not_found'
+                    ? '이 제출 내역을 찾을 수 없어요.'
+                    : detail.status === 'failed'
+                      ? '제출 내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
+                      : detail.status === 'loading'
+                        ? '불러오는 중이에요.'
+                        : '목록에서 제출 내역을 고르세요.'}
+                </p>
+              )}
+              <div className="button-row">
+                {detail.status === 'ready' && selectedId !== undefined && (
+                  <ChangeActions
+                    key={selectedId}
+                    detail={detail.detail}
+                    onEdit={() => onEdit(selectedId)}
+                    onCancel={() => onCancel(selectedId)}
+                  />
+                )}
+                <Button variant="secondary" onClick={onNavigate}>
+                  내 폼함으로
+                </Button>
+              </div>
+            </Panel>
+          </div>
+        </>
       )}
     </div>
   );

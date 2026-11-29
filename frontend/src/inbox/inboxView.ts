@@ -48,25 +48,30 @@ function byFormId(a: SavedFormSummary, b: SavedFormSummary): number {
   return a.form_id < b.form_id ? -1 : a.form_id > b.form_id ? 1 : 0;
 }
 
-/** 마감순의 무리: 열린 미제출(마감 있음) → 열린 미제출(마감 없음) → 닫힌 미제출 → 제출. */
+/** 마감순의 무리: 열린 미제출 → 닫힌 미제출 → 제출. */
 function deadlineGroup(form: SavedFormSummary): number {
-  if (form.state === 'submitted') return 3;
-  if (form.closed) return 2;
-  return form.deadline === null ? 1 : 0;
+  if (form.state === 'submitted') return 2;
+  return form.closed ? 1 : 0;
 }
+
+/** 열린 미제출의 마감. 마감이 없으면 가장 늦은 마감으로 본다(임박순은 맨 뒤, 늦은 순은 맨 앞). */
+const openDeadline = (form: SavedFormSummary): number =>
+  form.deadline === null ? Infinity : Date.parse(form.deadline);
 
 function byDeadline(a: SavedFormSummary, b: SavedFormSummary, soonFirst: boolean): number {
   const group = deadlineGroup(a) - deadlineGroup(b);
   if (group !== 0) return group;
   switch (deadlineGroup(a)) {
-    case 0:
-      return byTime(a.deadline, b.deadline, !soonFirst);
-    case 2:
+    case 0: {
+      const x = openDeadline(a);
+      const y = openDeadline(b);
+      if (x === y) return 0;
+      return x < y === soonFirst ? -1 : 1;
+    }
+    case 1:
       return byTime(a.deadline, b.deadline, true);
-    case 3:
-      return byTime(a.submitted_at, b.submitted_at, true);
     default:
-      return 0;
+      return byTime(a.submitted_at, b.submitted_at, true);
   }
 }
 

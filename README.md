@@ -357,6 +357,31 @@ npm test                          # Vitest 테스트
 
 결과는 실행마다 `evals/results/<run_id>.json`에, 실행 이력은 `evals/results/history.csv`에 쌓입니다. judge와 사람 라벨의 일치율은 `history.csv`의 열이 아니라 `evals/results/judge_agreement_<run_id>.json`에 있습니다(베이스라인은 `judge_agreement_2026-11-17T0651.json`). 저장한 응답으로 다시 실행하기, 사람 라벨 절차 등 자세한 사용법은 [evals/README.md](evals/README.md)를 봅니다.
 
+### 10. 추적 기록
+
+AI 결과 탐색 요청마다 처리 과정을 JSON 한 줄로 남깁니다. 기본은 꺼져 있어 테스트·CI는 파일을 만들지 않습니다. 무엇을 남기고 무엇을 남기지 않는지는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 8절에 있습니다. 응답자가 쓴 글과 실제 사용자 정보는 남기지 않습니다.
+
+**로컬에서 켜기** — 저장소 루트 `.env`에 두 줄을 넣고 8절 6)대로 백엔드를 다시 띄웁니다. 가명 키 비밀값은 아무 긴 문자열이면 되고, 비우면 사용자 칸이 `null`입니다.
+
+```bash
+TRACE_ENABLED=true
+TRACE_PSEUDONYM_KEY=로컬용-임의의-긴-문자열
+```
+
+시험(`./gradlew build`·`test`)은 `.env` 값과 관계없이 기록하지 않습니다.
+
+기록은 저장소의 `logs/trace.jsonl`에 이어 쓰입니다. 한 줄 예시(가짜 값, 보기 좋게 줄였습니다):
+
+```json
+{"request_id":"3f2a…","ts":"2026-12-01T03:00:00.123Z","form_id":"9b1c…","user":"u_1a2b3c4d5e6f","input":{"kind":"query","query":"소프트웨어학과 지원자 몇 명?"},"stages":{"scope":{"clarify":false,"elapsed_ms":0},"parse":{"attempts":1,"output":{"conditions":["소프트웨어학과"],"operation":"count"},"failure":null,"elapsed_ms":812},"correction":{"statistics":false,"applied":[],"changed_keys":[],"after":{"conditions":["소프트웨어학과"],"operation":"count"}},"clarify":null,"match":{"elapsed_ms":0,"entries":[{"condition":"소프트웨어학과","form_version":1,"question_id":"q1","kind":"option","option":"소프트웨어학과","via":"rule"}]},"evaluate":{"count":2,"not_evaluable_count":0,"response_id_count":2,"response_ids":["…","…"]},"summary":null},"output":{"status":"ok","operation":"count","count":2,"reason":null},"llm_calls":[{"purpose":"parse_query","model":"gpt-6.1-terra","elapsed_ms":805,"input_tokens":2400,"output_tokens":20,"total_tokens":2420,"error":null}],"versions":{"commit":"eec5367","prompt_version":"2","prompts":{"parse_query.md":"…"},"rag":"…","models":{"parse_query":"gpt-6.1-terra"}},"latency_ms":830,"error":null}
+```
+
+마지막 몇 줄 보기: `Get-Content logs/trace.jsonl -Tail 3`(Windows PowerShell) 또는 `tail -n 3 logs/trace.jsonl`.
+
+**커밋하는 것** — `logs/trace.jsonl`은 저장소에 올라가는 파일이므로 팀이 정한 시나리오로 실행한 줄만 커밋합니다. 개인 시험으로 쌓인 줄은 커밋 전에 지웁니다(`git checkout -- logs/trace.jsonl`).
+
+**운영 서버에서 보기** — 운영 서버는 Docker 볼륨 안의 `/app/logs/trace.jsonl`에만 쓰고 저장소에 넣지 않습니다. 팀 두 사람만 서버에서 `cd ~/Passform/deploy && docker compose exec app tail -n 5 /app/logs/trace.jsonl`로 봅니다. 켜기·꺼내기·지우기는 [deploy/README.md](deploy/README.md) 7절에 있습니다.
+
 ---
 
 ## Github
@@ -391,6 +416,7 @@ npm test                          # Vitest 테스트
   src/main/java/com/opinio/passform/llm/    # 강의 6 — 도구 구현(파서·조건 매처·주제 분류·요약·임베딩 클라이언트)
   frontend/src/                      # 프론트엔드 구현 코드(React)
   config/rag.yaml                    # 강의 6 — RAG 설정(요약 근거 검색)
+  logs/trace.jsonl                   # 강의 90 — AI 결과 탐색 추적 기록(팀 시나리오 실행분, 사용자 가이드 10절)
   tests/
     harness/golden_cases.yaml        # 강의 5 — 골든 케이스(데이터)
     java/com/opinio/passform/golden/        # 강의 5 — 골든 테스트(JUnit, Gradle 테스트 소스 경로로 등록)

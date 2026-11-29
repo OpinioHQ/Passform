@@ -102,9 +102,13 @@ AGENTS 3절 절대 규칙과 같은 문장이다.
 
 ## 8. 관측
 
-- 호출마다 용도, 모델, 소요 시간, 토큰을 구조화 로그로 남긴다. **응답 원문은 남기지 않는다.**
-- 분석 요청마다 `form_id`, 경로(query/context), 상태, 사유, 건수, 소요 시간을 남긴다.
-- 임베딩 호출도 `OpenAiClient.post`의 같은 `llm_call` 로그에 남는다. 임베딩 응답의 `usage`는 필드 이름이 달라(`prompt_tokens`·`total_tokens`) `input_tokens`·`output_tokens`는 -1로 찍히고 `total_tokens`만 값이 남는다. 필드 이름 맞추기는 11/19 이후.
+- LLM·임베딩 호출마다 용도, 모델, 소요 시간, 토큰을 `llm_call` 로그 한 줄로 남긴다(실패는 `llm_call_failed`와 예외 클래스 이름). 키, 요청 본문, 응답 원문은 남기지 않는다.
+  - 임베딩 응답의 `usage`는 `prompt_tokens`·`total_tokens`이므로 `input_tokens`는 `prompt_tokens`에서 읽고 `output_tokens`는 0으로 둔다. 응답에 없는 토큰은 로그에 -1로 찍힌다.
+- 분석 요청(`POST /forms/{form_id}/analyze`)마다 추적 기록(trace) 한 줄을 JSON Lines 파일에 남긴다(`AnalysisTrace` → `JsonlAnalysisTracer`). 설정으로 켜며 기본은 꺼짐이다. 로컬은 `logs/trace.jsonl`(팀 실행분을 커밋), 운영 서버는 Docker 볼륨 안의 파일에만 쓴다. 켜는 법과 보는 법은 README "추적 기록".
+  - 남기는 것: `request_id`, 시각(UTC), `form_id`, 가명 사용자 키, 입력(질의 또는 context), 단계별 결과와 소요 시간(버전 범위 확인 → 파싱 시도 → 보정 → 되묻기 사유와 판정 위치 → 조건 매칭(규칙·LLM 구분) → 조건 평가(건수, 판정 불가, 응답 ID) → 요약(상태, 주제 라벨·개수·응답 ID, 근거 응답 ID, 요약문 글자 수)), 출력(상태, 동작, 건수, 사유), 그 요청 안의 LLM·임베딩 호출(용도, 모델, 소요 시간, 토큰, 오류 클래스), 버전(커밋, `prompt_version`, 프롬프트 파일별·`config/rag.yaml` 해시, 용도별 모델 ID), 전체 지연, 오류 코드(`error.code`. HTTP 상태 매핑은 advice에만 있으므로 넣지 않는다).
+  - 남기지 않는 것: 응답자가 쓴 글에서 나온 텍스트(응답 값, 근거 발췌, 주제·의견 요약문), 개인정보 문항 값, 실제 `user_id`·이메일·이름, 키·토큰·쿠키·요청 헤더, 오류 메시지·스택, 형식 오류 요청의 본문(글자 수만). 제작자가 쓴 질의·조건 문구는 전화번호·이메일을 가려 남긴다.
+  - 사용자 키는 서버 비밀값(`TRACE_PSEUDONYM_KEY`)으로 만든 `"u_" + HMAC-SHA256(user_id)` 앞 12자다. 비밀값이 없으면 `null`이다.
+  - 소유 확인 전에 끝나는 401·403·404는 분석을 하지 않은 요청이라 남기지 않는다. 기록 쓰기에 실패해도 분석 응답은 바뀌지 않고 경고 로그(경로·예외 클래스) 한 줄만 남는다.
 
 ## 9. 비범위
 

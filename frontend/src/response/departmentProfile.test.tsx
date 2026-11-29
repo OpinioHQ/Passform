@@ -142,6 +142,16 @@ describe('프로필 추가 팝업', () => {
     expect(screen.getByRole('button', { name: '프로필 추가' })).toBeTruthy();
   });
 
+  it('팝업을 열면 포커스가 "개인" 버튼에 있고, 바로 Esc를 누르면 닫힌다', async () => {
+    await openPicker();
+    const focused = document.activeElement as HTMLElement;
+    expect(focused).toBe(screen.getByRole('button', { name: '개인' }));
+
+    fireEvent.keyDown(focused, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.queryByLabelText('프로필 이름')).toBeNull();
+  });
+
   it('Esc 키로도 닫히고 편집기가 열리지 않는다', async () => {
     const dialog = await openPicker();
     fireEvent.keyDown(dialog, { key: 'Escape' });

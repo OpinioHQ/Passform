@@ -75,9 +75,15 @@ function ProfileKindDialog({
   onPick: (kind: ProfileKind) => void;
   onClose: () => void;
 }) {
+  const dialog = React.useRef<HTMLDivElement>(null);
+  // 열자마자 Esc로 닫을 수 있게 포커스를 팝업 안 첫 선택 버튼으로 옮긴다.
+  React.useEffect(() => {
+    dialog.current?.querySelector<HTMLButtonElement>('.btn')?.focus();
+  }, []);
   return (
     <div className="modal-scrim" role="presentation">
       <div
+        ref={dialog}
         className="modal"
         role="dialog"
         aria-modal="true"

@@ -37,13 +37,14 @@ public class ProfileService {
 
 	@Transactional
 	public UUID create(ProfileCommand command) {
+		// 허용 키·이름 검사(AC3 unsupported_key)를 상한보다 먼저 한다.
+		Profile profile = Profile.create(command.userId(), command.label(), command.personalInfo(), clock.instant());
 		// 같은 사용자의 추가가 동시에 와도 상한을 넘지 않게 사용자 행을 잠그고 센다.
 		users.findByIdForUpdate(command.userId());
 		if (profiles.countByUserId(command.userId()) >= Profile.MAX_PER_USER) {
 			throw new DomainException(ErrorCode.INVALID_REQUEST,
 					Map.of("reason", "profile_limit_reached", "limit", Profile.MAX_PER_USER));
 		}
-		Profile profile = Profile.create(command.userId(), command.label(), command.personalInfo(), clock.instant());
 		return profiles.save(profile).getId();
 	}
 

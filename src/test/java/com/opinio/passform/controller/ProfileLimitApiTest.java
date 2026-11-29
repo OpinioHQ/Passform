@@ -91,6 +91,22 @@ class ProfileLimitApiTest extends DatabaseTest {
 	}
 
 	@Test
+	void profile_rejects_sensitive_key_상한에_도달해도_목록_밖_키는_unsupported_key가_먼저다() throws Exception {
+		fill(me, Profile.MAX_PER_USER);
+
+		mockMvc.perform(post("/me/profiles").with(user(me.toString()))
+			.with(csrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"label\":\"하나 더\",\"personal_info\":{\"resident_number\":\"000000-0000000\"}}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().json("""
+					{"error":"unsupported_key","keys":["resident_number"]}
+					""", JsonCompareMode.STRICT));
+
+		assertThat(profiles.countByUserId(me)).isEqualTo(20);
+	}
+
+	@Test
 	void 상한은_사용자마다_따로_센다() throws Exception {
 		fill(other, Profile.MAX_PER_USER);
 

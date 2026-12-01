@@ -1,6 +1,7 @@
 import React from 'react';
 import { Badge } from '../components/UI';
 import { QUESTION_TYPE_LABELS } from '../components/questionTypeLabels';
+import { DEFAULT_CHARACTER_LIMITS } from '../response/answerCheck';
 import type { FormDefinition, InputFormatKind, Question, QuestionType } from '../types/api';
 import { BranchRulesEditor } from './BranchRulesEditor';
 import { renameOption } from './branchRules';
@@ -34,6 +35,11 @@ export function parsePositiveInt(text: string): number | null | undefined {
   if (text.trim() === '') return null;
   const value = Number(text);
   return Number.isInteger(value) && value >= 1 ? value : undefined;
+}
+
+/** 최대 글자 수 칸의 최댓값. 응답 화면·서버와 같은 기본 상한이다. 선택형에는 칸이 없다. */
+function characterLimitMax(type: QuestionType): number | undefined {
+  return type === 'short_answer' || type === 'long_answer' ? DEFAULT_CHARACTER_LIMITS[type] : undefined;
 }
 
 /** 한 줄에 여럿 있어 화면 글자만으로는 어느 문항의 버튼인지 구분되지 않는다. */
@@ -251,11 +257,15 @@ export function QuestionEditor({
           <input
             type="number"
             min={1}
+            max={characterLimitMax(q.question_type)}
             step={1}
             value={q.character_limit ?? ''}
             onChange={(e) => {
               const limit = parsePositiveInt(e.target.value);
-              if (limit !== undefined) onChange(setCharacterLimit(q, limit));
+              // 서버 기본 상한(단답 1,000자, 장문 20,000자)보다 큰 값은 받지 않는다. 저장된 큰 값은 그대로 보인다.
+              const max = characterLimitMax(q.question_type) ?? Number.POSITIVE_INFINITY;
+              if (limit !== undefined && (limit === null || limit <= max))
+                onChange(setCharacterLimit(q, limit));
             }}
           />
         </label>

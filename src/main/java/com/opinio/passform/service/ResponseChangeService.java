@@ -2,6 +2,7 @@ package com.opinio.passform.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -116,7 +117,18 @@ public class ResponseChangeService {
 		List<Question> onPath = ResponsePathCalculator
 			.calculate(definition, SubmissionService.valuesByQuestion(answers))
 			.onPath();
-		return new Validated(onPath, AnswerValidator.validate(onPath, answers));
+		return new Validated(onPath, AnswerValidator.validate(onPath, answers, storedValues(response)));
+	}
+
+	// 저장된 답과 글자까지 같은 답은 글자 수 기본 상한을 다시 걸지 않는다(기본 상한을 넣기 전에 제출한 긴 답).
+	private static Map<String, Object> storedValues(Response response) {
+		Map<String, Object> stored = new HashMap<>();
+		for (Answer answer : response.getContent() == null ? List.<Answer>of() : response.getContent()) {
+			if (answer.questionId() != null && answer.value() != null) {
+				stored.putIfAbsent(answer.questionId(), answer.value());
+			}
+		}
+		return stored;
 	}
 
 	// keep이 null이면 모두 유지한다. 이 응답의 사용 가능한 파일이 아닌 ID가 있으면 형식 오류다.

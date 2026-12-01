@@ -57,10 +57,39 @@ export function formatAccepts(kind: InputFormatKind, value: string): boolean {
   }
 }
 
-/** 서버와 같은 순서(필수 → 선택지 → 형식 → 글자 수)로 문항 하나의 첫 문제를 돌려준다. */
+/**
+ * 제작자가 글자 수를 정하지 않아도 걸리는 기본 상한. 서버 `AnswerValidator`의 `SHORT_ANSWER_LIMIT`·`LONG_ANSWER_LIMIT`와 같은 값이다.
+ * 빌더의 최대 글자 수 칸도 이 값을 넘는 수를 받지 않는다.
+ */
+export const DEFAULT_CHARACTER_LIMITS = { short_answer: 1_000, long_answer: 20_000 } as const;
+
+/**
+ * 이 문항의 글자 수 상한: 제작자 값(`character_limit`)과 기본 상한 중 작은 값. 상한 표시·판정·안내 문구가 모두 이 값을 쓴다.
+ * `unchanged`(제출 후 수정에서 저장된 답과 글자까지 같은 답)면 제작자 값만 본다. 서버와 같은 규칙이다. 선택형은 `null`.
+ */
+export function characterLimitOf(question: Question, unchanged = false): number | null {
+  const creator = question.character_limit ?? null;
+  if (question.question_type !== 'short_answer' && question.question_type !== 'long_answer') {
+    return null;
+  }
+  if (unchanged) return creator;
+  const fallback = DEFAULT_CHARACTER_LIMITS[question.question_type];
+  return creator === null ? fallback : Math.min(creator, fallback);
+}
+
+/** 제출 후 수정에서 저장된 답과 글자까지 같은 답인지. 새 제출에는 저장된 답이 없다. */
+export function isUnchanged(value: AnswerValue | undefined, stored: AnswerValue | undefined): boolean {
+  return typeof value === 'string' && typeof stored === 'string' && value === stored;
+}
+
+/**
+ * 서버와 같은 순서(필수 → 선택지 → 형식 → 글자 수)로 문항 하나의 첫 문제를 돌려준다.
+ * `stored`는 제출 후 수정에서 그 문항의 저장된 답이다.
+ */
 export function checkAnswer(
   question: Question,
   value: AnswerValue | undefined,
+  stored?: AnswerValue,
 ): AnswerProblem | null {
   if (!isAnswered(question, value)) return question.required ? 'required_missing' : null;
   const raw = Array.isArray(value) ? value : [value as string];
@@ -71,8 +100,8 @@ export function checkAnswer(
     return 'invalid_input_format_value';
   }
   // 서버 `String.length()`와 같은 UTF-16 길이다. 공백·줄바꿈도 1자로 센다.
-  if (question.character_limit && text.length > question.character_limit)
-    return 'character_limit_exceeded';
+  const limit = characterLimitOf(question, isUnchanged(value, stored));
+  if (limit !== null && text.length > limit) return 'character_limit_exceeded';
   return null;
 }
 
@@ -110,7 +139,12 @@ export function formatPlaceholder(kind: InputFormatKind): string {
   return example && exampleOnlyKinds.has(kind) ? `예: ${example}` : formatHint(kind);
 }
 
-export function problemMessage(question: Question, problem: AnswerProblem): string {
+/** `unchanged`는 `characterLimitOf`와 같다. 글자 수 안내의 상한도 같은 함수로 정한다. */
+export function problemMessage(
+  question: Question,
+  problem: AnswerProblem,
+  unchanged = false,
+): string {
   switch (problem) {
     case 'required_missing':
       return '필수 문항이에요. 답을 입력해 주세요.';
@@ -120,7 +154,9 @@ export function problemMessage(question: Question, problem: AnswerProblem): stri
       return question.input_format
         ? `형식이 맞지 않아요. ${formatHint(question.input_format.kind)}`
         : '형식이 맞지 않아요.';
-    case 'character_limit_exceeded':
-      return `최대 ${question.character_limit}자까지 입력할 수 있어요.`;
+    case 'character_limit_exceeded': {
+      const limit = characterLimitOf(question, unchanged) ?? question.character_limit ?? 0;
+      return `최대 ${limit.toLocaleString('ko-KR')}자까지 입력할 수 있어요.`;
+    }
   }
 }

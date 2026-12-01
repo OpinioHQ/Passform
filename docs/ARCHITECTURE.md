@@ -168,6 +168,13 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 - **결정(2026-11-08, 사용자):** EC2 1대(서울, Ubuntu 24.04, t3.small)에 docker compose로 백엔드, Postgres, Caddy(자동 HTTPS)를 둔다. DB 포트는 밖에 열지 않는다. DB는 하루 1회 백업한다. 동료 소수가 일주일 쓰는 규모를 가정했고, 동시 300명(AC34)은 보장하지 못한다. 설정은 `deploy/`, 절차는 `deploy/README.md`.
 - **결정(2026-11-08, 사용자, SSM 제안 대체):** 비밀값(DB 비밀번호, `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY`)은 서버의 `deploy/.env`(권한 600)에만 두고 compose가 컨테이너 환경변수로 넘긴다. 저장소, 이슈, PR, 로그, `VITE_` 변수, Vercel 설정에 넣지 않는다. 프론트의 공개 값(`VITE_USE_API`, `VITE_API_BASE_URL`)은 `frontend/.env.production`에 둔다.
 - CSRF 쿠키 도메인은 `passform.kr`로 넣는다. 정한 값 `.passform.kr`과 같은 뜻이지만(RFC 6265는 앞 점을 무시한다) Tomcat이 앞 점을 거부해 모든 요청이 실패하기 때문이다. Caddy 뒤에서 Google 콜백이 `https`로 만들어지도록 `SERVER_FORWARD_HEADERS_STRATEGY=native`를 쓴다.
+- **결정(사람, #188):** 요청 앞단에서 남용을 늦춘다(보안 감사 H-1 부분 완화, H-2). 필터는 Spring Security보다 먼저 돌고 본문을 읽기 전에 판정한다(`guard` 패키지, `RequestGuardConfig`).
+  - 응답 제출 횟수: 같은 IP·같은 폼은 1분 60건, 같은 IP 전체는 1분 300건. `X-XSRF-TOKEN` 헤더가 있는 요청만 센다. 기록은 서버 메모리에 두며 서버가 한 대라는 전제다. 서버를 늘리면 공유 저장소로 옮겨야 하고, 재시작하면 기록이 사라진다. 기록 칸은 100,000개까지이고, 차면 새 칸은 기록하지 않고 통과시킨다.
+  - 실제 접속 IP는 Caddy가 `X-Forwarded-For`에 넣고 Tomcat(`native`)이 해석한다. 앱은 `getRemoteAddr()`만 쓴다. Caddy는 받은 `X-Forwarded-For`를 버리는 기본 동작을 쓰고 `trusted_proxies`를 두지 않는다. 모든 요청이 Caddy IP 하나로 세지면 서비스 전체가 1분 300건으로 막히므로 재배포 뒤 서로 다른 두 망에서 제출해 확인한다.
+  - 요청 본문 한도는 경로로 나눈다. 응답 제출·수정 multipart는 요청 전체 100MB(그 안의 답 JSON은 2MB), 제작자 첨부 업로드는 바꾸지 않고(계정 500MB만 적용), 그 밖의 경로는 2MB다. 앱이 `Content-Length`로 먼저 판정하고, Caddy가 같은 경로별 `request_body max_size`로 `Content-Length` 없는(chunked) 요청까지 끊는다. Caddy가 끊은 413에도 앱과 같은 JSON 본문과 CORS 헤더를 준다(`deploy/Caddyfile`).
+  - 서버 전체가 동시에 받는 응답 업로드(`Content-Length` 합계)는 5GB까지이고, 넘게 되는 요청은 `503 storage_unavailable`이다. 운영 디스크(EBS)가 30GB이고 OS·docker 이미지·DB·백업·로그와 함께 쓰기 때문이다(사람이 알려 준 값).
+  - 거부한 요청의 남은 본문은 2MB까지만 읽고 연결을 끊는다(`server.tomcat.max-swallow-size=2MB`, 이전 값 -1은 한도를 넘은 요청도 끝까지 받았다).
+  - 남는 위험: 선착순 폼은 1분 30건이면 찰 수 있고, 제작자 500MB는 100MB 요청 5건이면 찬다. 로그인 필수·봇 확인·폼별 응답 용량 상한은 정하지 않았다.
 - OpenAI: 프로젝트 전용 키를 쓰고 프로젝트 한도에서 "Enforce a hard limit"을 켠다. 켜지 않으면 호출이 멈추지 않는다. 초과 시 오는 429 `project_spend_limit_exceeded`는 `503 llm_unavailable`로 처리한다. 시연 중 멈추지 않도록 한도를 넉넉히 잡는다.
 - 첫 폼을 배포하기 전에 SPEC 369행대로 OpenAI 프로젝트의 데이터 위치와 공유 설정을 확인한다. 고지는 첫 배포 때 고정되기 때문이다.
 - 시험 데모의 `demo` 프로필과 `X-Demo-User`는 배포에 쓰지 않는다.

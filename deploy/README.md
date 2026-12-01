@@ -75,6 +75,16 @@ docker image prune -f   # 이전 빌드가 남긴 이름 없는 이미지를 지
 ```
 
 - `GIT_COMMIT`은 추적 기록의 `versions.commit`이 된다. 빼고 빌드하면 `unknown`으로 남는다.
+- `Caddyfile`이 바뀐 업데이트(예: 요청 본문 한도)는 Caddy도 다시 띄운다. 먼저 새 파일을 검사하고, 파일 하나를 연결해 둔 컨테이너라 `reload`가 아니라 새로 만든다. 다시 띄우는 동안 몇 초 접속이 끊긴다.
+
+  ```sh
+  cd ~/Passform/deploy
+  docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile
+  docker compose up -d --force-recreate caddy
+  docker compose logs --tail 50 caddy
+  ```
+
+- 제출 횟수 제한(1분 기준)은 app 메모리에 있어 app을 다시 띄우면 기록이 사라진다. 값을 바꿀 때는 `.env`에 `SUBMISSION_RATE_PER_FORM`(기본 60), `SUBMISSION_RATE_PER_ADDRESS`(기본 300), `SUBMISSION_RATE_WINDOW`(기본 `PT1M`), `SUBMISSION_RATE_MAX_CELLS`(기본 100000), `UPLOAD_MAX_IN_FLIGHT_BYTES`(기본 5000000000)를 넣고 `docker compose up -d app`으로 app만 다시 띄운다. 같은 망에서 여러 사람이 한꺼번에 제출해 429가 나면 `SUBMISSION_RATE_PER_FORM`부터 올린다.
 - 추적 기록(AI 결과 탐색 요청마다 한 줄, README "추적 기록"): `.env`에 `TRACE_ENABLED=true`와 `TRACE_PSEUDONYM_KEY`(`openssl rand -hex 32`로 만든 값)를 넣고 `docker compose up -d app`으로 다시 띄운다. 파일은 볼륨 `trace_data` 안의 `/app/logs/trace.jsonl`에만 있고 저장소에 올리지 않는다. 열람은 팀 두 사람만 한다.
   - 보기: `docker compose exec app tail -n 5 /app/logs/trace.jsonl`
   - 서버 안에서 집계용으로 꺼내기: `docker compose cp app:/app/logs/trace.jsonl ~/trace-server.jsonl` (꺼낸 파일도 집계 뒤 지운다)

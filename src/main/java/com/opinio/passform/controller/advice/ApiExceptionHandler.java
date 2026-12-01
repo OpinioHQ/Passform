@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
+import com.opinio.passform.guard.BodyTooLargeException;
 
 // 오류 응답은 SPEC 5절의 {error: "코드", ...} 형태다. 오류 코드-HTTP 상태 매핑은 이 클래스에만 둔다.
 @RestControllerAdvice
@@ -49,6 +50,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			case NOT_OPEN -> HttpStatus.CONFLICT;
 			case INVALID_EXPERIENCE -> HttpStatus.BAD_REQUEST;
 			case ALREADY_RATED, SURVEY_CLOSED -> HttpStatus.CONFLICT;
+			case TOO_MANY_REQUESTS -> HttpStatus.TOO_MANY_REQUESTS;
+			case REQUEST_TOO_LARGE -> HttpStatus.CONTENT_TOO_LARGE;
 		};
 	}
 
@@ -79,6 +82,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		if (exception instanceof AccessDeniedException || exception instanceof AuthenticationException) {
 			throw exception;
 		}
+		if (bodyCut(exception)) {
+			return tooLarge();
+		}
 		log.error("처리하지 못한 예외", exception);
 		ErrorCode code = ErrorCode.INTERNAL_ERROR;
 		return ResponseEntity.status(statusOf(code))
@@ -90,12 +96,32 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object ignoredBody,
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		if (bodyCut(exception)) {
+			return tooLarge();
+		}
 		ErrorCode code = frameworkCode(status);
 		if (code == ErrorCode.INTERNAL_ERROR) {
 			log.error("처리하지 못한 프레임워크 예외", exception);
 		}
 		return ResponseEntity.status(status)
 			.headers(headers)
+			.contentType(MediaType.APPLICATION_JSON)
+			.body(body(code, Map.of()));
+	}
+
+	// 요청 앞단의 크기 필터가 2MB에서 본문 읽기를 끊었다. 읽던 변환기가 형식 오류(400)로 감싸도 413으로 낸다.
+	private static boolean bodyCut(Throwable exception) {
+		for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+			if (cause instanceof BodyTooLargeException) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static ResponseEntity<Object> tooLarge() {
+		ErrorCode code = ErrorCode.REQUEST_TOO_LARGE;
+		return ResponseEntity.status(statusOf(code))
 			.contentType(MediaType.APPLICATION_JSON)
 			.body(body(code, Map.of()));
 	}

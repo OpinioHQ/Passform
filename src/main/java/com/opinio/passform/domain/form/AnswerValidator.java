@@ -19,11 +19,22 @@ import com.opinio.passform.domain.response.Answer;
 // 검사 순서: 값 모양 → 필수 → 선택지 → 입력 형식 → 글자 수. 같은 오류의 문항은 정의 순서로 모두 담는다.
 public final class AnswerValidator {
 
+	// 제작자가 글자 수를 정하지 않아도 걸리는 서버 기본 상한(보안 감사 H-1). 화면(answerCheck.ts)도 같은 값을 쓴다.
+	public static final int SHORT_ANSWER_LIMIT = 1_000;
+
+	public static final int LONG_ANSWER_LIMIT = 20_000;
+
 	private AnswerValidator() {
 	}
 
 	// 받은 답을 문항별로 묶는다. 폼에 없거나 경로 밖인 문항의 답은 여기서 버려 어떤 검사도 받지 않는다.
 	public static List<Answer> validate(List<Question> onPath, List<Answer> submitted) {
+		return validate(onPath, submitted, Map.of());
+	}
+
+	// 제출 후 수정용. stored는 저장된 답(question_id → 값)이다. 저장된 답과 글자까지 같은 답에는 기본 상한을 걸지 않는다.
+	// 기본 상한을 넣기 전에 긴 답을 낸 응답자가 다른 문항을 고칠 수 있게 하기 위해서다. 제작자가 정한 상한은 모든 답에 건다.
+	public static List<Answer> validate(List<Question> onPath, List<Answer> submitted, Map<String, Object> stored) {
 		Map<String, List<Answer>> byQuestion = new LinkedHashMap<>();
 		onPath.forEach(question -> byQuestion.put(question.questionId(), new ArrayList<>()));
 		for (Answer answer : submitted) {
@@ -51,11 +62,28 @@ public final class AnswerValidator {
 		reject(ErrorCode.INVALID_INPUT_FORMAT_VALUE, answered,
 				question -> question.inputFormatKind() != null && normalize(question.inputFormatKind(),
 						(String) answers.get(question.questionId()).value()).isEmpty());
-		reject(ErrorCode.CHARACTER_LIMIT_EXCEEDED, answered,
-				question -> question.characterLimit() != null
-						&& ((String) answers.get(question.questionId()).value()).length() > question.characterLimit());
+		reject(ErrorCode.CHARACTER_LIMIT_EXCEEDED, answered, question -> {
+			Object value = answers.get(question.questionId()).value();
+			Integer limit = characterLimit(question, value.equals(stored.get(question.questionId())));
+			return limit != null && ((String) value).length() > limit;
+		});
 
 		return answered.stream().map(question -> saved(question, answers.get(question.questionId()))).toList();
+	}
+
+	// 제작자 값(character_limit)과 유형별 기본 상한 중 작은 값이다. 글자는 String.length()로 센다(AC53, 화면과 같은 기준).
+	// unchanged면(수정 때 저장된 답과 같은 답) 제작자 값만 본다. 선택형은 상한이 없다.
+	static Integer characterLimit(Question question, boolean unchanged) {
+		Integer fallback = switch (String.valueOf(question.questionType())) {
+			case "short_answer" -> SHORT_ANSWER_LIMIT;
+			case "long_answer" -> LONG_ANSWER_LIMIT;
+			default -> null;
+		};
+		Integer creator = question.characterLimit();
+		if (unchanged || fallback == null) {
+			return creator;
+		}
+		return creator == null ? fallback : Math.min(creator, fallback);
 	}
 
 	// 비운 답: null, 빈 문자열, 빈 배열. 주관식은 공백만 있어도 비운 답이다(AC73).

@@ -5,6 +5,12 @@ const ACCEPT = '.jpg,.jpeg,.png,.gif,.webp,.pdf,.zip,.ppt,.pptx,.doc,.docx,.hwp,
 
 export const QUESTION_FILE_LIMIT_BYTES = 25_000_000;
 
+/**
+ * 한 번에 보내는 파일 합계의 한도. 서버는 응답 제출·수정 요청 전체를 100,000,000바이트에서 끊는다.
+ * 일찍 끊기면 브라우저가 413 본문을 못 받을 수 있어 화면이 보내기 전에 먼저 막는다.
+ */
+export const REQUEST_FILE_LIMIT_BYTES = 100_000_000;
+
 /** 문항 아래의 작은 첨부 칸. 파일이 없으면 버튼만 보인다(사람 결정). */
 export function ResponseFilePicker({
   label,

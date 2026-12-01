@@ -5,19 +5,25 @@ import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
 import {
   type AnswerProblem,
+  characterLimitOf,
   checkAnswer,
   formatHint,
   formatPlaceholder,
   isAnswered,
+  isUnchanged,
   problemMessage,
 } from '../response/answerCheck';
 import { AutofillLoginHint, AutofillPanel } from '../response/AutofillPanel';
-import { changeErrorText, fileErrorText } from '../response/changeErrors';
+import { changeErrorText, FILE_TOO_LARGE_TEXT, fileErrorText } from '../response/changeErrors';
 import { type AutosaveStatus, type DraftSink, useAutosave } from '../response/draftSync';
 import { ExperienceSurvey } from '../response/ExperienceSurvey';
 import { loadFileDraft, removeFileDraft, saveFileDraft } from '../response/fileDrafts';
 import { FormAttachmentList } from '../response/FormAttachmentList';
-import { QUESTION_FILE_LIMIT_BYTES, ResponseFilePicker } from '../response/ResponseFilePicker';
+import {
+  QUESTION_FILE_LIMIT_BYTES,
+  REQUEST_FILE_LIMIT_BYTES,
+  ResponseFilePicker,
+} from '../response/ResponseFilePicker';
 import {
   type AnswerMap,
   calculateResponsePath,
@@ -420,11 +426,21 @@ function ResponseForm({
     }
   }
 
+  /** 제출 후 수정에서 그 문항의 저장된 답. 같은 답에는 글자 수 기본 상한을 걸지 않는다(서버와 같은 규칙). */
+  function storedAnswer(questionId: string): AnswerValue | undefined {
+    return editing?.initialAnswers[questionId];
+  }
+
+  function unchanged(questionId: string): boolean {
+    return isUnchanged(answers[questionId], storedAnswer(questionId));
+  }
+
   function problemsOf(questions: Question[]): Record<string, string> {
     const found: Record<string, string> = {};
     for (const question of questions) {
-      const problem = checkAnswer(question, answers[question.question_id]);
-      if (problem) found[question.question_id] = problemMessage(question, problem);
+      const id = question.question_id;
+      const problem = checkAnswer(question, answers[id], storedAnswer(id));
+      if (problem) found[id] = problemMessage(question, problem, unchanged(id));
     }
     return found;
   }
@@ -467,7 +483,7 @@ function ResponseForm({
     const found: Record<string, string> = {};
     ids.forEach((id) => {
       const question = byId.get(id);
-      if (question) found[id] = problemMessage(question, code);
+      if (question) found[id] = problemMessage(question, code, unchanged(id));
     });
     setErrors(found);
     if (paged) {
@@ -501,6 +517,14 @@ function ResponseForm({
       setPreviewNotice(true);
       return;
     }
+    // 분기로 건너뛴 문항의 파일은 보내지 않는다. 답과 마찬가지다.
+    const onPathIds = new Set(onPath.map((q) => q.question_id));
+    const filesToSend = usablePicked.filter((item) => onPathIds.has(item.question_id));
+    // 서버는 한 번에 100MB를 넘는 요청을 받기 전에 끊는다. 끊기면 오류 본문을 못 받을 수 있어 보내지 않고 먼저 알린다.
+    if (filesToSend.reduce((sum, item) => sum + item.file.size, 0) > REQUEST_FILE_LIMIT_BYTES) {
+      setFormError(FILE_TOO_LARGE_TEXT);
+      return;
+    }
     setBusy(true);
     // 기다리던 자동 저장을 먼저 끝낸다. 그래야 계정 초안이 하나뿐이고 그 ID로 제출한다(SPEC 5절 216행).
     await autosave.flush();
@@ -518,9 +542,6 @@ function ResponseForm({
       ...(form.consent.ai_summary ? { ai_summary_agreed: aiConsent } : {}),
       ...(draftResponseId ? { draft_response_id: draftResponseId } : {}),
     };
-    // 분기로 건너뛴 문항의 파일은 보내지 않는다. 답과 마찬가지다.
-    const onPathIds = new Set(onPath.map((q) => q.question_id));
-    const filesToSend = usablePicked.filter((item) => onPathIds.has(item.question_id));
     const keepChanged = editableFiles.length !== keptIds.length;
     const extra: SubmitFiles | undefined =
       filesToSend.length > 0 || keepChanged
@@ -685,13 +706,15 @@ function ResponseForm({
       );
     }
     const text = value as string;
-    const limit = question.character_limit ?? null;
+    // 제작자가 상한을 정한 문항에만 `현재/상한`을 보인다. 상한은 제작자 값과 기본 상한 중 작은 값이다.
+    const limit = question.character_limit ? characterLimitOf(question, unchanged(id)) : null;
+    const shownLimit = limit?.toLocaleString('ko-KR');
     const counter = limit ? (
       <span
         className={`field-count ${text.length > limit ? 'over' : ''}`}
-        aria-label={`글자 수 ${text.length}/${limit}`}
+        aria-label={`글자 수 ${text.length}/${shownLimit}`}
       >
-        {text.length}/{limit}
+        {text.length}/{shownLimit}
       </span>
     ) : null;
     if (question.question_type === 'long_answer') {

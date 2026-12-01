@@ -1,10 +1,19 @@
 /** 제출 후 수정·취소의 오류 안내(T10 #61, SPEC 5절 194~195행). */
 import { ApiError } from '../api/client';
 
-/** 응답 파일 오류 안내. 답과 파일은 화면에 그대로 있다. */
+/** 제출 전 화면 검사와 서버의 `file_too_large`가 함께 쓰는 문구(문항별 25MB, 한 번에 보내는 파일 100MB). */
+export const FILE_TOO_LARGE_TEXT =
+  '한 문항의 파일 합계는 25MB까지, 한 번에 보내는 파일은 모두 합쳐 100MB까지예요.';
+
+/**
+ * 응답 파일과 요청 한도 오류 안내. 답과 파일은 화면에 그대로 있다.
+ * `too_many_requests`·`request_too_large`는 서버 앞단의 제출 횟수·요청 크기 한도다(보안 감사 H-1·H-2).
+ */
 const FILE_ERRORS: Record<string, string> = {
   invalid_file_type: '이미지, PDF, ZIP, PPT, DOC, HWP 파일만 첨부할 수 있어요.',
-  file_too_large: '한 문항에 첨부한 파일의 합계는 25MB까지예요.',
+  file_too_large: FILE_TOO_LARGE_TEXT,
+  too_many_requests: '제출이 잠시 몰렸어요. 1분 뒤 다시 제출해 주세요.',
+  request_too_large: '보내는 내용이 너무 커요. 내용을 줄여 다시 시도해 주세요.',
   file_upload_not_allowed:
     '파일 첨부를 허용하지 않은 문항이 있어요. 새로고침한 뒤 다시 시도해 주세요.',
   storage_quota_exceeded:

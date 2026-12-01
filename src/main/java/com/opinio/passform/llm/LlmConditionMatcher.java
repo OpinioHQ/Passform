@@ -58,7 +58,7 @@ public class LlmConditionMatcher {
 		versions.forEach(version -> allowed.put(versionKey(version), allowedValues(version)));
 
 		String output = client.respond(new LlmRequest("match_conditions", MODEL, prompt, input(conditionByKey, versions),
-				"condition_matches", schema(conditionByKey, allowed), 0.0));
+				"condition_matches", schema(conditionByKey, allowed), 0.0, LlmOutputLimits.MATCH_CONDITIONS));
 		JsonNode root;
 		try {
 			root = JSON.readTree(output);

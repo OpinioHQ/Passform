@@ -66,7 +66,7 @@ public class ThemeClassifier {
 				items.add(item);
 			}
 			Map<String, String> output = parse(client.respond(new LlmRequest("classify_themes", MODEL, prompt,
-					input(questionNote, knownLabels, items), "theme_labels", SCHEMA, 0.0)));
+					input(questionNote, knownLabels, items), "theme_labels", SCHEMA, 0.0, LlmOutputLimits.CLASSIFY_THEMES)));
 			idByKey.forEach((key, id) -> {
 				String label = output.get(key);
 				if (label == null || label.isBlank()) {

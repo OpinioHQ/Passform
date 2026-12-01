@@ -65,8 +65,8 @@ public class SummaryWriter {
 
 	// 사람이 정한 것(2026-11-08): 요약문이 비었거나 깨지면 재시도 없이 503이다.
 	private String write(String purpose, Map<String, Object> data) {
-		String output = client
-			.respond(new LlmRequest(purpose, MODEL, prompt, PromptData.block("data", data), "summary_text", SCHEMA, null));
+		String output = client.respond(new LlmRequest(purpose, MODEL, prompt, PromptData.block("data", data), "summary_text",
+				SCHEMA, null, LlmOutputLimits.SUMMARIZE));
 		String text;
 		try {
 			text = JSON.readTree(output).path("text").asString("");

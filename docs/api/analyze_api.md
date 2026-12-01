@@ -15,7 +15,7 @@ POST /forms/{form_id}/analyze     제작자(로그인 + owner_id)
 | 상태 | 언제 |
 |---|---|
 | `200` | 결과(`status: ok`)와 되묻기(`status: clarify`) 모두. 되묻기는 오류가 아니다 |
-| `400 {error: "invalid_context"}` | `context`가 `request_context.schema.json`에 안 맞음. `query`와 `context`를 함께 보내거나 둘 다 없음(결정 A1) |
+| `400 {error: "invalid_context"}` | `context`가 `request_context.schema.json`에 안 맞음. `query`와 `context`를 함께 보내거나 둘 다 없음(결정 A1). `query`가 비었거나 500자(`String.length()`)를 넘음 — 파서를 부르기 전에 거른다(#192) |
 | `401` / `403` / `404` | 비로그인 / 다른 사람의 폼 / 없는 폼 |
 | `503 {error: "llm_unavailable"}` | LLM 호출 실패(결정 A5). 되묻기나 0건으로 바꾸지 않는다 |
 

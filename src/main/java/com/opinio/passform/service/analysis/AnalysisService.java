@@ -283,6 +283,10 @@ public class AnalysisService {
 		}
 	}
 
+	// 질문 글자 수 상한(F28). 화면 입력칸 maxLength와 같은 단위(String.length())로, 받은 문자열 그대로 잰다.
+	// 넘으면 빈 질문과 같은 invalid_context이고 파서를 부르지 않는다.
+	static final int MAX_QUERY_CHARS = 500;
+
 	// {query}와 {context} 중 정확히 하나만 받는다(SPEC 235행). context는 스키마까지 검사한다(AC32).
 	private JsonNode readRequest(String body) {
 		JsonNode request = readJson(body).orElseThrow(AnalysisService::invalidContext);
@@ -299,7 +303,8 @@ public class AnalysisService {
 		if (hasQuery == hasContext) {
 			throw invalidContext();
 		}
-		if (hasQuery && (!request.get("query").isString() || request.get("query").asString().isBlank())) {
+		if (hasQuery && (!request.get("query").isString() || request.get("query").asString().isBlank()
+				|| request.get("query").asString().length() > MAX_QUERY_CHARS)) {
 			throw invalidContext();
 		}
 		if (hasContext && !contextSchema.errors(request.get("context")).isEmpty()) {

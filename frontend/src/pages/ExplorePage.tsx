@@ -27,6 +27,9 @@ import { versionLabel, type DashboardSlots } from './ResultsPage';
 /** 목록은 결과 대시보드의 응답별 보기와 함께 쓰려고 옮겼다. 기존 import 경로를 유지한다. */
 export { ListResult } from './ListResult';
 
+/** 질문 글자 수 상한. 서버(AnalysisService.MAX_QUERY_CHARS)와 같은 값·단위(UTF-16 길이)다. */
+const MAX_QUERY_CHARS = 500;
+
 /**
  * asked는 말풍선에 보일 글자(입력한 질문이나 누른 버튼 라벨)다.
  * typed는 이 흐름을 시작한 질문이다. 되묻기 버튼("응답 수" 등)을 눌러도 바뀌지 않고, 후보 선택지를 붙이는 바탕이 된다.
@@ -558,6 +561,7 @@ export function ExplorePage({
                 ref={input}
                 aria-label="응답에 대해 묻기"
                 value={query}
+                maxLength={MAX_QUERY_CHARS}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`예: ${examples[0]}`}
               />

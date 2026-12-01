@@ -13,7 +13,8 @@ public final class LlmCallLog {
 	private LlmCallLog() {
 	}
 
-	// 토큰은 응답에 없으면 null이다. error는 실패한 호출의 예외 클래스 이름이고 성공이면 null이다.
+	// 토큰은 응답에 없으면 null이다. error는 실패한 호출의 예외 클래스 이름(또는 not_configured·empty_response,
+	// 출력 상한에 걸려 잘린 응답은 incomplete)이고 성공이면 null이다.
 	public record Call(String purpose, String model, long elapsedMs, Integer inputTokens, Integer outputTokens,
 			Integer totalTokens, String error) {
 	}

@@ -88,6 +88,10 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 			}
 			Usage usage = Usage.of(response.path("usage"), EMBEDDINGS.equals(path));
+			if (incompleteReason(response) != null) {
+				reportIncomplete(log, purpose, model, elapsed, usage, incompleteReason(response));
+				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
+			}
 			log.info("llm_call purpose={} model={} elapsed_ms={} input_tokens={} output_tokens={} total_tokens={}", purpose,
 					model, elapsed, Usage.forLog(usage.input()), Usage.forLog(usage.output()), Usage.forLog(usage.total()));
 			LlmCallLog.report(new LlmCallLog.Call(purpose, model, elapsed, usage.input(), usage.output(), usage.total(), null));
@@ -107,6 +111,26 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 	static final String NOT_CONFIGURED = "not_configured";
 
 	static final String EMPTY_RESPONSE = "empty_response";
+
+	// 출력 상한(max_output_tokens) 등으로 응답이 끝나지 못한 호출의 error 값이다. 부분 출력은 쓰지 않는다.
+	static final String INCOMPLETE = "incomplete";
+
+	// Responses API의 status가 incomplete면 incomplete_details.reason을 돌려준다. 아니면 null이다.
+	// 이유는 소문자·밑줄 낱말일 때만 그대로 두고, 그 밖의 값은 unknown으로 남긴다(응답 본문을 로그에 옮기지 않는다).
+	static String incompleteReason(JsonNode response) {
+		if (!INCOMPLETE.equals(response.path("status").asString(""))) {
+			return null;
+		}
+		String reason = response.path("incomplete_details").path("reason").asString("");
+		return reason.matches("[a-z_]{1,40}") ? reason : "unknown";
+	}
+
+	static void reportIncomplete(Logger log, String purpose, String model, long elapsed, Usage usage, String reason) {
+		log.warn("llm_call_failed purpose={} model={} elapsed_ms={} error={} reason={} input_tokens={} output_tokens={} total_tokens={}",
+				purpose, model, elapsed, INCOMPLETE, reason, Usage.forLog(usage.input()), Usage.forLog(usage.output()),
+				Usage.forLog(usage.total()));
+		LlmCallLog.report(new LlmCallLog.Call(purpose, model, elapsed, usage.input(), usage.output(), usage.total(), INCOMPLETE));
+	}
 
 	// Responses API는 input_tokens·output_tokens·total_tokens, 임베딩 API는 prompt_tokens·total_tokens를 준다.
 	// 임베딩은 출력 토큰이 없으므로 0으로 둔다. 응답에 없는 값은 null이고 로그에는 -1로 찍는다.
@@ -138,13 +162,17 @@ public class OpenAiClient implements LlmClient, EmbeddingClient {
 		if (request.temperature() != null) {
 			body.put("temperature", request.temperature());
 		}
+		if (request.maxOutputTokens() != null) {
+			body.put("max_output_tokens", request.maxOutputTokens());
+		}
 		body.put("text", Map.of("format",
 				Map.of("type", "json_schema", "name", request.schemaName(), "schema", request.schema(), "strict", true)));
 		body.put("store", false);
 		return body;
 	}
 
-	// 잘린 출력과 거절은 빈 문자열로 돌아가 호출하는 쪽의 형식 검사에서 503이 된다.
+	// 출력 상한 등으로 잘린 응답(status incomplete)은 여기 오기 전에 503으로 끝난다(post).
+	// 거절처럼 output_text가 없는 응답은 빈 문자열로 돌아가 호출하는 쪽의 형식 검사를 탄다.
 	private static String outputText(JsonNode response) {
 		StringBuilder text = new StringBuilder();
 		for (JsonNode item : response.path("output")) {

@@ -89,6 +89,12 @@ public class OpenAiQueryParser implements QueryParser {
 				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 			}
 			OpenAiClient.Usage usage = OpenAiClient.Usage.of(response.path("usage"), false);
+			String incomplete = OpenAiClient.incompleteReason(response);
+			if (incomplete != null) {
+				// 잘린 부분 출력은 쓰지 않는다. 빈 출력은 형식 오류라 1회 재호출 뒤 parse_failed가 된다(AC30).
+				OpenAiClient.reportIncomplete(log, PURPOSE, MODEL, elapsed, usage, incomplete);
+				return "";
+			}
 			log.info("llm_call purpose=parse_query model={} elapsed_ms={} input_tokens={} output_tokens={} total_tokens={}",
 					MODEL, elapsed, OpenAiClient.Usage.forLog(usage.input()), OpenAiClient.Usage.forLog(usage.output()),
 					OpenAiClient.Usage.forLog(usage.total()));
@@ -116,11 +122,12 @@ public class OpenAiQueryParser implements QueryParser {
 		// 스키마의 선택 키(match, sort 등)는 strict 모드와 맞지 않는다. 서버가 응답을 다시 검증한다.
 		body.put("text", Map.of("format",
 				Map.of("type", "json_schema", "name", "request_context", "schema", schema, "strict", false)));
+		body.put("max_output_tokens", LlmOutputLimits.PARSE_QUERY);
 		body.put("store", false);
 		return body;
 	}
 
-	// 잘린 출력과 거절은 빈 문자열이나 깨진 JSON으로 돌아가 호출하는 쪽의 형식 오류 처리를 탄다.
+	// 거절은 빈 문자열로 돌아가 호출하는 쪽의 형식 오류 처리를 탄다. 출력 상한으로 잘린 응답은 parse에서 빈 문자열이 된다.
 	private static String outputText(JsonNode response) {
 		StringBuilder text = new StringBuilder();
 		for (JsonNode item : response.path("output")) {

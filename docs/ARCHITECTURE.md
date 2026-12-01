@@ -72,6 +72,7 @@
 - 왜: 작업이 선형이다. 숫자를 코드가 정해야 해서 에이전트 루프를 쓸 이유가 없고, 멀티 에이전트는 조율 비용만 늘린다.
 - 멈춤 조건: 되묻기 또는 응답 한 번. 재시도는 파서 형식 오류 1회뿐이다.
 - 호출 상한(구조적): 파서 최대 2회(`AnalysisService.parse`), 매처는 규칙으로 못 푼 조건만 LLM에 보내고 못 푼 버전 묶음마다 1회(`RuleFirstConditionMatcher`), 분류는 50건 묶음(`ThemeClassifier`), 동의 응답이 300건을 넘으면 LLM 호출 전에 `too_many_responses`(`SummaryService`), 주제 상한 6(`ThemeTally`), 요약문 = 문항 수 × 주제 상한.
+- 입력·출력 상한(#192): 질문은 500자(`String.length()`, `AnalysisService.MAX_QUERY_CHARS`)를 넘으면 파서 전에 `400 invalid_context`, 화면 입력칸도 `maxLength` 500. `{context}` 요청은 문자열 상한 없이 요청 본문 2MB(#188)만 걸린다. 출력 토큰 상한(`max_output_tokens`, `llm/LlmOutputLimits`)은 파서 3,000 / 매처 8,000 / 분류 6,000 / 요약문 1,000이고, 추정 최악 출력(한글 1글자 1토큰, 문항 ID `q_<uuid>` 약 25토큰 — 500자 질문 복사 약 650, 5조건×5버전 약 2,100, 50건 묶음 약 1,260, 1~2문장 약 210)의 약 4배 이상이다. 상한에 걸린 응답(`status: incomplete`)은 부분 출력을 쓰지 않는다. 파서는 빈 출력으로 돌려 형식 오류 경로(1회 재호출 뒤 `parse_failed`)를 타고, 나머지는 바로 `503 llm_unavailable`이다. `llm_call_failed` 로그에 `error=incomplete`와 이유(`reason`), 추적 기록 `llm_calls[].error`에 `incomplete`를 남긴다. evals judge는 상한 없이 부른다.
 - **결정(2026-11-18, 사용자):** 요청 단위 강제 카운터는 두지 않는다. 위 구조적 상한과 10절 OpenAI 하드 한도로 막고, 사용자별 요청 횟수 제한은 없다.
 - 타임아웃: 연결 10초, 읽기 60초(`llm/OpenAiClient.java:45-46`, `llm/OpenAiQueryParser.java:61-62`).
 
@@ -89,6 +90,7 @@
 | 근거 부족 | 주제는 문장 없이 개수 유지, 의견은 `insufficient_evidence` |
 | 대상 없음, 전부 미동의, 상한 초과 | `summary.status`. LLM 호출 전에 판정 |
 | LLM 장애 | `503 llm_unavailable`. 되묻기나 0건으로 바꾸지 않음 |
+| 출력 잘림(출력 토큰 상한, `incomplete`) | 부분 출력을 쓰지 않음. 파서는 형식 오류로 1회 재호출 뒤 `parse_failed`, 나머지는 `503 llm_unavailable` |
 
 ## 7. 가드레일
 
@@ -102,7 +104,7 @@ AGENTS 3절 절대 규칙과 같은 문장이다.
 
 ## 8. 관측
 
-- LLM·임베딩 호출마다 용도, 모델, 소요 시간, 토큰을 `llm_call` 로그 한 줄로 남긴다(실패는 `llm_call_failed`와 예외 클래스 이름). 키, 요청 본문, 응답 원문은 남기지 않는다.
+- LLM·임베딩 호출마다 용도, 모델, 소요 시간, 토큰을 `llm_call` 로그 한 줄로 남긴다(실패는 `llm_call_failed`와 예외 클래스 이름, 출력 상한에 걸린 응답은 `error=incomplete`와 이유·토큰). 키, 요청 본문, 응답 원문은 남기지 않는다.
   - 임베딩 응답의 `usage`는 `prompt_tokens`·`total_tokens`이므로 `input_tokens`는 `prompt_tokens`에서 읽고 `output_tokens`는 0으로 둔다. 응답에 없는 토큰은 로그에 -1로 찍힌다.
 - 분석 요청(`POST /forms/{form_id}/analyze`)마다 추적 기록(trace) 한 줄을 JSON Lines 파일에 남긴다(`AnalysisTrace` → `JsonlAnalysisTracer`). 설정으로 켜며 기본은 꺼짐이다. 로컬은 `logs/trace.jsonl`(팀 실행분을 커밋), 운영 서버는 Docker 볼륨 안의 파일에만 쓴다. 켜는 법과 보는 법은 README "추적 기록".
   - 남기는 것: `request_id`, 시각(UTC), `form_id`, 가명 사용자 키, 입력(질의 또는 context), 단계별 결과와 소요 시간(버전 범위 확인 → 파싱 시도 → 보정 → 되묻기 사유와 판정 위치 → 조건 매칭(규칙·LLM 구분) → 조건 평가(건수, 판정 불가, 응답 ID) → 요약(상태, 주제 라벨·개수·응답 ID, 근거 응답 ID, 요약문 글자 수)), 출력(상태, 동작, 건수, 사유), 그 요청 안의 LLM·임베딩 호출(용도, 모델, 소요 시간, 토큰, 오류 클래스), 버전(커밋, `prompt_version`, 프롬프트 파일별·`config/rag.yaml` 해시, 용도별 모델 ID), 전체 지연, 오류 코드(`error.code`. HTTP 상태 매핑은 advice에만 있으므로 넣지 않는다).

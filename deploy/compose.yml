@@ -68,6 +68,12 @@ services:
       TRACE_ENABLED: ${TRACE_ENABLED:-false}
       TRACE_PATH: /app/logs/trace.jsonl
       TRACE_PSEUDONYM_KEY: ${TRACE_PSEUDONYM_KEY:-}
+      # 응답 제출 횟수 제한과 동시 업로드 상한(application.properties와 같은 기본값). 바꾸면 app만 다시 띄운다(deploy/README.md 7절).
+      SUBMISSION_RATE_PER_FORM: ${SUBMISSION_RATE_PER_FORM:-60}
+      SUBMISSION_RATE_PER_ADDRESS: ${SUBMISSION_RATE_PER_ADDRESS:-300}
+      SUBMISSION_RATE_WINDOW: ${SUBMISSION_RATE_WINDOW:-PT1M}
+      SUBMISSION_RATE_MAX_CELLS: ${SUBMISSION_RATE_MAX_CELLS:-100000}
+      UPLOAD_MAX_IN_FLIGHT_BYTES: ${UPLOAD_MAX_IN_FLIGHT_BYTES:-5000000000}
       # 사람이 정한 배포 값(ARCHITECTURE 10절). 비밀이 아니므로 여기 고정한다.
       SESSION_COOKIE_SECURE: "true"
       FRONTEND_ORIGIN: https://app.passform.kr

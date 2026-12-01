@@ -77,6 +77,8 @@ class ApiExceptionHandlerTest {
 			Map.entry(ErrorCode.INVALID_EXPERIENCE, HttpStatus.BAD_REQUEST),
 			Map.entry(ErrorCode.ALREADY_RATED, HttpStatus.CONFLICT),
 			Map.entry(ErrorCode.SURVEY_CLOSED, HttpStatus.CONFLICT),
+			Map.entry(ErrorCode.TOO_MANY_REQUESTS, HttpStatus.TOO_MANY_REQUESTS),
+			Map.entry(ErrorCode.REQUEST_TOO_LARGE, HttpStatus.CONTENT_TOO_LARGE),
 			Map.entry(ErrorCode.NOT_OPEN, HttpStatus.CONFLICT));
 
 	@Autowired

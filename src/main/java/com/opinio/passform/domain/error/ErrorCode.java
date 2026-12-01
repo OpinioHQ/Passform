@@ -22,7 +22,9 @@ public enum ErrorCode {
 	// QR은 공유 링크가 생긴 뒤에만 만든다(SPEC 5절 126행).
 	NOT_OPEN,
 	// 테스트 기간 한정 사용 경험 평가(SPEC 4절 61행, AC95).
-	INVALID_EXPERIENCE, ALREADY_RATED, SURVEY_CLOSED;
+	INVALID_EXPERIENCE, ALREADY_RATED, SURVEY_CLOSED,
+	// 응답 제출 횟수 제한과 요청 본문 크기 한도(보안 감사 H-1·H-2). 요청 앞단의 필터가 낸다.
+	TOO_MANY_REQUESTS, REQUEST_TOO_LARGE;
 
 	// 응답의 error 값이다(예: not_found).
 	public String code() {

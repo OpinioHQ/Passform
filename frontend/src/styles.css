@@ -37,6 +37,9 @@
   --color-error-soft: #fef2f2;
   --color-error-border: #fecaca;
   --color-scrim: rgba(17, 17, 17, 0.45);
+  /* 홈 전용. 글자색으로 쓰지 않는다. */
+  --color-emerald: #0e9d6e; /* 위쪽 알약의 점(#10b981에 검정 15%) */
+  --color-emerald-soft: #a7f3d0; /* "Passform" 형광펜 띠(위 body 글자 8.04) */
 
   --font-sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
@@ -1583,10 +1586,28 @@ textarea::placeholder {
 .app:has(.landing-page),
 .landing-page {
   --landing-gutter: max(var(--space-6), calc((100vw - 1200px) / 2));
+  /* 섹션 위아래 간격 한 값: hero 위·hero 아래(=카드 위)·카드 아래가 모두 같다. 폭마다 96 → 72 → 48. */
+  --landing-rhythm: var(--space-section);
 }
 .landing-hero {
-  padding: var(--space-section) var(--landing-gutter);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--landing-rhythm) var(--landing-gutter);
   background: var(--color-canvas);
+}
+/* hero 바탕: 오른쪽으로 갈수록 보이다 가장자리에서 사라지는 회색 점 격자(장식). */
+.landing-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--color-hairline-strong) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, #000 0%, transparent 75%);
+  opacity: 0.45;
 }
 .landing-hero .overline {
   display: inline-flex;
@@ -1600,19 +1621,39 @@ textarea::placeholder {
   font-weight: 500;
   letter-spacing: 0.02em;
 }
-/* 홈은 흑백으로 둔다: 알약 글씨는 body, 점은 ink(11/20 결정, 파랑 포인트 없음). */
+/* 홈은 흑백 위주(파랑 없음, 11/20 결정 유지): 알약은 회색, 글씨는 body, 점만 진한 초록. */
 .landing-hero .overline::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-pill);
-  background: var(--color-ink);
+  background: var(--color-emerald);
 }
+/* 첫 화면의 주인공은 제목: 72px·650으로 본문(18px·400, muted)과 크기·굵기 차이를 크게 둔다.
+   650은 가변 글꼴(Pretendard Variable)에서만 그대로 나오고, 없으면 700으로 보인다. */
 .landing-hero h1 {
-  font-size: 56px;
-  letter-spacing: -1px;
-  line-height: 1.2;
-  margin: var(--space-6) 0;
+  font-size: 72px;
+  font-weight: 650;
+  letter-spacing: -2.5px;
+  line-height: 1.08;
+  margin: var(--space-6) 0 var(--space-8);
+}
+/* 제목 끝 마침표만 초록(#10b981 = --color-success). */
+.landing-hero h1 .landing-dot {
+  color: var(--color-success);
+}
+/* 설명 둘째 줄의 "Passform" 밑에만 밝은 초록 형광펜 띠(글자 아래쪽 약 22%).
+   띠 위 muted 글자는 3.77로 모자라 이 낱말만 body 글자(8.04)로 둔다. */
+.landing-hero p .landing-brand {
+  color: var(--color-body);
+  background-image: linear-gradient(
+    transparent 70%,
+    var(--color-emerald-soft) 70%,
+    var(--color-emerald-soft) 92%,
+    transparent 92%
+  );
+  padding: 0 0.1em;
+  margin: 0 -0.1em;
 }
 .landing-hero p {
   max-width: 560px;
@@ -1623,7 +1664,7 @@ textarea::placeholder {
 }
 /* hero 오른쪽 그림(글자 없음, src/landing/HeroAnimation.tsx). 1024px 미만에서는 두지 않는다
    (LazyHeroAnimation이 같은 기준으로 불러오지도 않고, 여기서는 첫 그리기 깜빡임만 막는다).
-   흑백 토큰만 쓰고 완료 표시만 초록. 파란 포인트는 위 알약 한 곳에만 둔다. */
+   흑백 토큰만 쓰고 완료 표시만 초록. 파랑은 쓰지 않는다. */
 .landing-hero-copy {
   min-width: 0;
 }
@@ -1795,7 +1836,7 @@ textarea::placeholder {
   }
 }
 .landing-feature-grid {
-  padding: 0 var(--landing-gutter) var(--space-section);
+  padding: 0 var(--landing-gutter) var(--landing-rhythm);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
@@ -1844,7 +1885,7 @@ textarea::placeholder {
   font-weight: 500;
 }
 .landing-page > .muted.small a:hover {
-  text-decoration: underline;
+  opacity: 0.75;
 }
 .app:has(.landing-page) .footer {
   background: var(--color-surface-dark);
@@ -1887,12 +1928,13 @@ textarea::placeholder {
   .footer {
     padding: 20px 36px;
   }
-  .landing-hero {
-    padding-top: 72px;
-    padding-bottom: 72px;
+  .app:has(.landing-page),
+  .landing-page {
+    --landing-rhythm: 72px;
   }
   .landing-hero h1 {
-    font-size: 48px;
+    font-size: 56px;
+    letter-spacing: -1.8px;
   }
 }
 @media (max-width: 760px) {
@@ -2016,20 +2058,16 @@ textarea::placeholder {
   .app:has(.landing-page),
   .landing-page {
     --landing-gutter: var(--space-4);
-  }
-  .landing-hero {
-    padding-top: var(--space-12);
-    padding-bottom: var(--space-12);
+    --landing-rhythm: var(--space-12);
   }
   .landing-hero h1 {
-    font-size: 34px;
-    letter-spacing: -0.5px;
+    font-size: 42px;
+    letter-spacing: -1.2px;
   }
   .landing-hero p {
     font-size: 16px;
   }
   .landing-feature-grid {
-    padding-bottom: var(--space-12);
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }

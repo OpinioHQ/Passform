@@ -1,33 +1,378 @@
 # Passform
----
-**바로 가기** · [사용자 가이드](#사용자-가이드) · [접속과 계정](#2-접속과-계정) · [응답자 체험](#4-체험-1-응답자) · [제작자 체험](#5-체험-2-제작자) · [제한과 알려진 오류](#7-제한과-알려진-오류) · [로컬 실행](#8-로컬에서-직접-실행하기) · [GitHub 규칙](#github)
 
-## 프로젝트 소개
-- 2026년 2학기 AI캡스톤디자인 Opinio 팀
-- 사용자 중심의 설문조사 서비스, Passform 개발
+<p align="center">
+  <img src="docs/images/main_banner.jpg" alt="Passform 소개 이미지. 작성부터 제출 이후까지 모든 폼 관리를 한 곳에서 완벽하게" width="100%">
+</p>
 
-**최종 평가 계획**
+**받은 폼을 한곳에 모아 두고, 마감 전에 챙기고, 제출한 답을 다시 볼 수 있는 응답자 중심의 통합 폼 서비스**
 
-- **소수 관찰:** 개발팀 외 응답자 3명·제작자 2명이 각 2개 과업을 수행합니다. 총 10개 중 9개 이상 완료하는 과업 완료율 **최소 90%**를 목표로 하며, 역할별 결과와 막힌 지점을 기록합니다.
-- **자유 사용 후 선택 설문(테스트 기간에만 켬):** 제출 완료 화면에서 작성 용이성과 개선 의견 두 문항을 선택적으로 받습니다. 유효 평가 최소 10건 중 "쉬움·매우 쉬움"의 비율 **최소 90%**를 목표로 합니다. 켜기·끄기와 집계 방법은 [사용 경험 평가 운영](docs/experience_survey.md)에 있습니다.
-- **자유 사용 규모:** 개발용·시드 데이터와 관찰 과제 수행 기록을 제외한 제출 완료 응답 **50건 이상**, 실제 로그인 계정 누적 **20개 이상**을 목표로 합니다.
+2026년 2학기 AI캡스톤디자인 · Opinio(오피니오) 팀
 
-관찰 완료율과 설문 긍정 평가율은 합산하지 않습니다. 과업별 완료 조건과 집계 기준은 [성공의 정의](docs/PROBLEM.md#5-성공의-정의)를 참고하세요.
-
-## 팀원 소개
-- 202322087 소프트웨어학과 손예은 (sohneun22@ajou.ac.kr)
-- 202321989 소프트웨어학과 박소연 (namhui271@ajou.ac.kr)
+**바로 가기** · [서비스](https://app.passform.kr) · [사용자 가이드](#사용자-가이드) · [접속과 계정](#2-접속과-계정) · [응답자 체험](#4-체험-1-응답자) · [제작자 체험](#5-체험-2-제작자) · [제한과 알려진 오류](#7-제한과-알려진-오류) · [로컬 실행](#8-로컬에서-직접-실행하기) · [협업 방식](#-협업-방식)
 
 ---
 
-## 사용자 가이드
+## 💡 프로젝트 개요
+
+> **Passform은 신청·설문 폼에 자주 응답하는 대학생을 대상으로, 여기저기 흩어진 폼을 챙기고 관리하는 번거로움을 해결하는 통합 폼 서비스입니다.**
+
+Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 설문조사에 여러 차례 응답하면서 폼을 통합해 관리할 시스템이 없다는 점에 불편을 느꼈고, 이를 직접 해결하고자 Passform을 기획했습니다.
+
+### 🎯 문제 정의
+
+> **받은 폼을 한곳에서 관리할 방법이 없어, 응답자는 폼을 찾고 챙기고 다시 확인하는 데 불필요한 시간과 노력을 씁니다.**
+
+<details>
+<summary><h3>🔍 문제 1. 받은 폼을 찾느라 헤맵니다</h3></summary>
+
+`작성 전` 여러 곳에서 폼이 쏟아지다 보니, 응답자는 받은 폼을 찾고 관리하는 데 어려움을 겪습니다.
+
+**😣 불편한 점**
+
+- 폼 링크가 여러 곳에 흩어져 있습니다.
+- 시간이 지나면 링크가 다른 연락에 밀려 보이지 않습니다.
+
+**📉 그 결과**
+
+폼을 찾느라 시간을 쓰거나, 링크를 따로 기록해 두어야 합니다.
+
+</details>
+
+<details>
+<summary><h3>⏸️ 문제 2. 중단한 응답은 그대로 잊힙니다</h3></summary>
+
+`작성 중` 시간이 부족해 긴 설문을 한 번에 끝내지 못하는 사람이 많습니다.
+
+**😣 불편한 점**
+
+- 다른 일을 하다 보면 작성 중이던 폼을 잊어버립니다.
+- 다시 시작하기를 미루다가 기한을 넘겨 참여하지 못합니다.
+
+**📉 그 결과**
+
+받을 수 있었던 응답을 놓치고, 설문 참여율이 낮아집니다.
+
+</details>
+
+<details>
+<summary><h3>🧾 문제 3. 제출한 응답을 다시 찾기 번거롭습니다</h3></summary>
+
+`작성 후` 중요한 폼일수록 제출한 뒤에도 제대로 냈는지 불안해 다시 확인하고 싶어집니다.
+
+**😣 불편한 점**
+
+- 시간이 지나면 제출 확인 메일이나 응답 사본을 찾기 어렵습니다.
+- 응답 내용을 캡처하거나 사본을 따로 저장해 관리해야 합니다.
+
+**📉 그 결과**
+
+제출한 답을 확인하려고 하지 않아도 될 일을 하게 됩니다.
+
+</details>
+
+<details>
+<summary><h3>📊 문제 4. 모인 응답을 정리하는 데 손이 많이 갑니다</h3></summary>
+
+`응답 수집 후` 응답이 많아질수록 제작자가 내용을 하나씩 읽고 정리하기가 부담스러워집니다.
+
+**😣 불편한 점**
+
+- 응답 화면과 엑셀을 오가며 필요한 응답을 찾고 정리해야 합니다.
+- 주관식 답변은 직접 읽고 비슷한 의견끼리 묶어야 합니다.
+
+**📉 그 결과**
+
+응답을 모으고도 결과를 파악하기까지 많은 시간과 수작업이 필요합니다.
+
+</details>
+
+## 🚀 프로젝트 설명
+
+응답자의 불편이 쌓이면 폼 작성 자체에 반감이 생겨, 응답을 미루거나 포기하게 됩니다. 그 결과 응답률이 떨어지고, 제작자는 필요한 데이터를 모으기 어려워집니다. Passform은 응답자의 불편을 줄이고, 제작자가 모인 응답을 쉽게 분석하도록 도와 이 문제를 해결하고자 합니다.
+
+<details>
+<summary><h3>📥 해결책 1. 받은 폼부터 제출한 응답까지 한곳에서 관리합니다</h3></summary>
+
+해결하는 문제: `문제 1` `문제 2` `문제 3`
+
+- 공유 링크로 받은 Passform 폼을 '내 폼함'에 저장하고, 목록과 작성 상태를 한눈에 확인합니다.
+- 작성하던 폼은 마감 전까지 '내 폼함'에서 이어 쓸 수 있습니다.
+- 과거에 제출한 폼의 문항과 내 답은 '제출 내역'에서 바로 다시 볼 수 있습니다.
+
+**→ 링크를 찾아다니거나 응답 사본을 따로 보관하는 번거로움을 줄이고, 폼 작성을 더 빨리 마칠 수 있습니다.**
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/my_forms.png" alt="내 폼함 화면. 저장한 폼이 작성 중, 미제출, 제출함 상태와 마감 시각으로 보인다"></td>
+<td width="50%"><img src="docs/images/my_responses.png" alt="제출 내역 화면. 왼쪽 목록에서 폼을 고르면 오른쪽에 제출 당시 문항과 답이 보인다"></td>
+</tr>
+<tr>
+<td align="center"><b>내 폼함</b></td>
+<td align="center"><b>제출 내역</b></td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><h3>🔔 해결책 2. 마감 알림으로 잊고 있던 폼을 다시 챙깁니다</h3></summary>
+
+해결하는 문제: `문제 2`
+
+- '내 폼함'에 저장하고 아직 제출하지 않은 폼은 마감 24시간 전에 사이트 알림과 메일로 알려 줍니다.
+- 알림을 확인하고 바로 폼 작성을 시작할 수 있습니다.
+
+**→ 꼭 제출해야 하는 폼을 놓치지 않고 챙길 수 있습니다.**
+
+<p align="center">
+  <img src="docs/images/deadline_alert.png" alt="마감 알림 화면. 종 아이콘을 누르면 마감이 가까운 폼이 보인다" width="60%">
+</p>
+
+</details>
+
+<details>
+<summary><h3>🤖 해결책 3. 제작자를 위한 AI 응답 분석을 제공합니다</h3></summary>
+
+해결하는 문제: `문제 4`
+
+- "소프트웨어학과 지원자 몇 명?", "지원 동기 요약해줘"처럼 평소 쓰는 말로 물으면, AI가 질문을 해석해 조건에 맞는 응답 수나 요약을 근거와 함께 보여 줍니다.
+- 문항별 통계부터 응답자 한 명 한 명의 응답까지 한곳에서 편하게 확인할 수 있습니다.
+
+**→ 수많은 응답을 일일이 읽고 정리하지 않아도 결과를 빠르게 파악할 수 있습니다.**
+
+<p align="center">
+  <img src="docs/images/ai_analysis.png" alt="결과 대시보드 화면. 지원 동기 요약해줘라고 물으면 주제별 요약과 건수, 근거가 된 답이 보인다" width="85%">
+</p>
+
+</details>
+
+<details>
+<summary><h3>✨ 추가 기능</h3></summary>
+
+| 대상 | 기능 | 설명 |
+|:---:|---|---|
+| 🙋<br>응답자 | **프로필 자동채우기** | 학교, 회사 등 상황별로 이름·전화번호·이메일 같은 정보를 프로필로 등록해 둡니다. 응답할 때 '내 정보로 채우기'를 눌러 반복 입력을 줄이고 더 빠르게 작성합니다. |
+| 🙋<br>응답자 | **두 가지 응답 화면** | '한 질문씩'과 '전체 질문 보기' 중 편한 방식을 골라 응답합니다. 답에 따라 다음 질문이 달라지는 폼에서는 전체 질문 보기를 쓸 수 없습니다. |
+| 🛠️<br>제작자 | **빠른 모드와 기본 모드** | 빠른 모드는 목적과 대상에 맞는 추천 문항을 골라 폼을 금방 완성합니다. 기본 모드는 문항과 설정을 하나하나 직접 구성합니다. |
+
+</details>
+
+> 🔐 '내 폼함', 마감 알림, '제출 내역', 프로필 자동채우기는 로그인한 사용자에게, AI 응답 분석은 그 폼의 제작자에게만 제공됩니다. 전체 기능은 [사용자 가이드](#1-서비스-소개)에서 볼 수 있습니다. 화면 속 이름과 응답은 모두 지어낸 예시입니다.
+
+## 🧩 설계 및 구현
+
+<details>
+<summary><h3>🗺️ 시스템 개요</h3></summary>
+
+<p align="center">
+  <img src="docs/images/system_overview.png" alt="시스템 구성도. 응답자와 제작자가 브라우저로 Vercel의 React 화면에 접속하고, API는 AWS EC2의 Caddy와 Spring Boot를 거쳐 PostgreSQL, Google, OpenAI, Amazon S3, Gmail과 연결된다. GitHub은 Vercel과 EC2에 배포하고 GitHub Actions로 CI를 돌린다" width="75%">
+</p>
+
+</details>
+
+<details>
+<summary><h3>🛠️ 기술 스택</h3></summary>
+
+| 구분 | 사용 기술 |
+|---|---|
+| 🖥️ 프론트엔드 | ![React 19](https://img.shields.io/badge/React%2019-61DAFB?style=flat-square&logo=react&logoColor=black) ![TypeScript 5](https://img.shields.io/badge/TypeScript%205-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Vite 6](https://img.shields.io/badge/Vite%206-646CFF?style=flat-square&logo=vite&logoColor=white) ![Tailwind CSS 3](https://img.shields.io/badge/Tailwind%20CSS%203-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) |
+| ⚙️ 백엔드 | ![Java 17](https://img.shields.io/badge/Java%2017-E76F00?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot%204-6DB33F?style=flat-square&logo=springboot&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white) |
+| 🤖 AI | ![OpenAI API](https://img.shields.io/badge/OpenAI%20API-412991?style=flat-square) |
+| ☁️ 배포·운영 | ![AWS EC2 · S3](https://img.shields.io/badge/AWS%20EC2%20·%20S3-FF9900?style=flat-square) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) |
+
+</details>
+
+📐 자세한 설계는 [아키텍처 설계서](docs/ARCHITECTURE.md)에 있습니다.
+
+## 👥 팀 소개
+
+| 이름 | 학과 | 학번 | 이메일 | 역할 |
+|:---:|:---:|:---:|:---:|:---|
+| <a href="https://github.com/ye-nni"><img src="https://github.com/ye-nni.png?size=160" width="80" alt="손예은 GitHub 프로필"></a><br><b>손예은</b> | 소프트웨어학과 | 202322087 | sohneun22@ajou.ac.kr | <b>폼 제작 · AI 탐색 · 배포</b><br>화면 기반과 디자인 체계<br>폼 빌더, 폼 저장·배포 API<br>내 폼함, 제출 내역, 마감 알림<br>AI 분석 API, 조건 매칭, 탐색 화면<br>서비스 배포, 추적 기록 |
+| <a href="https://github.com/Psoyeon1117"><img src="https://github.com/Psoyeon1117.png?size=160" width="80" alt="박소연 GitHub 프로필"></a><br><b>박소연</b> | 소프트웨어학과 | 202321989 | namhui271@ajou.ac.kr | <b>폼 응답 · 결과 · AI 평가</b><br>DB 설계, Google 로그인<br>응답 화면, 자동 저장, 제출·수정<br>프로필 자동채우기, 파일 첨부<br>결과 통계, 내보내기, AI 요약<br>AI 평가 러너, 질의 보정 |
+
+## 🤝 협업 방식
+
+**📌 이슈 작성 → 🌿 브랜치 생성 → 💾 커밋 → 🔀 PR 리뷰·CI 확인 → ✅ main 병합**
+
+아래 항목을 누르면 자세한 규칙을 볼 수 있습니다.
+
+<details>
+<summary>📁 <b>저장소 구조</b></summary>
+
+```jsx
+<팀-저장소>/
+  AGENTS.md                          # 강의 4 — 도메인 용어집, 절대 규칙, 완료의 정의
+  CLAUDE.md                          # 강의 4 — Claude Code에서 AGENTS.md의 공통 규칙을 불러오는 파일
+  .claude/settings.json              # 강의 5 — Claude Code 도구 권한
+  .claude/commands/                  # 강의 5 — 재사용 명령(check, golden)
+  docs/
+    research/interviews.md           # 강의 2 — 인터뷰 프로토콜과 로그
+    ontology.yaml                    # 강의 2 — 미니 온톨로지
+    ontology.md                      # 강의 2 — 미니 온톨로지 및 어휘
+    PROBLEM.md                       # 강의 4 — 문제 정의서
+    SPEC.md                          # 강의 4 — 제품 스펙(SDD)과 수용 기준(AC)
+    spikes/<가설>.md                 # 강의 4 — 기술 타당성 스파이크
+    ARCHITECTURE.md                  # 강의 6 — 아키텍처 설계서
+    prompts/delegation_<기능>.md     # 강의 5 — 기능별 위임 프롬프트와 검증 루프 기록(첫 위임: condition_evaluator)
+  src/passform/schemas/form.schema.json     # 폼 정의 스키마(SPEC 3절의 정본)
+  src/response_analysis/
+    schemas/request_context.schema.json     # 강의 3 — 출력 스키마
+    schemas/analyze_response.schema.json    # 분석 응답 스키마
+    prompts/parse_query.md           # 강의 3 — 파싱 프롬프트
+    prompts/match_conditions.md      # 조건 매칭(LLM 매처) 프롬프트
+    prompts/summarize.md             # 강의 6 — 요약문 생성 프롬프트
+    prompts/classify_themes.md       # 강의 6 — 주제 분류 프롬프트
+  src/main/java/com/opinio/passform/        # 백엔드 구현 코드(Spring Boot)
+  src/main/java/com/opinio/passform/llm/    # 강의 6 — 도구 구현(파서·조건 매처·주제 분류·요약·임베딩 클라이언트)
+  frontend/src/                      # 프론트엔드 구현 코드(React)
+  config/rag.yaml                    # 강의 6 — RAG 설정(요약 근거 검색)
+  logs/trace.jsonl                   # 강의 90 — AI 결과 탐색 추적 기록(팀 시나리오 실행분, 사용자 가이드 10절)
+  tests/
+    harness/golden_cases.yaml        # 강의 5 — 골든 케이스(데이터)
+    java/com/opinio/passform/golden/        # 강의 5 — 골든 테스트(JUnit, Gradle 테스트 소스 경로로 등록)
+      AccessGoldenTest.java
+      AnalysisGoldenTest.java
+      ConditionEvaluatorGoldenTest.java
+      FormGoldenTest.java
+      SubmissionGoldenTest.java
+      SummaryGoldenTest.java
+  evals/
+    evalset.jsonl                    # 강의 7 — 평가 데이터셋
+    EVAL_DESIGN.md                   # 강의 7 — evals 설계
+    judge_prompt.md                  # 강의 7 — judge 프롬프트
+    README.md                        # 강의 7 — 러너 사용법·라벨 절차
+    java/com/opinio/passform/evals/  # 강의 7 — 러너 코드. 강의 표준 경로 evals/run_evals.py 대신 Java로 구현(백엔드 서비스를 직접 실행하기 위해)
+      EvalsMain.java                 #   러너 진입점. 실행은 ./gradlew evals(build·test에는 포함되지 않음)
+      CallRecorder·Fixture·Grader·Json·Judge·Labels·MatchingEval.java   #   LLM 호출 기록·재생, 모의 저장소, 채점, judge, 라벨, 조건 매칭 평가
+    fixtures/                        # 강의 7 — evals 전용 폼·응답
+    results/<YYYY-MM-DDTHHMM>.json   # 강의 7 — 측정 기록(실행마다)
+    results/history.csv              # 강의 7 — 실행 이력(judge 일치율은 이 파일의 열이 아니라 아래 judge_agreement 파일에 있음)
+    results/judge_agreement_<run_id>.json  # 강의 7 — judge와 사람 라벨(judge_labels.jsonl)의 기준별 일치율
+    results/labels/                  # 강의 7 — 사람 라벨 시트(judge 라벨·주제 라벨, 합의본은 *_consensus.csv)
+    judge_labels.jsonl               # 강의 7 — judge 검증용 사람 라벨
+    theme_labels.jsonl               # 강의 7 — 주제 분류 정확도용 사람 라벨
+    stored/2026-11-17T0651/          # 강의 7 — 베이스라인 3회차의 LLM 요청·응답 저장본(stored 재현용, 다른 run은 올리지 않음)
+  data/seed/                         # 예시 데이터이자 골든 테스트 fixture
+```
+</details>
+
+<details>
+<summary>💾 <b>커밋 규칙</b></summary>
+
+```jsx
+{tag}: {Message} ({issueNum})
+
+ex) feat: 예약 Dto 수정 (#31)
+```
+
+| 태그(tag) | **의미** | **사용 예시** |
+| --- | --- | --- |
+| feat | 새로운 기능 추가 | `feat: 카카오 로그인 기능 구현` |
+| fix | 버그 수정 | `fix: 메인 페이지 결제 버튼 클릭 오류 수정` |
+| docs | 문서 수정 (README 등) | `docs: README에 프로젝트 설치 방법 추가` |
+| style | 코드 포맷팅, 세미콜론 누락 등 (코드 로직 변경 없음) | `style: 로그인 컴포넌트 들여쓰기 수정` |
+| **refactor** | 코드 리팩토링 (기능 변경 없이 코드 구조 개선) | `refactor: 중복 코드 함수화 처리` |
+| **chore** | 빌드 업무, 패키지 매니저 설정, 기타 잡동사니 | `chore: package.json 라이브러리 추가` |
+- 커밋 메시지는 **한글로** 작성 (50자 이내)
+- 파일명, 디렉토리명은 **커밋 메시지에 작성 금지**
+- `:` 뒤에만 스페이스 있음 → `feat: 메시지`
+- 예외 — 강의 90 개선 회차 커밋: 제목을 `R<번호> | 대상: <케이스 id> | 가설: <한 문장>`으로 쓰고 evals 러너 `--change`에 같은 문자열을 넣음(태그·이슈 번호·50자 제한 예외). 기각한 회차는 `git revert <수정 커밋>`으로 되돌리고 되돌림 커밋 본문에 판정 근거를 적음
+</details>
+
+<details>
+<summary>📌 <b>이슈 작성 규칙</b></summary>
+
+### **제목 형식**
+
+```
+[{tag}] {issue title}
+
+ex) [feat] 로그인 기능 개발
+```
+
+### **템플릿 예시**
+
+```
+---
+title: issue_template_feature
+about: 기능개발 시 이슈 템플릿
+tag: "[feat]"
+---
+
+## 🤔 기능 설명
+> 추가/수정하려는 기능에 대해 간결하게 설명해주세요
+예시:
+	[1] 구현할 기능 1
+	[2] 구현할 기능 2
+
+## 💻 작업 상세 내용
+- [TODO]
+- 기능 관련해서 필요한 작업
+
+## 참고할 수 있는 자료 (선택)
+```
+</details>
+
+<details>
+<summary>🔀 <b>풀 리퀘스트 규칙</b></summary>
+
+### PR 제목 규칙
+
+```jsx
+[{tag}] PR 한 줄 제목 (#이슈번호)
+ex) [feat] 카카오 소셜 로그인 기능 구현 (#12)
+```
+
+### PR 본문 내용
+
+```jsx
+## 📌 관련 이슈
+ex) #12
+
+## 📝 작업 내용
+- [ ] 주요 변경 사항 1
+- [ ] 주요 변경 사항 2
+
+## 📸 스크린샷 (선택)
+<!-- UI 변경 사항이나 결과 화면이 있다면 첨부해주세요 -->
+
+## 💬 리뷰어에게 전달할 내용
+<!-- 집중해서 봐주었으면 하는 부분이나 논의하고 싶은 내용을 자유롭게 작성해주세요 -->
+```
+</details>
+
+<details>
+<summary>🌿 <b>브랜치 규칙</b></summary>
+
+```jsx
+{tag}/{작업내용}
+ex) feat/login
+```
+
+**주요 브랜치 종류 (Branch Strategy)**
+
+- **`main` (또는 `master`):** **최종 완제품 브랜치.** 버그 없이 완전히 작동하는 대표 코드만 존재하며, 여기서 직접 작업하거나 `git push`하는 것은 금지합니다(사소한 변경 규칙의 예외 제외).
+- **`{tag}/...` (작업 브랜치):** **각자의 작업실**입니다. 기본은 최신 `main`에서 새 브랜치를 만들고, 아직 머지되지 않은 다른 작업이 필요하면 그 브랜치에서 만들 수 있습니다. 머지된 브랜치에서 추가 수정을 이어 갈 때는 먼저 최신 `main`을 받아온 뒤 작업합니다.
+</details>
+
+<details>
+<summary>🩹 <b>사소한 변경 규칙</b></summary>
+
+- 문서의 오타·띄어쓰기·깨진 링크 수정은 이슈·PR 없이 `main`에 바로 push해도 됩니다. 커밋은 `docs: 오타 수정`처럼 남깁니다.
+- 경로·표현처럼 내용이 조금 바뀌는 문서 수정은 이슈 없이 PR로 올립니다. 커밋 메시지와 PR 제목의 `(#이슈번호)`는 생략합니다.
+- 단, 판정에 쓰이는 값(골든 케이스 기대값, 스키마의 enum·필수 항목, 임계값)과 프롬프트 본문은 오타라도 PR로 올립니다.
+</details>
+
+<details>
+<summary><h2>사용자 가이드</h2></summary>
 
 처음 Passform을 쓰는 사람이 **응답자**와 **제작자** 두 역할로 핵심 기능을 직접 해 볼 수 있게 정리했습니다. 배포 주소에서 바로 해 보려면 1~7절을, 내 PC에서 띄워 보려면 8절을 보세요.
 
-> [!WARNING]
-> **실제 개인정보를 넣지 마세요.** 체험용 폼에는 `김예시`, `010-0000-0000`, `test@example.com`처럼 지어낸 이름과 가짜 연락처를 쓰세요. 실제 이름·학번·전화번호·주소를 넣으면 그 폼의 제작자가 볼 수 있습니다.
+> ⚠️ **실제 개인정보를 넣지 마세요.** 체험용 폼에는 `김예시`, `010-0000-0000`, `test@example.com`처럼 지어낸 이름과 가짜 연락처를 쓰세요. 실제 이름·학번·전화번호·주소를 넣으면 그 폼의 제작자가 볼 수 있습니다.
 
-### 1. 서비스 소개
+<details>
+<summary><h3>1. 서비스 소개</h3></summary>
 
 | 항목 | 내용 |
 |---|---|
@@ -49,7 +394,10 @@
 - 결과 대시보드(그 폼의 제작자만): 전체 응답 수, 문항·선택지 통계(통합 보기·버전별 보기), 단답·장문 답 목록, 내보내기(JSON·YAML·CSV)
 - AI 결과 탐색(그 폼의 제작자만): 결과 화면 오른쪽 "탐색 도우미"에 평소 쓰는 말로 물으면 조건에 맞는 응답 수, 요약과 근거 발췌를 보여 줍니다. 확정할 수 없는 질문은 추측하지 않고 되묻습니다.
 
-### 2. 접속과 계정
+</details>
+
+<details>
+<summary><h3>2. 접속과 계정</h3></summary>
 
 | 항목 | 내용 |
 |---|---|
@@ -64,14 +412,21 @@
 - **응답만 할 때는 로그인이 필요 없습니다.** 공유 링크를 열고 바로 답하면 됩니다.
 - 내 폼함, 제출 내역, 내 프로필, 폼 만들기, 결과 보기에는 로그인이 필요합니다. 화면 오른쪽 위 "로그인" → "Google로 로그인"을 누르세요.
 - 로그인하면 Passform 첫 화면으로 돌아옵니다. 응답하던 폼이 있었다면 그 링크를 다시 여세요.
-### 3. 전체 흐름
+
+</details>
+
+<details>
+<summary><h3>3. 전체 흐름</h3></summary>
 
 | 역할 | 체험 목표 | 필요한 것 |
 |---|---|---|
 | 응답자 | 예시 폼에 응답하고, 내 폼함과 제출 내역에서 다시 확인한다 | 브라우저(로그인은 선택) |
 | 제작자 | 내 폼을 만들어 배포하고, 모인 응답을 결과 화면과 AI 결과 탐색으로 확인한다 | Google 계정, 시크릿 창이나 친구(응답 넣기용) |
 
-### 4. 체험 1 응답자
+</details>
+
+<details>
+<summary><h3>4. 체험 1 응답자</h3></summary>
 
 **가정:** 게임 동아리에 지원하려는 학생입니다. 운영진이 보낸 지원서 링크(2절의 예시 폼 "2026 게임 동아리 지원 신청")로 지원서를 냅니다.
 
@@ -122,7 +477,10 @@
 
 > 내 프로필(위 메뉴 "내 프로필")에 예시 정보를 저장해 두면, 제작자가 본인 정보라고 표시한 문항에서 "내 정보로 채우기"로 값을 채울 수 있습니다. 채운 값은 제출 전에 확인하고 고칠 수 있습니다.
 
-### 5. 체험 2 제작자
+</details>
+
+<details>
+<summary><h3>5. 체험 2 제작자</h3></summary>
 
 **가정:** 동아리 운영진입니다. 지원서를 만들어 돌리고, 모인 지원서를 확인합니다.
 
@@ -178,7 +536,10 @@
 
 결과 화면에서는 응답을 "응답 1", "응답 2", 폼 버전을 "폼 버전 1"처럼 부르고, 문항은 문구로 보여 줍니다. 일부 응답만 확인할 수 있었으면 그 사실이 항상 보이고, 이유는 옆의 "?"를 누르면 보입니다. "이 결과 내보내기"를 누르면 그 결과만 파일로 받을 수 있습니다.
 
-### 6. 기대 결과와 확인 방법
+</details>
+
+<details>
+<summary><h3>6. 기대 결과와 확인 방법</h3></summary>
 
 **정상이면 이렇게 됩니다**
 
@@ -208,7 +569,10 @@
 - AI 요약 선택 동의를 하지 않은 응답을 하나 넣고 요약을 다시 물으면, 그 응답이 요약에서 빠졌다는 안내가 보입니다. (AC91)
 - 다른 폼으로: "내가 만든 폼"에서 만든 폼의 "복제"를 누르면 복사본의 편집 화면이 열립니다. 문항이나 설정을 바꿔 다시 배포해 봅니다. (AC38, AC40)
 
-### 7. 제한과 알려진 오류
+</details>
+
+<details>
+<summary><h3>7. 제한과 알려진 오류</h3></summary>
 
 **아직 없는 기능**
 
@@ -232,7 +596,10 @@
 | 탐색 도우미가 "AI 분석을 지금 쓸 수 없어요" | 잠시 뒤 다시 묻습니다. 로컬 실행이면 OpenAI 키가 없는 경우입니다(8절). |
 | 결과 화면이 "이 폼을 만든 사람만 볼 수 있어요." | 폼을 만든 계정으로 로그인했는지 확인합니다. |
 
-### 8. 로컬에서 직접 실행하기
+</details>
+
+<details>
+<summary><h3>8. 로컬에서 직접 실행하기</h3></summary>
 
 배포 주소 대신 내 PC에서 띄우는 방법입니다. 로컬 DB는 비어 있어서 예시 폼이 없으니, 로그인한 뒤 5절대로 직접 폼을 만들어 체험합니다(`data/seed/`는 테스트용 데이터라 DB에 넣지 않습니다).
 
@@ -313,7 +680,10 @@ npm run dev
 
 이 가이드는 11/11~11/18 동안 서비스와 예시 폼을 유지하며, 주소나 실행 방법이 바뀌면 함께 고칩니다.
 
-### 9. 테스트와 평가 실행
+</details>
+
+<details>
+<summary><h3>9. 테스트와 평가 실행</h3></summary>
 
 저장소 루트에서 실행합니다. 명령 옆 주석은 Windows PowerShell에서 쓰는 형태입니다.
 
@@ -357,7 +727,10 @@ npm test                          # Vitest 테스트
 
 결과는 실행마다 `evals/results/<run_id>.json`에, 실행 이력은 `evals/results/history.csv`에 쌓입니다. judge와 사람 라벨의 일치율은 `history.csv`의 열이 아니라 `evals/results/judge_agreement_<run_id>.json`에 있습니다(베이스라인은 `judge_agreement_2026-11-17T0651.json`). 저장한 응답으로 다시 실행하기, 사람 라벨 절차 등 자세한 사용법은 [evals/README.md](evals/README.md)를 봅니다.
 
-### 10. 추적 기록
+</details>
+
+<details>
+<summary><h3>10. 추적 기록</h3></summary>
 
 AI 결과 탐색 요청마다 처리 과정을 JSON 한 줄로 남깁니다. 기본은 꺼져 있어 테스트·CI는 파일을 만들지 않습니다. 무엇을 남기고 무엇을 남기지 않는지는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 8절에 있습니다. 응답자가 쓴 글과 실제 사용자 정보는 남기지 않습니다.
 
@@ -382,173 +755,6 @@ TRACE_PSEUDONYM_KEY=로컬용-임의의-긴-문자열
 
 **운영 서버에서 보기** — 운영 서버는 Docker 볼륨 안의 `/app/logs/trace.jsonl`에만 쓰고 저장소에 넣지 않습니다. 팀 두 사람만 서버에서 `cd ~/Passform/deploy && docker compose exec app tail -n 5 /app/logs/trace.jsonl`로 봅니다. 켜기·꺼내기·지우기는 [deploy/README.md](deploy/README.md) 7절에 있습니다.
 
----
-
-## Github
-
-<details>
-<summary>저장소 구조</summary>
-
-```jsx
-<팀-저장소>/
-  AGENTS.md                          # 강의 4 — 도메인 용어집, 절대 규칙, 완료의 정의
-  CLAUDE.md                          # 강의 4 — Claude Code에서 AGENTS.md의 공통 규칙을 불러오는 파일
-  .claude/settings.json              # 강의 5 — Claude Code 도구 권한
-  .claude/commands/                  # 강의 5 — 재사용 명령(check, golden)
-  docs/
-    research/interviews.md           # 강의 2 — 인터뷰 프로토콜과 로그
-    ontology.yaml                    # 강의 2 — 미니 온톨로지
-    ontology.md                      # 강의 2 — 미니 온톨로지 및 어휘
-    PROBLEM.md                       # 강의 4 — 문제 정의서
-    SPEC.md                          # 강의 4 — 제품 스펙(SDD)과 수용 기준(AC)
-    spikes/<가설>.md                 # 강의 4 — 기술 타당성 스파이크
-    ARCHITECTURE.md                  # 강의 6 — 아키텍처 설계서
-    prompts/delegation_<기능>.md     # 강의 5 — 기능별 위임 프롬프트와 검증 루프 기록(첫 위임: condition_evaluator)
-  src/passform/schemas/form.schema.json     # 폼 정의 스키마(SPEC 3절의 정본)
-  src/response_analysis/
-    schemas/request_context.schema.json     # 강의 3 — 출력 스키마
-    schemas/analyze_response.schema.json    # 분석 응답 스키마
-    prompts/parse_query.md           # 강의 3 — 파싱 프롬프트
-    prompts/match_conditions.md      # 조건 매칭(LLM 매처) 프롬프트
-    prompts/summarize.md             # 강의 6 — 요약문 생성 프롬프트
-    prompts/classify_themes.md       # 강의 6 — 주제 분류 프롬프트
-  src/main/java/com/opinio/passform/        # 백엔드 구현 코드(Spring Boot)
-  src/main/java/com/opinio/passform/llm/    # 강의 6 — 도구 구현(파서·조건 매처·주제 분류·요약·임베딩 클라이언트)
-  frontend/src/                      # 프론트엔드 구현 코드(React)
-  config/rag.yaml                    # 강의 6 — RAG 설정(요약 근거 검색)
-  logs/trace.jsonl                   # 강의 90 — AI 결과 탐색 추적 기록(팀 시나리오 실행분, 사용자 가이드 10절)
-  tests/
-    harness/golden_cases.yaml        # 강의 5 — 골든 케이스(데이터)
-    java/com/opinio/passform/golden/        # 강의 5 — 골든 테스트(JUnit, Gradle 테스트 소스 경로로 등록)
-      AccessGoldenTest.java
-      AnalysisGoldenTest.java
-      ConditionEvaluatorGoldenTest.java
-      FormGoldenTest.java
-      SubmissionGoldenTest.java
-      SummaryGoldenTest.java
-  evals/
-    evalset.jsonl                    # 강의 7 — 평가 데이터셋
-    EVAL_DESIGN.md                   # 강의 7 — evals 설계
-    judge_prompt.md                  # 강의 7 — judge 프롬프트
-    README.md                        # 강의 7 — 러너 사용법·라벨 절차
-    java/com/opinio/passform/evals/  # 강의 7 — 러너 코드. 강의 표준 경로 evals/run_evals.py 대신 Java로 구현(백엔드 서비스를 직접 실행하기 위해)
-      EvalsMain.java                 #   러너 진입점. 실행은 ./gradlew evals(build·test에는 포함되지 않음)
-      CallRecorder·Fixture·Grader·Json·Judge·Labels·MatchingEval.java   #   LLM 호출 기록·재생, 모의 저장소, 채점, judge, 라벨, 조건 매칭 평가
-    fixtures/                        # 강의 7 — evals 전용 폼·응답
-    results/<YYYY-MM-DDTHHMM>.json   # 강의 7 — 측정 기록(실행마다)
-    results/history.csv              # 강의 7 — 실행 이력(judge 일치율은 이 파일의 열이 아니라 아래 judge_agreement 파일에 있음)
-    results/judge_agreement_<run_id>.json  # 강의 7 — judge와 사람 라벨(judge_labels.jsonl)의 기준별 일치율
-    results/labels/                  # 강의 7 — 사람 라벨 시트(judge 라벨·주제 라벨, 합의본은 *_consensus.csv)
-    judge_labels.jsonl               # 강의 7 — judge 검증용 사람 라벨
-    theme_labels.jsonl               # 강의 7 — 주제 분류 정확도용 사람 라벨
-    stored/2026-11-17T0651/          # 강의 7 — 베이스라인 3회차의 LLM 요청·응답 저장본(stored 재현용, 다른 run은 올리지 않음)
-  data/seed/                         # 예시 데이터이자 골든 테스트 fixture
-```
 </details>
 
-<details>
-<summary>커밋 규칙</summary>
-
-```jsx
-{tag}: {Message} ({issueNum})
-
-ex) feat: 예약 Dto 수정 (#31)
-```
-
-| 태그(tag) | **의미** | **사용 예시** |
-| --- | --- | --- |
-| feat | 새로운 기능 추가 | `feat: 카카오 로그인 기능 구현` |
-| fix | 버그 수정 | `fix: 메인 페이지 결제 버튼 클릭 오류 수정` |
-| docs | 문서 수정 (README 등) | `docs: README에 프로젝트 설치 방법 추가` |
-| style | 코드 포맷팅, 세미콜론 누락 등 (코드 로직 변경 없음) | `style: 로그인 컴포넌트 들여쓰기 수정` |
-| **refactor** | 코드 리팩토링 (기능 변경 없이 코드 구조 개선) | `refactor: 중복 코드 함수화 처리` |
-| **chore** | 빌드 업무, 패키지 매니저 설정, 기타 잡동사니 | `chore: package.json 라이브러리 추가` |
-- 커밋 메시지는 **한글로** 작성 (50자 이내)
-- 파일명, 디렉토리명은 **커밋 메시지에 작성 금지**
-- `:` 뒤에만 스페이스 있음 → `feat: 메시지`
-- 예외 — 강의 90 개선 회차 커밋: 제목을 `R<번호> | 대상: <케이스 id> | 가설: <한 문장>`으로 쓰고 evals 러너 `--change`에 같은 문자열을 넣음(태그·이슈 번호·50자 제한 예외). 기각한 회차는 `git revert <수정 커밋>`으로 되돌리고 되돌림 커밋 본문에 판정 근거를 적음
-</details>
-
-<details>
-<summary>이슈 작성 규칙</summary>
-
-### **제목 형식**
-
-```
-[{tag}] {issue title}
-
-ex) [feat] 로그인 기능 개발
-```
-
-### **템플릿 예시**
-
-```
----
-title: issue_template_feature
-about: 기능개발 시 이슈 템플릿
-tag: "[feat]"
----
-
-## 🤔 기능 설명
-> 추가/수정하려는 기능에 대해 간결하게 설명해주세요
-예시:
-	[1] 구현할 기능 1
-	[2] 구현할 기능 2
-
-## 💻 작업 상세 내용
-- [TODO]
-- 기능 관련해서 필요한 작업
-
-## 참고할 수 있는 자료 (선택)
-```
-</details>
-
-<details>
-<summary> 풀 리퀘스트 규칙 </summary>
-
-### PR 제목 규칙
-
-```jsx
-[{tag}] PR 한 줄 제목 (#이슈번호)
-ex) [feat] 카카오 소셜 로그인 기능 구현 (#12)
-```
-
-### PR 본문 내용
-
-```jsx
-## 📌 관련 이슈
-ex) #12
-
-## 📝 작업 내용
-- [ ] 주요 변경 사항 1
-- [ ] 주요 변경 사항 2
-
-## 📸 스크린샷 (선택)
-<!-- UI 변경 사항이나 결과 화면이 있다면 첨부해주세요 -->
-
-## 💬 리뷰어에게 전달할 내용
-<!-- 집중해서 봐주었으면 하는 부분이나 논의하고 싶은 내용을 자유롭게 작성해주세요 -->
-```
-</details>
-
-<details>
-<summary> 브랜치 규칙 </summary>
-
-```jsx
-{tag}/{작업내용}
-ex) feat/login
-```
-
-**주요 브랜치 종류 (Branch Strategy)**
-
-- **`main` (또는 `master`):** **최종 완제품 브랜치.** 버그 없이 완전히 작동하는 대표 코드만 존재하며, 여기서 직접 작업하거나 `git push`하는 것은 금지합니다(사소한 변경 규칙의 예외 제외).
-- **`{tag}/...` (작업 브랜치):** **각자의 작업실**입니다. 기본은 최신 `main`에서 새 브랜치를 만들고, 아직 머지되지 않은 다른 작업이 필요하면 그 브랜치에서 만들 수 있습니다. 머지된 브랜치에서 추가 수정을 이어 갈 때는 먼저 최신 `main`을 받아온 뒤 작업합니다.
-</details>
-
-<details>
-<summary> 사소한 변경 규칙 </summary>
-
-- 문서의 오타·띄어쓰기·깨진 링크 수정은 이슈·PR 없이 `main`에 바로 push해도 됩니다. 커밋은 `docs: 오타 수정`처럼 남깁니다.
-- 경로·표현처럼 내용이 조금 바뀌는 문서 수정은 이슈 없이 PR로 올립니다. 커밋 메시지와 PR 제목의 `(#이슈번호)`는 생략합니다.
-- 단, 판정에 쓰이는 값(골든 케이스 기대값, 스키마의 enum·필수 항목, 임계값)과 프롬프트 본문은 오타라도 PR로 올립니다.
 </details>

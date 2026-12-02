@@ -16,10 +16,13 @@ import { useMediaQuery } from './useMediaQuery';
 
 /*
  * 홈 hero 오른쪽 그림: 제목 "폼의 시작부터, 마지막 답변까지."를 글자 없이 옮긴 반복 장면.
- * 시간 t(초) 하나를 0→8로 돌리고 모든 움직임을 t에서 계산한다.
+ * 장면 시간 t 하나를 0→8로 돌리고 모든 움직임을 t에서 계산한다.
  * 1 떠다님(0~1.6) → 2 모임(1.6~2.8) → 3 작성(2.8~5.2) → 4 접고 날기(5.2~6.8) → 5 쉼(6.8~8)
+ * 실제 재생 시간은 t × SPEED초다. 모든 단계의 길이·시작 시각·반복 간격이 같은 비율로 줄어든다.
  */
 const LOOP = 8;
+/** 재생 속도 비율: 장면 시간 1이 실제 0.8초(한 바퀴 8초 → 6.4초). */
+const SPEED = 0.8;
 const FLOAT_END = 1.6;
 /** 움직임 줄이기: 3번 장면 끝(칸이 다 채워진 폼)에서 멈춘 모습. */
 const STILL_AT = 5.15;
@@ -173,7 +176,11 @@ export function HeroAnimation() {
       return undefined;
     }
     t.set(0);
-    const controls = animate(t, [0, LOOP], { duration: LOOP, ease: 'linear', repeat: Infinity });
+    const controls = animate(t, [0, LOOP], {
+      duration: LOOP * SPEED,
+      ease: 'linear',
+      repeat: Infinity,
+    });
     // 탭이 안 보이면 멈추고, 돌아오면 멈춘 자리부터 이어서 돈다.
     const sync = () => {
       if (document.hidden) controls.pause();

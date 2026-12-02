@@ -20,10 +20,10 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 
 ### 🎯 문제 정의
 
-> **받은 폼을 한곳에서 관리할 방법이 없어, 응답자는 폼을 찾고 챙기고 다시 확인하는 데 불필요한 시간과 노력을 씁니다.**
+**받은 폼을 한곳에서 관리할 방법이 없어, 응답자는 폼을 찾고 챙기고 다시 확인하는 데 불필요한 시간과 노력을 씁니다.**
 
 <details>
-<summary><h3>🔍 문제 1. 받은 폼을 찾느라 헤맵니다</h3></summary>
+<summary><b>🔍 문제 1. 받은 폼을 찾느라 헤맵니다</b></summary>
 
 `작성 전` 여러 곳에서 폼이 쏟아지다 보니, 응답자는 받은 폼을 찾고 관리하는 데 어려움을 겪습니다.
 
@@ -39,7 +39,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>⏸️ 문제 2. 중단한 응답은 그대로 잊힙니다</h3></summary>
+<summary><b>⏸️ 문제 2. 중단한 응답은 그대로 잊힙니다</b></summary>
 
 `작성 중` 시간이 부족해 긴 설문을 한 번에 끝내지 못하는 사람이 많습니다.
 
@@ -55,7 +55,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>🧾 문제 3. 제출한 응답을 다시 찾기 번거롭습니다</h3></summary>
+<summary><b>🧾 문제 3. 제출한 응답을 다시 찾기 번거롭습니다</b></summary>
 
 `작성 후` 중요한 폼일수록 제출한 뒤에도 제대로 냈는지 불안해 다시 확인하고 싶어집니다.
 
@@ -71,7 +71,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>📊 문제 4. 모인 응답을 정리하는 데 손이 많이 갑니다</h3></summary>
+<summary><b>📊 문제 4. 모인 응답을 정리하는 데 손이 많이 갑니다</b></summary>
 
 `응답 수집 후` 응답이 많아질수록 제작자가 내용을 하나씩 읽고 정리하기가 부담스러워집니다.
 
@@ -91,7 +91,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 응답자의 불편이 쌓이면 폼 작성 자체에 반감이 생겨, 응답을 미루거나 포기하게 됩니다. 그 결과 응답률이 떨어지고, 제작자는 필요한 데이터를 모으기 어려워집니다. Passform은 응답자의 불편을 줄이고, 제작자가 모인 응답을 쉽게 분석하도록 도와 이 문제를 해결하고자 합니다.
 
 <details>
-<summary><h3>📥 해결책 1. 받은 폼부터 제출한 응답까지 한곳에서 관리합니다</h3></summary>
+<summary><b>📥 해결책 1. 받은 폼부터 제출한 응답까지 한곳에서 관리합니다</b></summary>
 
 해결하는 문제: `문제 1` `문제 2` `문제 3`
 
@@ -115,7 +115,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>🔔 해결책 2. 마감 알림으로 잊고 있던 폼을 다시 챙깁니다</h3></summary>
+<summary><b>🔔 해결책 2. 마감 알림으로 잊고 있던 폼을 다시 챙깁니다</b></summary>
 
 해결하는 문제: `문제 2`
 
@@ -131,7 +131,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>🤖 해결책 3. 제작자를 위한 AI 응답 분석을 제공합니다</h3></summary>
+<summary><b>🤖 해결책 3. 제작자를 위한 AI 응답 분석을 제공합니다</b></summary>
 
 해결하는 문제: `문제 4`
 
@@ -147,7 +147,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>✨ 추가 기능</h3></summary>
+<summary><b>✨ 추가 기능</b></summary>
 
 | 대상 | 기능 | 설명 |
 |:---:|---|---|
@@ -162,7 +162,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 ## 🧩 설계 및 구현
 
 <details>
-<summary><h3>🗺️ 시스템 개요</h3></summary>
+<summary><b>🗺️ 시스템 개요</b></summary>
 
 <p align="center">
   <img src="docs/images/system_overview.png" alt="시스템 구성도. 응답자와 제작자가 브라우저로 Vercel의 React 화면에 접속하고, API는 AWS EC2의 Caddy와 Spring Boot를 거쳐 PostgreSQL, Google, OpenAI, Amazon S3, Gmail과 연결된다. GitHub은 Vercel과 EC2에 배포하고 GitHub Actions로 CI를 돌린다" width="75%">
@@ -171,7 +171,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 </details>
 
 <details>
-<summary><h3>🛠️ 기술 스택</h3></summary>
+<summary><b>🛠️ 기술 스택</b></summary>
 
 | 구분 | 사용 기술 |
 |---|---|

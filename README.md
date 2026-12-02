@@ -165,7 +165,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
 <summary><h3>🗺️ 시스템 개요</h3></summary>
 
 <p align="center">
-  <img src="docs/images/system_overview.png" alt="시스템 구성도. Vercel의 React 화면이 AWS EC2의 Caddy와 Spring Boot 서버를 거쳐 PostgreSQL, Amazon S3, Google 로그인, OpenAI API, Gmail과 연결된다" width="100%">
+  <img src="docs/images/system_overview.png" alt="시스템 구성도. 응답자와 제작자가 브라우저로 Vercel의 React 화면에 접속하고, API는 AWS EC2의 Caddy와 Spring Boot를 거쳐 PostgreSQL, Google, OpenAI, Amazon S3, Gmail과 연결된다. GitHub은 Vercel과 EC2에 배포하고 GitHub Actions로 CI를 돌린다" width="75%">
 </p>
 
 </details>

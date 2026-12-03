@@ -147,7 +147,8 @@ public class AnalysisService {
 				steps.put("topic_to_target", toTarget);
 				RequestContext revivedOptions = QueryText.reviveDroppedOptions(query, toTarget, versions);
 				steps.put("revive_dropped_options", revivedOptions);
-				RequestContext revived = QueryText.reviveDroppedConditions(query, revivedOptions, versions);
+				RequestContext revived = QueryText.reviveDroppedConditions(query, revivedOptions, versions,
+						titles(candidates));
 				steps.put("revive_dropped_conditions", revived);
 				context = liftTargetOption(query, parsed.get(), revived, versions);
 				steps.put("lift_target_option", context);
@@ -192,6 +193,15 @@ public class AnalysisService {
 			.map(entry -> VersionQuestions.of(entry.getKey(), entry.getValue()))
 			.toList();
 		return new Candidates(submitted, definitions, versions);
+	}
+
+	// 응답이 남은 버전마다의 폼 제목. 제목이 없으면 빈 문자열이다.
+	private static List<String> titles(Candidates candidates) {
+		return candidates.definitions()
+			.values()
+			.stream()
+			.map(definition -> definition.get("title") instanceof String title ? title : "")
+			.toList();
 	}
 
 	// 표 3행부터 조건 평가까지다(analyze_api.md 2절). 되묻기면 clarify만 채워 돌려준다.

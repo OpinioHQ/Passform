@@ -15,6 +15,7 @@
 
 - `OPENAI_API_KEY`는 OS 환경변수로만 읽는다. live는 `--max-calls`(사람이 승인한 수)가 필수이고, 닿기 전에 멈춘다.
 - 베이스라인은 머지된 `main` 커밋에서 돌린다. 작업 트리에 바뀐 파일이 있으면 결과의 `commit`이 `-dirty`로 남는다.
+- 강의 90 기준점(`2026-12-03T0218`·`T0224`·`T0229`)은 Windows `core.autocrlf=true`(CRLF 체크아웃)에서 쟀다. 개선 회차도 같은 환경에서 잰다. LF 체크아웃에서는 내용이 같아도 `dataset_sha256`이 `ea3d6e6e4c6c`에서 `1586df0f6026`으로 바뀌고 프롬프트 줄바꿈도 달라져 비교할 수 없다.
 - live 응답은 `evals/stored/<run_id>/`에 저장된다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)만 올리고, 나머지 run은 올리지 않는다(`.gitignore`). 그 run들은 결과 파일(`results/<run_id>.json`)로만 남는다.
 - API 키 없이 재현하려면 `./gradlew evals --args="--mode stored --from 2026-11-17T0651"`을 실행한다.
   - 비교 기준: 케이스별 출력·호출은 `results/2026-11-17T0651.json`, 주제 분류 정확도를 포함한 현재 지표 값은 사람 라벨을 반영한 `results/2026-11-17T1356.json`과 비교한다(`T0651`에서는 주제 분류 정확도가 `not_measured`). `requests_changed`가 0이고 `met_status`가 `evaluated`면 재현된 것이다.

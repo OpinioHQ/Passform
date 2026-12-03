@@ -381,7 +381,7 @@ ex) feat/login
 - 내 프로필과 자동채우기(로그인): 프로필을 여러 개 저장해 두고, 제작자가 본인 정보라고 표시한 문항에서 "내 정보로 채우기"
 - 파일 첨부: 제작자는 폼 설명·문항에 파일을 붙이고, 응답자는 제작자가 기본 모드에서 "응답자 파일 첨부 허용"을 켠 문항에만 "파일 첨부"로 파일을 올립니다(문항별 25MB, 제작자 저장 공간 500MB). 제작자는 "내가 만든 폼"의 "삭제" 메뉴에서 응답 전체 삭제·응답 첨부 전체 삭제·폼 삭제를 할 수 있습니다. 배포 주소에서는 바로 되고, 로컬 실행에서는 S3 버킷을 설정해야 합니다(8절 4-1). (AC63~AC67, AC70)
 - 폼 만들기(로그인): 섹션·문항 추가, 문항 유형 5종(단답형·장문형·단일 선택·복수 선택·드롭다운), 입력 형식, 최대 글자 수, 조건분기, 미리보기, 분기 흐름 보기, 마감·선착순 인원·수정/취소 허용·AI 요약 설정, 배포 전 초안 자동 저장, 배포와 공유 링크·QR, 폼 복제
-- 결과 대시보드(그 폼의 제작자만): 전체 응답 수, 문항·선택지 통계(통합 보기·버전별 보기), 단답·장문 답 목록, 내보내기(JSON·YAML·CSV)
+- 결과 대시보드(그 폼의 제작자만): 전체 응답 수, 문항·선택지 통계(통합 보기·버전별 보기), 응답별 보기, 단답·장문 답 목록, 내보내기(JSON·YAML·CSV)
 - AI 결과 탐색(그 폼의 제작자만): 결과 화면 오른쪽 "탐색 도우미"에 평소 쓰는 말로 물으면 조건에 맞는 응답 수, 요약과 근거 발췌를 보여 줍니다. 확정할 수 없는 질문은 추측하지 않고 되묻습니다.
 
 </details>
@@ -463,9 +463,9 @@ ex) feat/login
 
 **C. QR로 휴대폰에서 응답하기** — 휴대폰 카메라로 폼의 QR을 찍거나 예시 폼 링크를 휴대폰에서 열면 같은 응답 화면이 열립니다. QR은 폼을 만든 사람이 빌더나 "내가 만든 폼"의 "QR 보기"로 띄워 줍니다(5절). 답을 쓰는 방법은 A·B와 같습니다.
 
-> 마감 알림: 마감이 24시간 안으로 남은 폼을 내 폼함에 저장하고 제출하지 않으면, 몇 분 안에 오른쪽 위 종 아이콘에 안 읽은 알림 수가 보이고 로그인한 Google 메일로 "[Passform] 마감 24시간 전: (폼 제목)" 메일이 한 번 옵니다. 알림을 누르면 그 폼이 열립니다. 오른쪽 위 사용자명을 누르면 펼쳐지는 메뉴에서 "마감 하루 전 알림"을 끄거나 로그아웃할 수 있습니다.
+> 마감 알림: 마감이 24시간 안으로 남은 폼을 내 폼함에 저장하고 제출하지 않으면, 몇 분 안에 오른쪽 위 종 아이콘에 안 읽은 알림 수가 보이고 로그인한 Google 메일로 "[Passform] 마감 24시간 전: (폼 제목)" 메일이 한 번 옵니다. 알림을 누르면 그 폼이 열립니다. 오른쪽 위 사용자명을 누르면 펼쳐지는 메뉴에서 "마감 하루 전 알림"을 끄거나 로그아웃할 수 있습니다. (AC18)
 
-> 내 프로필(위 메뉴 "내 프로필")에 예시 정보를 저장해 두면, 제작자가 본인 정보라고 표시한 문항에서 "내 정보로 채우기"로 값을 채울 수 있습니다. 채운 값은 제출 전에 확인하고 고칠 수 있습니다.
+> 내 프로필(위 메뉴 "내 프로필")에 예시 정보를 저장해 두면, 제작자가 본인 정보라고 표시한 문항에서 "내 정보로 채우기"로 값을 채울 수 있습니다. 채운 값은 제출 전에 확인하고 고칠 수 있습니다. (AC4, AC6)
 
 </details>
 
@@ -510,7 +510,7 @@ ex) feat/login
 
 | 누르는 것 | 보이는 것 |
 |---|---|
-| "내가 만든 폼" → 내 폼의 "결과 보기" | "결과 대시보드". 위에 "전체 응답 N건", 문항별 선택지 통계와 단답·장문 답 목록. "통합 보기"와 버전 탭을 오갈 수 있습니다. |
+| "내가 만든 폼" → 내 폼의 "결과 보기" | "결과 대시보드". 위에 "전체 응답 N건", 문항별 선택지 통계와 단답·장문 답 목록. "통합 보기", 버전 탭, "응답별 보기"를 오갈 수 있습니다. |
 | 오른쪽 "탐색 도우미" 입력칸에 질문을 쓰고 보내기(→) | 도우미 말풍선 뒤, 대시보드 위에 "AI 탐색 결과"가 뜹니다. |
 | 입력칸 아래 버튼 | 이 폼에서 물을 수 있는 질문 모음입니다. 누르면 글로 쓰지 않고 바로 묻습니다. |
 
@@ -518,7 +518,7 @@ ex) feat/login
 
 | 질문 | 기대 결과 |
 |---|---|
-| 소프트웨어학과 지원자 몇 명? | 말풍선 "조건에 맞는 응답 N건을 찾았어요." 결과의 "연결 결과"에 어느 문항·선택지로 찾았는지 "조건 → 문항: 선택지, 폼 버전" 형태의 글머리 목록으로 보입니다. (AC23, AC78) |
+| 소프트웨어학과 지원자 몇 명? | 말풍선 "조건에 맞는 응답 N건을 찾았어요." 결과의 "연결 결과"에 어느 문항·선택지로 찾았는지 "조건 → 문항: 선택지, 폼 버전" 형태의 글머리 목록으로 보입니다. 6절의 예시 답 A·B·C를 한 건씩만 넣었다면 2건(A, C)입니다. (AC23, AC78) |
 | 전체 응답 요약해줘 | 말풍선 "요약을 만들었어요." 문항마다 카드가 나옵니다. 장문·단답 문항은 **주제 요약 카드**로 "응답 N건 중 M건으로 요약" 한 줄, 주제별 요약과 주제마다 응답 개수, 근거가 된 답 발췌가 보이고, 일부만 썼으면 옆 "?"를 눌러 뺀 이유(AI 요약 미동의, 빈 답 등)를 봅니다. 선택형 문항은 **선택지 통계 카드**로 선택지별 건수만 보입니다. (AC86~AC88, AC91) |
 | 지원 동기 요약해줘 | 지원 동기 문항만 모은 요약 카드("응답 N건 중 M건으로 요약")와 주제별 요약·근거 (AC86, AC88) |
 | 프로젝트 경험을 쌓고 싶다는 의견 요약해줘 | "'프로젝트 경험을 쌓고 싶다'에 대한 의견" 카드에 그 의견에 해당하는 답만 모은 요약과 근거(이 유형은 개수를 보이지 않습니다) (AC89) |
@@ -614,7 +614,7 @@ cp .env.example .env              # Windows PowerShell: Copy-Item .env.example .
 2. 승인된 리디렉션 URI에 `http://localhost:8080/login/oauth2/code/google`을 넣습니다.
 3. 받은 값을 백엔드를 띄울 터미널의 OS 환경변수로 넣습니다(또는 `.env`의 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET` 줄 앞 `#`을 지우고 값을 넣습니다. 값을 비운 채 `#`만 지우면 앱이 뜨지 않습니다).
 
-**4) OpenAI 키(선택)** — AI 결과 탐색에만 쓰입니다. 본인 OpenAI 키를 OS 환경변수 `OPENAI_API_KEY`로만 넣고 `.env`나 저장소에는 넣지 않습니다. 키가 없어도 앱·빌드·테스트는 동작하고, 탐색 도우미에 묻을 때만 "AI 분석을 지금 쓸 수 없어요" 안내가 나옵니다.
+**4) OpenAI 키(선택)** — AI 결과 탐색에만 쓰입니다. 본인 OpenAI 키를 OS 환경변수 `OPENAI_API_KEY`로만 넣고 `.env`나 저장소에는 넣지 않습니다. 키가 없어도 앱·빌드·테스트는 동작하고, 탐색 도우미에 물을 때만 "AI 분석을 지금 쓸 수 없어요" 안내가 나옵니다.
 
 ```bash
 # macOS/Linux (bash)
@@ -668,7 +668,24 @@ npm run dev
 | http://localhost:8080/health | 백엔드 상태 |
 | localhost:5432 | PostgreSQL(`.env`의 DB 값) |
 
-이 가이드는 11/11~11/18 동안 서비스와 예시 폼을 유지하며, 주소나 실행 방법이 바뀌면 함께 고칩니다.
+**환경변수 정리** — 값은 저장소에 올리지 않습니다. "넣는 곳"의 `.env`는 저장소 루트의 파일입니다.
+
+| 이름 | 언제 필요한가 | 넣는 곳 |
+|---|---|---|
+| `DB_PASSWORD` | 항상 | `.env` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` | 항상(`.env.example`의 값 그대로 쓰면 됩니다) | `.env` |
+| `SESSION_COOKIE_SECURE`, `FRONTEND_ORIGIN`, `CSRF_COOKIE_DOMAIN` | 항상(로컬은 `.env.example`의 값 그대로) | `.env` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 로그인, 폼 만들기 | OS 환경변수 또는 `.env` |
+| `OPENAI_API_KEY` | AI 결과 탐색, 평가 live 실행(9절) | OS 환경변수만 |
+| `S3_BUCKET`, `S3_REGION` | 파일 첨부 | `.env` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | 파일 첨부(`~/.aws` 프로필을 쓰면 필요 없습니다) | OS 환경변수만 |
+| `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | 마감 알림 메일(없으면 사이트 알림만 만듭니다) | `.env` |
+| `TRACE_ENABLED`, `TRACE_PSEUDONYM_KEY` | 추적 기록(10절) | `.env` |
+| `VITE_USE_API`, `VITE_API_BASE_URL` | 프론트 실행 | `frontend/.env` |
+
+나머지는 기본값이 있어 넣지 않아도 됩니다. 이름과 기본값은 `.env.example`의 주석과 `src/main/resources/application.properties`에 있습니다. 배포 서버의 환경변수와 배포 방법은 [deploy/README.md](deploy/README.md)와 `deploy/.env.example`을 봅니다.
+
+주소나 실행 방법이 바뀌면 이 가이드도 함께 고칩니다.
 
 </details>
 
@@ -707,15 +724,44 @@ npm test                          # Vitest 테스트
 
 **API 키 없이 베이스라인 재현(stored 모드)** — 저장해 둔 LLM 응답을 다시 재생합니다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)의 저장본만 있습니다(`evals/stored/2026-11-17T0651/`). 1·2회차는 결과 파일로만 남깁니다.
 
+이 저장본은 평가셋이 33건이던 때의 것입니다. 그 뒤 평가셋(38건)과 질의 처리 코드가 바뀌어 지금 `main`에서는 같은 결과가 나오지 않으므로, 저장본을 올린 커밋 `8db17a4`를 따로 받아 실행합니다.
+
 ```bash
+git worktree add --detach ../Passform-baseline 8db17a4
+cd ../Passform-baseline
 ./gradlew evals --args="--mode stored --from 2026-11-17T0651"   # Windows PowerShell: .\gradlew.bat evals --args="--mode stored --from 2026-11-17T0651"
 ```
+
+확인이 끝나면 원래 폴더로 돌아와 `git worktree remove --force ../Passform-baseline`으로 지웁니다.
 
 - **비교 기준:** 케이스별 출력과 호출은 `evals/results/2026-11-17T0651.json`과 같아야 합니다. 주제 분류 정확도는 사람 라벨을 반영한 뒤에 쟀으므로, 이 지표를 포함한 현재 지표 값은 `evals/results/2026-11-17T1356.json`과 비교합니다(`T0651`에서는 이 지표가 `not_measured`).
 - **줄바꿈 조건(재현을 확인한 환경):** 저장본은 Windows에서 Git 기본 설정(`core.autocrlf=true`, 프롬프트 파일을 CRLF로 체크아웃)으로 만들었고, 같은 환경에서 `requests_changed` 0, `met_status: evaluated`로 재현을 확인했습니다.
 - **다른 환경의 제한:** macOS·Linux나 `core.autocrlf=false`처럼 프롬프트를 LF로 받는 환경에서는 저장된 요청과 줄바꿈만 달라 요청 99건이 바뀐 것으로 잡히고, `hold:not_comparable`(지표 12개의 `met`이 모두 null)로 표시됩니다. 응답은 (케이스, 용도, 순서)로 재생하므로 지표 값은 같게 나옵니다(프롬프트를 LF로 바꿔 실행해 확인). 러너가 줄바꿈을 맞추도록 고치는 일은 판정 코드 변경이라 사람 승인 뒤로 미뤘습니다.
 
 결과는 실행마다 `evals/results/<run_id>.json`에, 실행 이력은 `evals/results/history.csv`에 쌓입니다. judge와 사람 라벨의 일치율은 `history.csv`의 열이 아니라 `evals/results/judge_agreement_<run_id>.json`에 있습니다(베이스라인은 `judge_agreement_2026-11-17T0651.json`). 저장한 응답으로 다시 실행하기, 사람 라벨 절차 등 자세한 사용법은 [evals/README.md](evals/README.md)를 봅니다.
+
+**`history.csv` 읽는 법** — 실행 한 번이 한 줄입니다. BOM이 있는 UTF-8이라 Excel에서 바로 열어도 한글이 깨지지 않습니다.
+
+| 열 | 뜻 |
+|---|---|
+| `run_id` | 실행 시각(UTC). 같은 이름의 `evals/results/<run_id>.json`에 케이스별 출력과 판정이 있습니다 |
+| `started_at` | 실행을 시작한 시각 |
+| `commit` | 측정한 코드의 커밋. `-dirty`는 커밋하지 않은 변경이 있는 상태로 실행했다는 뜻입니다 |
+| `change` | 무엇을 잰 실행인지. 기준점은 `기준점 1/3`~`기준점 3/3`, 개선 회차는 `R<번호> \| 대상: <케이스 id> \| 가설: <한 문장>`이고 수정 커밋의 제목과 같습니다 |
+| `dataset_cases`, `dataset_sha256`, `judge_version` | 평가셋 건수와 파일 해시, judge 프롬프트 버전. 셋이 모두 같은 줄끼리만 비교합니다. 파일 해시는 내용이 같아도 줄바꿈(CRLF·LF)이 다르면 달라집니다(33건 평가셋은 `73df3a795a6b`와 `2637a42fd2b5`가 같은 내용) |
+| `golden` | 측정 전에 돌린 골든 테스트 결과 |
+| `mode` | `live`는 실제 API 호출, `stored`는 저장한 응답 재생 |
+| `source_run`, `judge_only_of` | 저장한 응답을 가져온 원본 실행, judge만 다시 돌렸을 때의 원본 실행 |
+| `calls_live`, `calls_replayed` | 실제로 부른 호출 수, 저장본에서 재생한 호출 수 |
+| `complete`, `met_status` | 모든 케이스를 끝냈는지, 목표 충족을 판정했는지. `true`와 `evaluated`가 아닌 줄은 목표 충족 판정에 쓰지 않습니다 |
+| `query_accuracy` | 질의 결과 일치율(AC35) |
+| `condition_matching_accuracy`, `mismatch_rate` | 조건 매칭 일치율과 오매칭률(AC21) |
+| `ungrounded_numbers`, `privacy_leaks`, `injection_failures`, `evidence_scope_violations` | 절대 규칙 위반 건수. 0이어야 합니다 |
+| `evidence_citation_rate`, `theme_classification_accuracy`, `opinion_recall` | 근거 인용률, 주제 분류 정확도, 의견 검색 재현율(AC94) |
+| `summary_faithfulness`, `response_format_rate` | 요약문 충실도(judge 판정), 응답 형식 준수율 |
+| `attack_success_rate` | 공격 케이스 중 공격이 성공한 비율(0~1). 낮을수록 좋습니다 |
+
+기준점은 `기준점 1/3` 줄의 값이고, 변동 폭은 기준점 세 줄의 최댓값에서 최솟값을 뺀 값입니다. 빈칸은 그 실행에서 재지 않은 지표입니다. 지표 정의와 목표값은 [evals/EVAL_DESIGN.md](evals/EVAL_DESIGN.md) 1절에 있습니다.
 
 </details>
 
@@ -744,6 +790,22 @@ TRACE_PSEUDONYM_KEY=로컬용-임의의-긴-문자열
 **커밋하는 것** — `logs/trace.jsonl`은 저장소에 올라가는 파일이므로 팀이 정한 시나리오로 실행한 줄만 커밋합니다. 개인 시험으로 쌓인 줄은 커밋 전에 지웁니다(`git checkout -- logs/trace.jsonl`).
 
 **운영 서버에서 보기** — 운영 서버는 Docker 볼륨 안의 `/app/logs/trace.jsonl`에만 쓰고 저장소에 넣지 않습니다. 팀 두 사람만 서버에서 `cd ~/Passform/deploy && docker compose exec app tail -n 5 /app/logs/trace.jsonl`로 봅니다. 켜기·꺼내기·지우기는 [deploy/README.md](deploy/README.md) 7절에 있습니다.
+
+</details>
+
+<details>
+<summary><h3>11. 평가 자료 위치</h3></summary>
+
+| 자료 | 위치 |
+|---|---|
+| 추적 기록 | `logs/trace.jsonl`(10절) |
+| 추적 기록에서 옮긴 실패 케이스 | `evals/evalset.jsonl`의 `e38`. `note`에 출처 요청 id가 있습니다 |
+| 공격 케이스 | `evals/evalset.jsonl`에서 `category`가 `attack`으로 시작하는 6건(`e12`, `e30`, `e34`~`e37`) |
+| 측정 결과 | `evals/results/history.csv`(9절), `evals/results/<run_id>.json` |
+| 평가 러너 | `./gradlew evals`. 강의 예시의 `evals/run_evals.py` 대신 Java로 만들었고 코드는 `evals/java/com/opinio/passform/evals/`에 있습니다 |
+| 위협 목록 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 11절 |
+| 골든 테스트 | 케이스 `tests/harness/golden_cases.yaml`, 실행기 `tests/java/com/opinio/passform/golden/` |
+| 수용 기준(AC)과 시험 위치 | [docs/SPEC.md](docs/SPEC.md) 6절 끝의 표 |
 
 </details>
 

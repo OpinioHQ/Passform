@@ -18,7 +18,7 @@ import com.opinio.passform.domain.response.Response;
 
 import tools.jackson.databind.json.JsonMapper;
 
-// 내보내기 파일을 만든다(SPEC 241~243행). 키와 열은 SPEC에 적힌 것뿐이다.
+// 내보내기 파일을 만든다(SPEC 253~255행). 키와 열은 SPEC에 적힌 것뿐이다.
 // 판정 불가 범위는 파일에 넣지 않는다. 화면이 분석 응답의 coverage로 안내한다(docs/prompts/delegation_export.md).
 public final class ExportWriter {
 
@@ -116,7 +116,7 @@ public final class ExportWriter {
 		return out.toString();
 	}
 
-	// 건너뛴 문항과 비운 문항은 빈 칸이고 checkbox는 "; "로 잇는다(SPEC 242행).
+	// 건너뛴 문항과 비운 문항은 빈 칸이고 checkbox는 "; "로 잇는다(SPEC 254행).
 	private static String cellOf(Answer answer) {
 		if (answer == null) {
 			return "";

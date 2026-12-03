@@ -1,7 +1,7 @@
 import type { AiSummaryNotice } from '../types/api';
 
 /**
- * 미리보기에만 쓰는 AI 요약 외부 전송 고지. 정본은 서버 ConsentNotices, SPEC 211행이다.
+ * 미리보기에만 쓰는 AI 요약 외부 전송 고지. 정본은 서버 ConsentNotices, SPEC 222행이다.
  * 배포된 폼은 서버가 첫 배포 때 기록한 값을 공개 조회로 받으므로 이 상수를 쓰지 않는다.
  */
 export const AI_SUMMARY_NOTICE: AiSummaryNotice = {

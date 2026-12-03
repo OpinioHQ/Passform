@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ResponseAttachment, ResponseDetail } from '../types/api';
 
-// 결과 화면 응답 목록의 첨부와 상세 링크(#63 후속, SPEC 5절 198·222·224행).
+// 결과 화면 응답 목록의 첨부와 상세 링크(#63 후속, SPEC 5절 209·233·235행).
 const file = (id: string, questionId: string, available = true): ResponseAttachment => ({
   attachment_id: id,
   question_id: questionId,

@@ -17,7 +17,7 @@ import com.opinio.passform.repository.FormRepository;
 import com.opinio.passform.repository.FormVersionRepository;
 import com.opinio.passform.repository.ProfileRepository;
 
-// POST /forms/{form_id}/autofill(SPEC 5절 106행, AC4~AC6). 제안만 돌려주고 아무것도 저장하지 않는다.
+// POST /forms/{form_id}/autofill(SPEC 5절 114행, AC4~AC6). 제안만 돌려주고 아무것도 저장하지 않는다.
 // 사람이 정한 것(2026-11-08): 마감된 폼은 409 form_closed, 제안은 최신 배포 버전 기준이다.
 @Service
 public class AutofillService {

@@ -11,7 +11,7 @@ import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
 
 // 의미 검증(ARCHITECTURE 10절 F4, AC8, AC46). 배포할 때와 open·closed 폼을 저장할 때만 한다. 동의 템플릿은 저장소가 필요해 service가 본다.
-// 위반이 여럿이면 SPEC 117행의 순서대로 먼저 걸린 코드를 돌려준다.
+// 위반이 여럿이면 SPEC 127행의 순서대로 먼저 걸린 코드를 돌려준다.
 public final class FormPublishValidator {
 
 	private static final Set<String> CHOICE_TYPES = Set.of("multiple_choice", "dropdown", "checkbox");
@@ -33,7 +33,7 @@ public final class FormPublishValidator {
 	}
 
 	// 문항 없음, 문구, 선택지, ID 중복은 SPEC에 맞는 코드가 없어 schema_invalid로 답한다(사람 결정, 이슈 #40).
-	// 문항이 없으면 수집 항목이 비어 동의를 받을 내용이 없다(SPEC 5절 210행). 문항이 있는 폼의 빈 섹션은 막지 않는다.
+	// 문항이 없으면 수집 항목이 비어 동의를 받을 내용이 없다(SPEC 5절 221행). 문항이 있는 폼의 빈 섹션은 막지 않는다.
 	private static void checkQuestions(Map<String, Object> definition, List<Question> questions) {
 		if (questions.isEmpty()) {
 			throw new DomainException(ErrorCode.SCHEMA_INVALID);
@@ -70,7 +70,7 @@ public final class FormPublishValidator {
 		}
 	}
 
-	// 규칙이 붙은 문항과 그보다 앞의 선택형 문항, 그 문항에 있는 선택지만 가리킬 수 있다(SPEC 178행).
+	// 규칙이 붙은 문항과 그보다 앞의 선택형 문항, 그 문항에 있는 선택지만 가리킬 수 있다(SPEC 189행).
 	private static void checkConditions(Map<String, Object> rule, Question owner, Map<String, Question> byId) {
 		for (Object value : FormJson.array(FormJson.object(rule.get("when")).get("conditions"))) {
 			Map<String, Object> condition = FormJson.object(value);
@@ -112,7 +112,7 @@ public final class FormPublishValidator {
 		}
 	}
 
-	// section_page의 규칙은 섹션의 마지막 문항에만 두고 문항으로 이동하지 못한다(SPEC 178행, AC46).
+	// section_page의 규칙은 섹션의 마지막 문항에만 두고 문항으로 이동하지 못한다(SPEC 189행, AC46).
 	private static boolean sectionPageRulesAtEnd(List<Question> questions) {
 		return questions.stream()
 			.filter(question -> !question.rules().isEmpty())

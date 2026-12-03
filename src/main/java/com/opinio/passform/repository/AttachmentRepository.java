@@ -15,7 +15,7 @@ public interface AttachmentRepository extends JpaRepository<Attachment, UUID> {
 	// 응답 한 건의 첨부. 제출 이력 상세가 파일 이름을 보인다.
 	List<Attachment> findByResponseIdOrderByCreatedAtAscIdAsc(UUID responseId);
 
-	// 원본을 지워도 되는지 본다. 사용 중인 다른 행이 같은 원본을 쓰면 남긴다(SPEC 5절 222행).
+	// 원본을 지워도 되는지 본다. 사용 중인 다른 행이 같은 원본을 쓰면 남긴다(SPEC 5절 233행).
 	boolean existsByS3KeyAndAvailableTrue(String s3Key);
 
 	List<Attachment> findByResponseIdIn(Collection<UUID> responseIds);
@@ -23,7 +23,7 @@ public interface AttachmentRepository extends JpaRepository<Attachment, UUID> {
 	// 폼 삭제. 응답에 연결되지 않은 제작자 첨부다.
 	List<Attachment> findByFormIdAndResponseIdIsNull(UUID formId);
 
-	// 계정의 저장 공간 사용량(SPEC 5절 171~172행, AC65). 폼 정의·답은 JSON의 UTF-8 바이트, 파일은 size_bytes다(사람 결정, #63).
+	// 계정의 저장 공간 사용량(SPEC 5절 182~183행, AC65). 폼 정의·답은 JSON의 UTF-8 바이트, 파일은 size_bytes다(사람 결정, #63).
 	// - 내가 만든 폼(삭제 제외): 작업 정의와 모든 배포 버전
 	// - 그 폼에 받은 제출 응답(제작자 삭제 제외): 답과 첨부. 응답자가 누구든 제작자에게 센다
 	// - 내 계정의 작성 중 답. 삭제된 폼의 것은 제외

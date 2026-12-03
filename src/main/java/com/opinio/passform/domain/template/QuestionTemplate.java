@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
 @Table(name = "question_templates")
 public class QuestionTemplate {
 
-	// 빠른 모드에서 고르는 값(V3 초기 데이터, SPEC 5절 179행 예시). 목적 공통 문항은 audience가 all이다.
+	// 빠른 모드에서 고르는 값(V3 초기 데이터, SPEC 5절 190행 예시). 목적 공통 문항은 audience가 all이다.
 	// anyone("누구나")은 행이 없는 대상이라 목적 공통 문항과 기본 정보만 받는다(사람 결정, #58).
 	public static final List<String> PURPOSES = List.of("apply", "survey", "reservation", "quiz");
 

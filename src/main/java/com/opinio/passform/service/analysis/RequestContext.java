@@ -6,7 +6,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
-// request_context.schema.json의 여섯 키(SPEC 5절 306행). operation은 null이어도 키를 둔다(305행).
+// request_context.schema.json의 여섯 키(SPEC 5절 318행). operation은 null이어도 키를 둔다(317행).
 @JsonInclude(Include.NON_NULL)
 public record RequestContext(List<String> conditions, String match, @JsonInclude(Include.ALWAYS) String operation,
 		Sort sort, String target, String topic) {
@@ -20,7 +20,7 @@ public record RequestContext(List<String> conditions, String match, @JsonInclude
 	public record Sort(String by, String order) {
 	}
 
-	// 동작에 맞지 않는 sort·target·topic은 검증하지 않고 버린다(SPEC 311·312행). 동작을 모르면 다시 고를 수 있게 둔다.
+	// 동작에 맞지 않는 sort·target·topic은 검증하지 않고 버린다(SPEC 323·324행). 동작을 모르면 다시 고를 수 있게 둔다.
 	RequestContext withoutUnusedKeys() {
 		boolean keepSort = operation == null || LIST.equals(operation);
 		boolean keepSummaryKeys = operation == null || SUMMARIZE.equals(operation);

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * 응답 초안의 자동 저장과 복원(T5 #53, AC82, AC83 화면 부분). `VITE_USE_API=true`에서 공유 링크 라우트로 연다.
- * 서버는 fetch 모의로 대신한다. 테스트 이름 앞의 이름은 SPEC 추적표(659·660행)의 케이스 이름이다.
+ * 서버는 fetch 모의로 대신한다. 테스트 이름 앞의 이름은 SPEC 추적표(677·678행)의 케이스 이름이다.
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -194,7 +194,7 @@ describe('비로그인: 이 브라우저에만 저장 (AC82)', () => {
     );
   });
 
-  it('제출에 성공하면 브라우저 초안을 지운다(SPEC 5절 216행)', async () => {
+  it('제출에 성공하면 브라우저 초안을 지운다(SPEC 5절 227행)', async () => {
     await openLive(
       '/f/form-1',
       anonymous(form, (method, path) =>

@@ -9,7 +9,7 @@ import java.util.Set;
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
 
-// 파일 형식 판정(SPEC 5절 219행). 확장자와 실제 내용의 서명을 모두 본다. 클라이언트의 Content-Type은 쓰지 않는다.
+// 파일 형식 판정(SPEC 5절 230행). 확장자와 실제 내용의 서명을 모두 본다. 클라이언트의 Content-Type은 쓰지 않는다.
 // 사람 결정(#63): 내용 판별은 서명까지만 한다. ZIP 기반(docx·pptx·hwpx)과 OLE 기반(doc·ppt·hwp)은 내부를 열지 않는다.
 public final class FileTypes {
 
@@ -136,7 +136,7 @@ public final class FileTypes {
 		return rule.contentType();
 	}
 
-	// 이미지만 화면에 바로 보이고 나머지는 내려받는다(SPEC 5절 220행).
+	// 이미지만 화면에 바로 보이고 나머지는 내려받는다(SPEC 5절 231행).
 	public static boolean opensInline(String contentType) {
 		return contentType.startsWith("image/");
 	}

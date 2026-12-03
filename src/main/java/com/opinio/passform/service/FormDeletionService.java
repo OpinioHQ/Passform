@@ -28,7 +28,7 @@ import com.opinio.passform.repository.FormVersionRepository;
 import com.opinio.passform.repository.ResponseRepository;
 import com.opinio.passform.repository.SavedFormRepository;
 
-// 받은 응답 전체 삭제, 응답 첨부 전체 삭제, 폼 삭제(SPEC 5절 119·237·238행, 224행, AC66, AC67, AC70).
+// 받은 응답 전체 삭제, 응답 첨부 전체 삭제, 폼 삭제(SPEC 5절 129·249·250행, 235행, AC66, AC67, AC70).
 // 각 작업은 한 트랜잭션이라 일부만 처리된 상태가 보이지 않는다. S3 원본은 커밋 뒤에만 지운다.
 // 폼 행을 잠가 같은 폼의 제출과 한 번에 하나씩 처리한다. 잠금 순서는 폼 행 → 소유자 행이다.
 @Service
@@ -59,7 +59,7 @@ public class FormDeletionService {
 		this.clock = clock;
 	}
 
-	// 폼 정의와 공유 링크는 유지한다. 작성 중 응답은 대상이 아니다(SPEC 5절 208행, AC83).
+	// 폼 정의와 공유 링크는 유지한다. 작성 중 응답은 대상이 아니다(SPEC 5절 219행, AC83).
 	@Transactional
 	public void deleteReceivedResponses(UUID userId, String formId) {
 		Form form = lockedOwnedForm(userId, formId);

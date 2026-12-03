@@ -14,7 +14,7 @@ import com.opinio.passform.service.ExportService.ExportCommand;
 import com.opinio.passform.service.ExportService.ExportOutcome;
 import com.opinio.passform.service.analysis.AnalyzeView.ClarifyView;
 
-// 제작자 전용(SPEC 239행). 파일 이름은 화면이 정한다. SecurityConfig가 Content-Disposition을 노출하지 않기 때문이다.
+// 제작자 전용(SPEC 251행). 파일 이름은 화면이 정한다. SecurityConfig가 Content-Disposition을 노출하지 않기 때문이다.
 @RestController
 public class ExportController {
 

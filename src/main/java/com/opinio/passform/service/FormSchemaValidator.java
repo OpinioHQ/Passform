@@ -22,7 +22,7 @@ import com.opinio.passform.domain.error.ErrorCode;
 
 import tools.jackson.databind.json.JsonMapper;
 
-// 형식 검증(SPEC 5절 174행). 저장할 때마다 form.schema.json으로 전체 정의를 검사한다. 초안도 예외가 없다.
+// 형식 검증(SPEC 5절 185행). 저장할 때마다 form.schema.json으로 전체 정의를 검사한다. 초안도 예외가 없다.
 @Component
 public class FormSchemaValidator {
 
@@ -69,7 +69,7 @@ public class FormSchemaValidator {
 		return "pattern".equals(error.getKeyword()) && error.getInstanceLocation().toString().endsWith("payment_link");
 	}
 
-	// ISO 8601(타임존 포함)로 받아 UTC로 저장한다(SPEC 5절 181행). 라이브러리의 format 검사 설정에 기대지 않는다.
+	// ISO 8601(타임존 포함)로 받아 UTC로 저장한다(SPEC 5절 192행). 라이브러리의 format 검사 설정에 기대지 않는다.
 	private static Instant deadlineOf(Map<String, Object> definition) {
 		if (!(definition.get("deadline") instanceof String text)) {
 			return null;

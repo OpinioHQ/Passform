@@ -18,7 +18,7 @@ public class QuestionTemplateController {
 		this.questionTemplates = questionTemplates;
 	}
 
-	// 로그인이 필요하다(SPEC 5절 113행). SecurityConfig의 기본 규칙이 맡는다.
+	// 로그인이 필요하다(SPEC 5절 123행). SecurityConfig의 기본 규칙이 맡는다.
 	// 빠진 값도 목록 밖 값과 같이 서비스에서 400 invalid_request로 처리한다.
 	@GetMapping("/question-templates")
 	public List<QuestionTemplateView> list(@RequestParam(required = false) String purpose,

@@ -2,7 +2,7 @@ package com.opinio.passform.service.analysis;
 
 import java.util.List;
 
-// analyze_response.schema.json의 result.summary다(SPEC 325행).
+// analyze_response.schema.json의 result.summary다(SPEC 337행).
 public record SummaryView(String status, int excludedNoConsentCount, List<SummaryItem> items, TopicView topic) {
 
 	public sealed interface SummaryItem permits ThemesItem, OptionStatsItem {

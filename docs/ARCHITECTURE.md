@@ -142,20 +142,20 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 
 **제약과 읽기 규칙**
 
-- 유일 제약: `saved_forms(user, form)`(AC17), `notifications(user, form, type)`(AGENTS 5절), `form_versions(form, version)`, `forms.slug`, 소셜 제공사·고유 ID. 로그인 작성 중 응답은 폼당 하나(SPEC 213행, Flyway 부분 인덱스).
+- 유일 제약: `saved_forms(user, form)`(AC17), `notifications(user, form, type)`(AGENTS 5절), `form_versions(form, version)`, `forms.slug`, 소셜 제공사·고유 ID. 로그인 작성 중 응답은 폼당 하나(SPEC 217행, Flyway 부분 인덱스).
 - 결과·분석·내보내기는 한 곳에서 응답을 읽고, `submitted`이면서 제작자가 삭제하지 않은 응답만 다룬다(AC20).
-- AI 요약 고지는 첫 배포 때 `forms`에 기록해 고정한다. 복사본은 자기 첫 배포 때 새로 기록한다(SPEC 165행, AC90).
+- AI 요약 고지는 첫 배포 때 `forms`에 기록해 고정한다. 복사본은 자기 첫 배포 때 새로 기록한다(SPEC 168행, AC90).
 
-**삭제 규칙 (T12에서 구현, SPEC 231행, AC66, AC67)**
+**삭제 규칙 (T12에서 구현, SPEC 235행, AC66, AC67)**
 
 - 받은 응답 전체 삭제: 한 트랜잭션에서 로그인 응답은 제작자 삭제 시각을 기록하고 이력에 쓸 폼 제목·문항 문구를 복사한다. 비로그인 응답은 지운다.
-- 폼 삭제: 위와 같이 처리하고 폼 정의와 버전을 지운다. 이력이 `form_id`를 돌려주므로(SPEC 199행) `forms` 행은 삭제 시각과 함께 남긴다. 공유 링크는 404다.
+- 폼 삭제: 위와 같이 처리하고 폼 정의와 버전을 지운다. 이력이 `form_id`를 돌려주므로(SPEC 203행) `forms` 행은 삭제 시각과 함께 남긴다. 공유 링크는 404다.
 - 제출 때 복사하지 않는 이유: 버전 정의가 불변이라 삭제 때 복사해도 같고, 매번 복사하면 500MB 사용량에 중복으로 잡힐 수 있다.
 - **결정(#63, 사람):** 폼을 삭제하면 그 폼을 내 폼함에서 뺀다(`SavedFormRepository.deleteByFormId`, `FormDeletionService.deleteForm`에서 호출).
 
 **파일**
 
-- 업로드는 SPEC 5절대로 서버가 `multipart/form-data`로 받아 검증한 뒤 S3에 저장한다. 응답과 파일을 함께 저장해야 하기 때문이다(SPEC 229행).
+- 업로드는 SPEC 5절대로 서버가 `multipart/form-data`로 받아 검증한 뒤 S3에 저장한다. 응답과 파일을 함께 저장해야 하기 때문이다(SPEC 233행).
 - 다운로드는 서버가 권한을 확인한 뒤 Presigned URL로 넘긴다.
 - 버킷 값이 없으면 `UnconfiguredFileStorage`를 써서 앱은 뜨고 파일 기능만 503이다(`FileStorageConfig`, `application.properties`).
 - 배포 서버는 S3를 설정해 첨부가 동작한다(2026-11-18 사용자 확인).
@@ -164,7 +164,7 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 
 - **결정(2026-11-05, 사용자):** 도메인 하나를 사서 프론트는 `app.<도메인>`(Vercel, 루트 `frontend/`), 백엔드는 `api.<도메인>`(AWS)로 둔다. 소셜 로그인은 Google이다.
 - 이유: 도메인이 아예 다르면 세션 쿠키가 제3자 쿠키가 되어 Safari 등에서 로그인이 깨질 수 있다. Vercel 프록시는 요청이 120초로 제한되고, 업로드 본문 한도와 `vercel.app` 승인 가능 여부를 확인하지 못했다. 백엔드 HTTPS에 어차피 도메인이 필요하다.
-- 세션 쿠키는 `Secure`, `SameSite=Lax`. CORS는 `app.<도메인>` 출처만 허용하고 자격 증명을 허용한다. CSRF는 켜 두고, 로그인 없는 응답 제출(SPEC 195행)까지 확인한다.
+- 세션 쿠키는 `Secure`, `SameSite=Lax`. CORS는 `app.<도메인>` 출처만 허용하고 자격 증명을 허용한다. CSRF는 켜 두고, 로그인 없는 응답 제출(SPEC 199행)까지 확인한다.
 - Google 콜백은 `https://api.<도메인>/login/oauth2/code/google`, 권한은 `openid`, `email`, `profile`만 쓴다. 등록하지 않은 Google 계정으로 로그인되는지 직접 확인한다.
 - **결정(2026-11-08, 사용자):** 도메인은 `passform.kr`이다. 프론트 `https://app.passform.kr`, 백엔드 `https://api.passform.kr`.
 - **결정(2026-11-08, 사용자):** EC2 1대(서울, Ubuntu 24.04, t3.small)에 docker compose로 백엔드, Postgres, Caddy(자동 HTTPS)를 둔다. DB 포트는 밖에 열지 않는다. DB는 하루 1회 백업한다. 동료 소수가 일주일 쓰는 규모를 가정했고, 동시 300명(AC34)은 보장하지 못한다. 설정은 `deploy/`, 절차는 `deploy/README.md`.
@@ -178,7 +178,7 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
   - 거부한 요청의 남은 본문은 2MB까지만 읽고 연결을 끊는다(`server.tomcat.max-swallow-size=2MB`, 이전 값 -1은 한도를 넘은 요청도 끝까지 받았다).
   - 남는 위험: 선착순 폼은 1분 30건이면 찰 수 있고, 제작자 500MB는 100MB 요청 5건이면 찬다. 로그인 필수·봇 확인·폼별 응답 용량 상한은 정하지 않았다.
 - OpenAI: 프로젝트 전용 키를 쓰고 프로젝트 한도에서 "Enforce a hard limit"을 켠다. 켜지 않으면 호출이 멈추지 않는다. 초과 시 오는 429 `project_spend_limit_exceeded`는 `503 llm_unavailable`로 처리한다. 시연 중 멈추지 않도록 한도를 넉넉히 잡는다.
-- 첫 폼을 배포하기 전에 SPEC 369행대로 OpenAI 프로젝트의 데이터 위치와 공유 설정을 확인한다. 고지는 첫 배포 때 고정되기 때문이다.
+- 첫 폼을 배포하기 전에 SPEC 374행대로 OpenAI 프로젝트의 데이터 위치와 공유 설정을 확인한다. 고지는 첫 배포 때 고정되기 때문이다.
 - 시험 데모의 `demo` 프로필과 `X-Demo-User`는 배포에 쓰지 않는다.
 
 **폼 스키마 결정 (리뷰에서 팀 확정)**
@@ -188,7 +188,7 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 | F1 | 분기의 제출 표현. SPEC은 `go_to(section_id/question_id/submit)`만 적음 | `{"submit": true}` | 시드와 같은 객체 형태. 문자열과 섞이면 파싱이 갈린다 |
 | F2 | `settings.ai_summary`, `response_limit` | 선택. 없으면 꺼짐, 제한 없음 | 시드에 없고, 시드는 잠겨 있다 |
 | F3 | 형식 검증에 넣을 것 | 선택지 중복 금지, 단답·장문에 선택지 금지, 입력 형식은 단답만, 글자 수는 단답·장문만 | 초안에서도 틀린 구조는 저장하지 않는다 |
-| F4 | 의미 검증(배포 때 서버가 함) | 분기 대상 존재·뒤쪽, 조건 문항·선택지 존재, 보기 방식 조합, 동의 템플릿, 문항 1개 이상, 선택형 선택지 1개 이상, 문항 문구 비어 있지 않음, 섹션·문항 ID 중복 없음 | SPEC 181행. 초안은 미완성이어도 저장. 문항 수·문구·선택지·ID 위반은 맞는 오류 코드가 없어 `schema_invalid`(사람 결정, PR #78) |
+| F4 | 의미 검증(배포 때 서버가 함) | 분기 대상 존재·뒤쪽, 조건 문항·선택지 존재, 보기 방식 조합, 동의 템플릿, 문항 1개 이상, 선택형 선택지 1개 이상, 문항 문구 비어 있지 않음, 섹션·문항 ID 중복 없음 | SPEC 185행. 초안은 미완성이어도 저장. 문항 수·문구·선택지·ID 위반은 맞는 오류 코드가 없어 `schema_invalid`(사람 결정, PR #78) |
 
 **골든 구조 (리뷰에서 팀 확정)**
 

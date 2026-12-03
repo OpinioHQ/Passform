@@ -12,7 +12,7 @@ function failureText(error: unknown): string {
 }
 
 /**
- * 서버가 만든 공유 링크 QR(SPEC 126행, AC10)을 보이고 PNG로 내려받게 한다. 화면에서 QR을 따로 만들지 않는다(사람 결정).
+ * 서버가 만든 공유 링크 QR(SPEC 136행, AC10)을 보이고 PNG로 내려받게 한다. 화면에서 QR을 따로 만들지 않는다(사람 결정).
  * `label`은 화면 읽기 프로그램이 어느 폼의 QR인지 구분하게 하는 이름이다.
  */
 export function ShareQr({ load, label }: { load: () => Promise<Blob>; label: string }) {

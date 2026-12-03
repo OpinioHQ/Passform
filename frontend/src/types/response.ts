@@ -1,4 +1,4 @@
-/** 응답 제출과 내 폼함·제출 이력. SPEC 5절 188~200행의 입출력과 같은 이름을 쓴다. */
+/** 응답 제출과 내 폼함·제출 이력. SPEC 5절 199~211행의 입출력과 같은 이름을 쓴다. */
 import type { Attachment, PublicForm } from './form';
 
 export type AnswerValue = string | string[];
@@ -11,7 +11,7 @@ export interface ResponseContentItem {
   question_note: string;
   value: AnswerValue;
 }
-/** `Response.attachments`(SPEC 222행). */
+/** `Response.attachments`(SPEC 233행). */
 export interface ResponseAttachment extends Attachment {
   question_id: string;
   available: boolean;
@@ -23,7 +23,7 @@ export interface SubmitResponseInput {
   ai_summary_agreed?: boolean;
   draft_response_id?: string;
 }
-/** 문항에 붙일 파일 하나. 제출 전까지 브라우저에만 있다(SPEC 205행). */
+/** 문항에 붙일 파일 하나. 제출 전까지 브라우저에만 있다(SPEC 216행). */
 export interface FileToSend {
   question_id: string;
   file: File;
@@ -33,18 +33,18 @@ export interface SubmitFiles {
   files: FileToSend[];
   keep?: string[];
 }
-/** `PUT /me/forms/{form_id}/response-draft`의 입력(SPEC 190행). 미완성 답을 받는다. */
+/** `PUT /me/forms/{form_id}/response-draft`의 입력(SPEC 201행). 미완성 답을 받는다. */
 export interface SaveResponseDraftInput {
   form_version: number;
   answers: ResponseAnswer[];
 }
-/** `PUT /me/forms/{form_id}/response-draft`의 200·201(SPEC 190행). */
+/** `PUT /me/forms/{form_id}/response-draft`의 200·201(SPEC 201행). */
 export interface SavedResponseDraft {
   response_id: string;
   status: 'in_progress';
   saved_at: string;
 }
-/** `GET /me/forms/{form_id}/response-draft`(SPEC 189행). `form_definition`은 작성 시작 버전의 공개 조회 모양이다. */
+/** `GET /me/forms/{form_id}/response-draft`(SPEC 200행). `form_definition`은 작성 시작 버전의 공개 조회 모양이다. */
 export interface ResponseDraft {
   response_id: string;
   form_version: number;
@@ -52,7 +52,7 @@ export interface ResponseDraft {
   answers: ResponseAnswer[];
   saved_at: string;
 }
-/** `POST /forms/{form_id}/responses`의 201(SPEC 188행). */
+/** `POST /forms/{form_id}/responses`의 201(SPEC 199행). */
 export interface SubmittedResponse {
   response_id: string;
   form_version: number;
@@ -72,7 +72,7 @@ export interface ExperienceRequest {
   ease?: ExperienceEase;
   improvement?: string;
 }
-/** `GET /me/forms`(SPEC 200행). `closed`는 서버가 계산한다. */
+/** `GET /me/forms`(SPEC 211행). `closed`는 서버가 계산한다. */
 export interface SavedFormSummary {
   form_id: string;
   title: string;
@@ -83,11 +83,11 @@ export interface SavedFormSummary {
   submitted_at: string | null;
   closed: boolean;
 }
-/** `POST /me/saved-forms`의 입력(SPEC 199행). 201은 처음 저장, 200은 이미 저장함이다. */
+/** `POST /me/saved-forms`의 입력(SPEC 210행). 201은 처음 저장, 200은 이미 저장함이다. */
 export interface SaveFormInput {
   form_id: string;
 }
-/** `GET /me/responses/{response_id}`(SPEC 193행). 문항·문구는 제출 버전 기준이다. */
+/** `GET /me/responses/{response_id}`(SPEC 204행). 문항·문구는 제출 버전 기준이다. */
 export interface ResponseHistoryDetail {
   form_title: string;
   form_version: number;
@@ -100,7 +100,7 @@ export interface ResponseHistoryDetail {
   editable: boolean;
   cancellable: boolean;
 }
-/** `PATCH /me/responses/{response_id}`의 200(SPEC 194행). */
+/** `PATCH /me/responses/{response_id}`의 200(SPEC 205행). */
 export interface EditedResponse {
   response_id: string;
   form_version: number;
@@ -109,7 +109,7 @@ export interface EditedResponse {
   submitted_at: string;
   updated_at: string;
 }
-/** `GET /me/responses`의 항목(SPEC 192행). */
+/** `GET /me/responses`의 항목(SPEC 203행). */
 export interface ResponseHistoryItem {
   response_id: string;
   form_id: string;

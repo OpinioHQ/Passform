@@ -1,7 +1,7 @@
 import React from 'react';
 import { api } from '../api/client';
 
-/** 마감 알림 켬·끔(`PATCH /me/settings`의 `deadline_reminder`, SPEC 101행). 헤더 알림 목록에서만 바꾼다(사람 결정). */
+/** 마감 알림 켬·끔(`PATCH /me/settings`의 `deadline_reminder`, SPEC 109행). 헤더 알림 목록에서만 바꾼다(사람 결정). */
 function useDeadlineReminder() {
   const [value, setValue] = React.useState<boolean | null>(null);
   const [busy, setBusy] = React.useState(false);

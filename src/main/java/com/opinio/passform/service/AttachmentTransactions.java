@@ -91,7 +91,7 @@ public class AttachmentTransactions {
 		return new UploadedAttachment(saved.getId(), filename, contentType, command.sizeBytes());
 	}
 
-	// 정의의 목록에서 뺀다. 과거 버전이 참조하면 원본과 사용량을 유지한다(SPEC 5절 170행, AC63).
+	// 정의의 목록에서 뺀다. 과거 버전이 참조하면 원본과 사용량을 유지한다(SPEC 5절 181행, AC63).
 	@Transactional
 	public void remove(RemoveCommand command) {
 		Form form = lockedOwnedForm(command.formId(), command.userId());
@@ -146,7 +146,7 @@ public class AttachmentTransactions {
 		return attachment;
 	}
 
-	// 응답 첨부는 그 폼의 제작자와 제출한 로그인 사용자만 받는다(SPEC 5절 198행, AC64). 그 밖의 사람에게는 있는지도 알리지 않는다.
+	// 응답 첨부는 그 폼의 제작자와 제출한 로그인 사용자만 받는다(SPEC 5절 209행, AC64). 그 밖의 사람에게는 있는지도 알리지 않는다.
 	@Transactional(readOnly = true)
 	public Attachment readableResponseFile(UUID userId, String formId, String responseId, String attachmentId) {
 		UUID parsedForm = FormService.parseId(formId);
@@ -172,7 +172,7 @@ public class AttachmentTransactions {
 		if (user.filter(form::isOwnedBy).isPresent()) {
 			return;
 		}
-		// 초안은 제작자만 본다. 제작자 전용을 다른 사용자가 부르면 403이다(SPEC 5절 90행).
+		// 초안은 제작자만 본다. 제작자 전용을 다른 사용자가 부르면 403이다(SPEC 5절 96행).
 		if (form.getStatus() == FormStatus.DRAFT) {
 			throw user.isPresent() ? new DomainException(ErrorCode.FORBIDDEN) : CurrentUserService.noLogin();
 		}

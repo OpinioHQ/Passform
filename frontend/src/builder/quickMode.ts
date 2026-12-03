@@ -7,7 +7,7 @@ import type {
 } from '../types/api';
 import { addQuestion, addSection, emptyQuestion, removeQuestion } from './formDefinition';
 
-/** 빠른 모드에서 고르는 값(SPEC 179행 예시). 서버 V3 초기 데이터와 같은 값이다. */
+/** 빠른 모드에서 고르는 값(SPEC 190행 예시). 서버 V3 초기 데이터와 같은 값이다. */
 export const PURPOSE_LABELS: Record<QuickPurpose, string> = {
   apply: '신청',
   survey: '설문조사',
@@ -25,14 +25,14 @@ export const AUDIENCE_LABELS: Record<QuickAudience, string> = {
 
 /**
  * 어떤 선택에도 함께 추천하는 기본 정보(이름·휴대폰 번호·생년월일, 사람 결정 #58).
- * 응답 모양은 SPEC 113행의 다섯 키뿐이라 V3 초기 데이터의 `basic_` 접두사로 구분한다.
+ * 응답 모양은 SPEC 123행의 다섯 키뿐이라 V3 초기 데이터의 `basic_` 접두사로 구분한다.
  */
 export const isBasicTemplate = (template: QuestionTemplateView) =>
   template.template_id.startsWith('basic_');
 
 /**
  * 추천 문항을 폼 문항으로 바꾼다(AC7). 문구·유형·선택지·입력 형식을 복사하고 출처 `template_id`를 남긴다.
- * 본인 정보 여부는 템플릿에서 정하지 않으므로 `profile_key`는 null로 시작한다(SPEC 167행, AC72).
+ * 본인 정보 여부는 템플릿에서 정하지 않으므로 `profile_key`는 null로 시작한다(SPEC 178행, AC72).
  */
 export function questionFromTemplate(template: QuestionTemplateView): Question {
   const question: Question = {

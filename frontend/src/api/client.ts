@@ -111,7 +111,7 @@ function uploadAttachment(formId: string, questionId: string | null, file: File)
   return request<Attachment>(attachmentPath(formId, questionId), { method: 'POST', body });
 }
 
-/** 응답에 붙은 파일. 제작자와 제출한 본인만 받는다(SPEC 198행). */
+/** 응답에 붙은 파일. 제작자와 제출한 본인만 받는다(SPEC 209행). */
 export function responseAttachmentUrl(formId: string, responseId: string, attachmentId: string) {
   return `${baseUrl}/forms/${segment(formId)}/responses/${segment(responseId)}/attachments/${segment(attachmentId)}`;
 }
@@ -164,7 +164,7 @@ async function exportForm(formId: string, body: ExportRequest): Promise<ExportRe
   return { status: 'file', file: new Blob([bytes], { type: contentType }) };
 }
 
-/** 공유 링크 QR PNG(SPEC 126행). 이미지라 바이트 그대로 받는다. 오류(401·403·409)는 JSON 본문이다. */
+/** 공유 링크 QR PNG(SPEC 136행). 이미지라 바이트 그대로 받는다. 오류(401·403·409)는 JSON 본문이다. */
 async function formQr(formId: string): Promise<Blob> {
   const res = await fetch(`${baseUrl}/forms/${segment(formId)}/qr`, {
     credentials: 'include',

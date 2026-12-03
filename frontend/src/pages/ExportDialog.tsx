@@ -40,7 +40,7 @@ function failureMessage(error: unknown): string {
 
 /**
  * 일부만 확인했다는 사실은 항상 보이고 이유는 물음표를 눌러야 보인다(AGENTS 91~92행).
- * 파일 형식에는 이 범위를 넣지 않으므로(SPEC 241~242행) 안내하는 곳은 이 화면뿐이다.
+ * 파일 형식에는 이 범위를 넣지 않으므로(SPEC 253~254행) 안내하는 곳은 이 화면뿐이다.
  */
 function CoverageNotice({ coverage }: { coverage: Coverage }) {
   const [open, setOpen] = React.useState(false);

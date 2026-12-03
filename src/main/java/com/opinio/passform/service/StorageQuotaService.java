@@ -24,7 +24,7 @@ import com.opinio.passform.repository.FormVersionRepository;
 import com.opinio.passform.repository.UserRepository;
 import com.opinio.passform.service.ResponseHistoryService.AttachmentItem;
 
-// 계정별 500MB 사용량(SPEC 5절 171~172행, AC65).
+// 계정별 500MB 사용량(SPEC 5절 182~183행, AC65).
 // 동시 저장이 함께 한도를 넘지 않게 소유자 users 행으로 직렬화한다. 잠금 순서는 항상 폼 행 → 소유자 행이다.
 @Service
 public class StorageQuotaService implements FormStorageRules {
@@ -123,7 +123,7 @@ public class StorageQuotaService implements FormStorageRules {
 			.toList();
 	}
 
-	// 응답에서 끊긴 파일의 행을 지우고, 다른 행이 같은 원본을 쓰지 않을 때만 커밋 뒤 원본을 지운다(SPEC 5절 222행).
+	// 응답에서 끊긴 파일의 행을 지우고, 다른 행이 같은 원본을 쓰지 않을 때만 커밋 뒤 원본을 지운다(SPEC 5절 233행).
 	@Transactional
 	public void releaseResponseFiles(UUID formId, List<Attachment> files) {
 		if (files.isEmpty()) {

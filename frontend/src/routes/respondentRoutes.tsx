@@ -146,7 +146,7 @@ function useInboxEntry(formId: string | undefined): 'saved' | 'unsaved' | null {
   return entry;
 }
 
-/** 폼이 없어진 것을 확인하면 이 브라우저에 남은 그 폼의 답과 파일을 지운다(SPEC 5절 208행). */
+/** 폼이 없어진 것을 확인하면 이 브라우저에 남은 그 폼의 답과 파일을 지운다(SPEC 5절 219행). */
 function forgetDraftsOfMissingForm(formId: string | undefined) {
   const ids = removeBrowserDraftsAt(window.location.pathname);
   if (formId !== undefined && !ids.includes(formId)) {

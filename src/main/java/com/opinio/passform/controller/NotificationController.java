@@ -18,7 +18,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 
-// 마감 알림 목록과 읽음 처리(SPEC 5절 201~202행).
+// 마감 알림 목록과 읽음 처리(SPEC 5절 212~213행).
 @RestController
 public class NotificationController {
 

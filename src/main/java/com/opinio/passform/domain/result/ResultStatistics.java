@@ -22,7 +22,7 @@ import com.opinio.passform.domain.result.FormResults.Version;
 import com.opinio.passform.domain.result.FormResults.VersionQuestion;
 import com.opinio.passform.domain.result.FormResults.VersionTextQuestion;
 
-// 결과 대시보드 통계(SPEC 333행, AC19). LLM 없이 코드로 센다(AGENTS 3절 3).
+// 결과 대시보드 통계(SPEC 345행, AC19). LLM 없이 코드로 센다(AGENTS 3절 3).
 // 사람이 정한 것(2026-11-07): 선택형 3종은 선택지별로 센다, 0건 선택지도 넣는다, form_versions는 정의에 있는 버전이다,
 // 제출 응답이 있는 버전만 넣는다, 순서는 낮은 버전부터 정의 순서로 처음 나온 순이다, 정의에 없는 답은 세지 않는다.
 // 사람이 정한 것(2026-11-09): 단답·장문은 세지 않고 답 목록(text_questions)으로 넣는다. 묶기 규칙은 선택형과 같고,

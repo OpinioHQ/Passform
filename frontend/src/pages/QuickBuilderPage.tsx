@@ -56,7 +56,7 @@ type Suggestions =
   { state: 'loading' } | { state: 'ready'; items: QuestionTemplateView[] } | { state: 'failed' };
 
 /**
- * 빠른 모드(SPEC 46행, 179행, AC71). 목적·대상 → 제목·설명 → 추천 문항 → 폼 미리보기(직접 편집) → 설정·배포.
+ * 빠른 모드(SPEC 46행, 190행, AC71). 목적·대상 → 제목·설명 → 추천 문항 → 폼 미리보기(직접 편집) → 설정·배포.
  * 저장 형식은 기본 모드와 같은 폼 정의이고(AC42), 문항 편집·설정·자동 저장·미리보기는 기본 모드의 것을 그대로 쓴다.
  */
 export function QuickBuilderPage({
@@ -102,7 +102,7 @@ export function QuickBuilderPage({
   const pageRef = React.useRef<HTMLDivElement>(null);
   const { status, share_url: shareUrl, definition_version: version } = formState;
 
-  // 기본 모드와 같은 자동 저장(SPEC 153행, AC84). draft만 저장하고 배포·버전 증가는 하지 않는다.
+  // 기본 모드와 같은 자동 저장(SPEC 163행, AC84). draft만 저장하고 배포·버전 증가는 하지 않는다.
   const autosaveRequest = React.useCallback(
     (def: FormDefinition) => api.updateForm(formId, def),
     [formId],
@@ -291,7 +291,7 @@ export function QuickBuilderPage({
               <Button variant="secondary" onClick={copyShareUrl}>
                 링크 복사
               </Button>
-              {/* 폼 편집 화면과 같은 QR 보기(SPEC 5절 211행: QR은 공유 링크를 담는다). */}
+              {/* 폼 편집 화면과 같은 QR 보기(SPEC 5절 215행: QR은 공유 링크를 담는다). */}
               <button
                 type="button"
                 className="btn btn-secondary"

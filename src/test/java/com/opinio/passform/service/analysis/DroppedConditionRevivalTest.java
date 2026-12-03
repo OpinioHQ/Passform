@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.opinio.passform.domain.form.VersionQuestions;
 
-// SPEC 334행 파서 출력 보정: 조건이 빈 출력에서 남는 낱말을 되살리는 범위.
+// SPEC 346행 파서 출력 보정: 조건이 빈 출력에서 남는 낱말을 되살리는 범위.
 // target·topic이 있는 요약은 선택지 문구만, count·list·동작 없음은 지금처럼 낱말을 되살린다.
 class DroppedConditionRevivalTest {
 

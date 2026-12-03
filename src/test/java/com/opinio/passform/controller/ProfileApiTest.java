@@ -53,7 +53,7 @@ import jakarta.persistence.EntityManager;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// /me/profiles와 POST /forms/{form_id}/autofill을 실제 Postgres로 시험한다(AC2~AC6, SPEC 5절 102~106행).
+// /me/profiles와 POST /forms/{form_id}/autofill을 실제 Postgres로 시험한다(AC2~AC6, SPEC 5절 111~114행).
 // SPEC 추적표의 골든 id는 golden_cases.yaml에 없어 일반 테스트로 하고 테스트 이름 앞에 적는다.
 @Transactional
 class ProfileApiTest extends DatabaseTest {

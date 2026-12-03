@@ -20,7 +20,7 @@ import com.opinio.passform.domain.analysis.VersionCoverage;
 import com.opinio.passform.domain.form.FormDefinition;
 import com.opinio.passform.domain.form.ResponsePathCalculator;
 
-// 분기로 건너뛴 문항은 평가 함수 밖에서 처리한다(delegation_condition_evaluator.md §4, SPEC 5절 313행).
+// 분기로 건너뛴 문항은 평가 함수 밖에서 처리한다(delegation_condition_evaluator.md §4, SPEC 5절 325행).
 // 서버가 각 응답의 답으로 제출 당시 정의의 경로를 다시 계산하고, 경로 밖 문항에 걸린 매칭을 그 응답에서만 뺀다.
 // 매칭이 없는 (조건, 버전)은 ConditionEvaluator가 판정 불가로 두므로, 건너뛴 응답만 판정 불가가 되고 경로 안에서 비운 응답은 거짓이다.
 final class PathAwareEvaluation {

@@ -14,7 +14,7 @@ import com.opinio.passform.domain.form.DefinitionQuestion;
 import com.opinio.passform.domain.result.FormResults.CombinedOption;
 import com.opinio.passform.domain.result.FormResults.CombinedQuestion;
 
-// AC19 테스트 줄(SPEC 503행)과 사람이 정한 통계 규칙. DB 없이 계산만 본다.
+// AC19 테스트 줄(SPEC 516행)과 사람이 정한 통계 규칙. DB 없이 계산만 본다.
 class ResultStatisticsTest {
 
 	private static final DefinitionQuestion V1_Q1 = choice("q1", "참석하나요?", "multiple_choice", "예", "아니요");

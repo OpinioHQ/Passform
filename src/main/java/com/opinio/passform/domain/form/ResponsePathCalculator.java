@@ -12,7 +12,7 @@ import com.opinio.passform.domain.form.FormDefinition.GoTo;
 import com.opinio.passform.domain.form.FormDefinition.Question;
 import com.opinio.passform.domain.form.FormDefinition.Section;
 
-// 답으로 응답 경로를 계산한다(SPEC 5절 178행). 제출 검증, 미리보기, 분석이 함께 쓴다. 클라이언트가 보낸 경로는 입력이 아니다.
+// 답으로 응답 경로를 계산한다(SPEC 5절 189행). 제출 검증, 미리보기, 분석이 함께 쓴다. 클라이언트가 보낸 경로는 입력이 아니다.
 public final class ResponsePathCalculator {
 
 	private ResponsePathCalculator() {

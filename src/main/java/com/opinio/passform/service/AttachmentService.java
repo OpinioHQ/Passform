@@ -21,7 +21,7 @@ import com.opinio.passform.service.AttachmentTransactions.CopyPlan;
 import com.opinio.passform.service.FormService.CreatedForm;
 import com.opinio.passform.storage.FileStorage;
 
-// 폼 설명란·문항 첨부(SPEC 5절 121~124행, 169~170행, 196~197행, AC63).
+// 폼 설명란·문항 첨부(SPEC 5절 131~134행, 180~181행, 207~208행, AC63).
 // 여기에는 @Transactional을 두지 않는다. S3를 부르는 동안 DB 연결과 폼·사용자 행 잠금을 쥐지 않기 위해서다.
 @Service
 public class AttachmentService {
@@ -67,7 +67,7 @@ public class AttachmentService {
 		transactions.remove(command);
 	}
 
-	// 폼 복사(AC40, SPEC 5절 118행). 첨부 원본도 새 키로 복사해 원본 폼을 지워도 복사본이 남게 한다(사람 결정, #63).
+	// 폼 복사(AC40, SPEC 5절 128행). 첨부 원본도 새 키로 복사해 원본 폼을 지워도 복사본이 남게 한다(사람 결정, #63).
 	public CreatedForm copyForm(UUID userId, String formId) {
 		CopyPlan plan = transactions.planCopy(userId, formId);
 		long total = plan.files().stream().mapToLong(Attachment::getSizeBytes).sum();

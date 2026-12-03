@@ -28,7 +28,7 @@ import com.opinio.passform.domain.attachment.Attachment;
 import com.opinio.passform.repository.AttachmentRepository;
 import com.opinio.passform.repository.ResponseRepository;
 
-// 결과 통계와 응답 상세(SPEC 5절 234·236행). 응답은 findSubmittedNotDeletedByFormId로 읽고,
+// 결과 통계와 응답 상세(SPEC 5절 245·248행). 응답은 findSubmittedNotDeletedByFormId로 읽고,
 // 상세 한 건만 같은 조건의 findSubmittedNotDeleted로 읽는다(AC20).
 @Service
 public class ResultService {
@@ -109,7 +109,7 @@ public class ResultService {
 		return item;
 	}
 
-	// 없거나 삭제된 폼은 404, 남의 폼은 403이다(SPEC 5절 90행, AC2, AC62).
+	// 없거나 삭제된 폼은 404, 남의 폼은 403이다(SPEC 5절 96행, AC2, AC62).
 	private Form requireOwnedForm(UUID userId, UUID formId) {
 		Form form = forms.findById(formId).filter(found -> !found.isDeleted()).orElseThrow(ResultService::notFound);
 		if (!form.isOwnedBy(userId)) {
@@ -118,7 +118,7 @@ public class ResultService {
 		return form;
 	}
 
-	// 응답의 제출 버전 정의다. 최신 정의를 쓰지 않는다(AC19, SPEC 236행).
+	// 응답의 제출 버전 정의다. 최신 정의를 쓰지 않는다(AC19, SPEC 248행).
 	private List<DefinitionQuestion> questionsOf(UUID formId, int version) {
 		return formVersions.findById(new FormVersionId(formId, version))
 			.map(found -> DefinitionQuestion.listOf(found.getDefinition()))

@@ -22,7 +22,7 @@ import com.opinio.passform.repository.ConsentTemplateRepository;
 import com.opinio.passform.repository.FormRepository;
 import com.opinio.passform.repository.FormVersionRepository;
 
-// 폼 공개 조회(SPEC 5절 187행). 응답자가 보는 정의는 최신 배포 버전에서, 운영 설정은 현재 값에서 읽는다(156행).
+// 폼 공개 조회(SPEC 5절 198행). 응답자가 보는 정의는 최신 배포 버전에서, 운영 설정은 현재 값에서 읽는다(166행).
 @Service
 public class PublicFormService {
 
@@ -63,7 +63,7 @@ public class PublicFormService {
 		return viewOfVersion(form, form.getDefinitionVersion());
 	}
 
-	// 배포 버전 하나를 응답 화면이 읽는 모양으로 만든다. 응답 초안이 작성 시작 버전의 문항을 보일 때도 쓴다(SPEC 5절 189행).
+	// 배포 버전 하나를 응답 화면이 읽는 모양으로 만든다. 응답 초안이 작성 시작 버전의 문항을 보일 때도 쓴다(SPEC 5절 200행).
 	// 마감 여부는 보지 않는다. 운영 설정(deadline)과 AI 요약 고지는 폼의 현재 값이다.
 	PublicFormView viewOfVersion(Form form, int version) {
 		Map<String, Object> definition = versions.findById(new FormVersionId(form.getId(), version))

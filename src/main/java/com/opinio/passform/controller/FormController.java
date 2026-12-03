@@ -25,7 +25,7 @@ import com.opinio.passform.service.FormService.CreatedFormView;
 import com.opinio.passform.service.FormService.StateView;
 import com.opinio.passform.service.FormService.UpdateCommand;
 
-// 폼 제작 API(SPEC 5절 115~120행). 본문의 형식 검사는 form.schema.json이 맡으므로(AGENTS 5절) DTO 없이 JSON 그대로 넘긴다.
+// 폼 제작 API(SPEC 5절 125~130행). 본문의 형식 검사는 form.schema.json이 맡으므로(AGENTS 5절) DTO 없이 JSON 그대로 넘긴다.
 @RestController
 public class FormController {
 

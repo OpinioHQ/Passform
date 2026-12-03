@@ -51,7 +51,7 @@ import com.opinio.passform.support.TestData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 응답 파일의 제출·수정·취소·다운로드와 사용량(SPEC 5절 172·188·194·198행, 221~222행, AC14, AC64, AC65, AC83)을 실제 Postgres로 시험한다.
+// 응답 파일의 제출·수정·취소·다운로드와 사용량(SPEC 5절 183·199·205·209행, 232~233행, AC14, AC64, AC65, AC83)을 실제 Postgres로 시험한다.
 // 트랜잭션을 테스트로 묶지 않는다. 파일은 메모리 저장소이고, 25MB 판정은 실제 크기의 바이트로 본다.
 @Import(MemoryFileStorage.Config.class)
 class ResponseFileApiTest extends DatabaseTest {

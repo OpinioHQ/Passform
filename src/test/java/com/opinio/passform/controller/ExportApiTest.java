@@ -59,7 +59,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 // POST /forms/{form_id}/export를 실제 Postgres와 data/seed의 form_b(버전 3개)로 시험한다. LLM은 모의 객체다.
-// 테스트 이름의 export_*·csv_*는 SPEC 추적표(627~629행)의 골든 id다. golden_cases.yaml에 없어 일반 테스트로 둔다.
+// 테스트 이름의 export_*·csv_*는 SPEC 추적표(645~647행)의 골든 id다. golden_cases.yaml에 없어 일반 테스트로 둔다.
 @Transactional
 class ExportApiTest extends DatabaseTest {
 
@@ -306,7 +306,7 @@ class ExportApiTest extends DatabaseTest {
 		assertThat(json.get("form_versions").get(2).toString()).contains("\"현재 학년\"").doesNotContain("\"소속 학과\"");
 	}
 
-	// AC48, AC20: 응답마다 출처 버전이 있고 파일 키는 SPEC 241행뿐이다. 판정 불가 범위 키도 없다.
+	// AC48, AC20: 응답마다 출처 버전이 있고 파일 키는 SPEC 253행뿐이다. 판정 불가 범위 키도 없다.
 	@Test
 	void export_flat_responses_with_version_키와_행_순서가_SPEC과_같다() throws Exception {
 		JsonNode json = json("{\"format\":\"json\"}");

@@ -40,7 +40,7 @@ public class SubmissionController {
 
 	private SubmitQueue queue;
 
-	// 로그인 제출은 그 사용자의 응답이다(SPEC 5절 225행). 비로그인이면 null이고, 세션만 있고 User가 없으면 401이다.
+	// 로그인 제출은 그 사용자의 응답이다(SPEC 5절 236행). 비로그인이면 null이고, 세션만 있고 User가 없으면 401이다.
 	public SubmissionController(SubmissionService submissions, CurrentUserService currentUser) {
 		this.submissions = submissions;
 		this.currentUser = currentUser;
@@ -72,7 +72,7 @@ public class SubmissionController {
 		return withExperience(experience, id, SubmissionResponse.from(result));
 	}
 
-	// 제출 트랜잭션이 끝난 뒤 일회용 표를 따로 만든다. 표가 없거나 꺼져 있으면 experience_token은 null이다(SPEC 5절 195행).
+	// 제출 트랜잭션이 끝난 뒤 일회용 표를 따로 만든다. 표가 없거나 꺼져 있으면 experience_token은 null이다(SPEC 5절 199행).
 	// 평가 빈이 없는 문맥에서만 experience_token 칸 없이 돌려준다.
 	static Object withExperience(ExperienceSurveyService experience, UUID formId, SubmissionResponse response) {
 		if (experience == null) {
@@ -92,7 +92,7 @@ public class SubmissionController {
 	}
 
 	// consent_agreed는 필수 표시를 하지 않는다. 생략도 service에서 consent_required로 거부한다(AC14).
-	// draft_response_id는 로그인한 본인의 작성 중 응답 ID다(SPEC 5절 188행).
+	// draft_response_id는 로그인한 본인의 작성 중 응답 ID다(SPEC 5절 199행).
 	public record SubmissionRequest(@NotNull Integer formVersion, @NotNull List<@NotNull @Valid AnswerRequest> answers,
 			Boolean consentAgreed, Boolean aiSummaryAgreed, UUID draftResponseId) {
 	}

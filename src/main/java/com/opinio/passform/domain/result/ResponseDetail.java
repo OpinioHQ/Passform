@@ -12,8 +12,8 @@ import com.opinio.passform.domain.form.DefinitionQuestion;
 import com.opinio.passform.domain.response.Answer;
 import com.opinio.passform.domain.response.Response;
 
-// GET /forms/{form_id}/responses/{response_id}의 출력(SPEC 5절 236행, AC62).
-// attachments의 항목은 question_id, attachment_id, filename, content_type, size_bytes, available이다(SPEC 5절 222행).
+// GET /forms/{form_id}/responses/{response_id}의 출력(SPEC 5절 248행, AC62).
+// attachments의 항목은 question_id, attachment_id, filename, content_type, size_bytes, available이다(SPEC 5절 233행).
 public record ResponseDetail(UUID responseId, int formVersion, Instant submittedAt, Instant updatedAt,
 		List<ResponseContentItem> content, List<Map<String, Object>> attachments) {
 

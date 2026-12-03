@@ -19,7 +19,7 @@ const templateLabel = (template: ConsentTemplate, index: number) =>
     : `동의 안내 ${index + 1}`;
 
 /**
- * 분기 유무에 따라 고를 수 있는 시작 방식만 둔다(SPEC 177행, AC46). 분기가 생기거나 없어져 지금 값이
+ * 분기 유무에 따라 고를 수 있는 시작 방식만 둔다(SPEC 188행, AC46). 분기가 생기거나 없어져 지금 값이
  * 허용 밖이 되면 조용히 바꾸지 않고 알린 뒤 고르게 한다.
  */
 function DisplayModeField({

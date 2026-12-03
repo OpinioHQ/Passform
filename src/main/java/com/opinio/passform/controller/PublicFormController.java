@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.opinio.passform.service.PublicFormService;
 import com.opinio.passform.service.PublicFormService.PublicFormView;
 
-// 폼 공개 조회(SPEC 5절 187행). 로그인이 필요 없다.
+// 폼 공개 조회(SPEC 5절 198행). 로그인이 필요 없다.
 @RestController
 public class PublicFormController {
 

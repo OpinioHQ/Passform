@@ -39,7 +39,7 @@ import com.opinio.passform.repository.UserRepository;
 import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.TestData;
 
-// 폼당 계정 초안 한 건(SPEC 5절 206행, AC83). 같은 사용자의 첫 저장이 동시에 와도 초안은 한 건이고 500이 나지 않는다.
+// 폼당 계정 초안 한 건(SPEC 5절 217행, AC83). 같은 사용자의 첫 저장이 동시에 와도 초안은 한 건이고 500이 나지 않는다.
 // 실제 Postgres에서 커밋해 보므로 @Transactional을 붙이지 않는다.
 class ResponseDraftConcurrencyTest extends DatabaseTest {
 

@@ -7,7 +7,7 @@ import { setOwnInfo } from '../builder/formDefinition';
 import { questionFromTemplate } from '../builder/quickMode';
 import type { QuestionTemplateView } from '../types/api';
 
-// 빠른 모드(SPEC 46행·179행, AC7·AC42·AC71·AC72·AC81·AC84)와 "새 폼 만들기"의 모드 고르기(사람 결정, #58).
+// 빠른 모드(SPEC 46행·190행, AC7·AC42·AC71·AC72·AC81·AC84)와 "새 폼 만들기"의 모드 고르기(사람 결정, #58).
 
 const templates = [
   { consent_template_id: 'consent_default', purpose: '기본 목적', retention: '기본 보유' },

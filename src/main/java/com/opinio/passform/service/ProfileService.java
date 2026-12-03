@@ -14,7 +14,7 @@ import com.opinio.passform.domain.user.Profile;
 import com.opinio.passform.repository.ProfileRepository;
 import com.opinio.passform.repository.UserRepository;
 
-// 다중 프로필(SPEC 5절 102~105행). 소유자는 호출한 쪽이 CurrentUserService로 얻은 사용자다. 프로필 값을 로그에 남기지 않는다.
+// 다중 프로필(SPEC 5절 111~114행). 소유자는 호출한 쪽이 CurrentUserService로 얻은 사용자다. 프로필 값을 로그에 남기지 않는다.
 @Service
 public class ProfileService {
 

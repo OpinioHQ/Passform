@@ -43,7 +43,7 @@ import com.opinio.passform.support.TestData;
 import jakarta.persistence.EntityManager;
 import tools.jackson.databind.json.JsonMapper;
 
-// 응답 초안 API(SPEC 5절 189~191행, AC17 초안 부분, AC82, AC83)를 실제 Postgres와 data/seed의 form_required_branch로 시험한다.
+// 응답 초안 API(SPEC 5절 200~202행, AC17 초안 부분, AC82, AC83)를 실제 Postgres와 data/seed의 form_required_branch로 시험한다.
 // fixture: 버전 1·2, 최신 2, 제출 응답 rr01~rr03(3건). q1 "아니요"면 s2(q2 날짜·q3)를 건너뛴다. 인증은 모의 인증이다.
 // fixture의 마감(2026-11-30)이 지나도 깨지지 않게 넣은 뒤 마감을 지운다. 마감 시험은 status로 닫는다.
 @Transactional
@@ -228,7 +228,7 @@ class ResponseDraftApiTest extends DatabaseTest {
 		assertThat(responses.hasDraft(otherId, formId)).isFalse();
 	}
 
-	// SPEC 5절 207행: 초안에는 필수·형식·분기 검사를 하지 않는다. 동의로 처리하지도 않는다.
+	// SPEC 5절 218행: 초안에는 필수·형식·분기 검사를 하지 않는다. 동의로 처리하지도 않는다.
 	@Test
 	void 초안은_미완성_답과_형식에_맞지_않는_값도_저장한다() throws Exception {
 		putDraft(respondentId, 2, List.of(answer("q2", "2026-02-30"), answer("q3", "선택지에 없음")))
@@ -345,13 +345,13 @@ class ResponseDraftApiTest extends DatabaseTest {
 		assertThat(row(draftId).get("form_version")).isEqualTo(2);
 		assertThat(resultCount()).isEqualTo(3);
 
-		// 옛 초안을 지우면 최신 버전으로 새로 시작할 수 있다(SPEC 5절 208행).
+		// 옛 초안을 지우면 최신 버전으로 새로 시작할 수 있다(SPEC 5절 219행).
 		mockMvc.perform(delete(draftPath()).with(csrf()).with(user(respondentId.toString())))
 			.andExpect(status().isNoContent());
 		putDraft(respondentId, 3, List.of(answer("q1", "예"))).andExpect(status().isCreated());
 	}
 
-	// SPEC 5절 208행: 닫히면 초안은 보존하되 저장·제출은 막는다.
+	// SPEC 5절 219행: 닫히면 초안은 보존하되 저장·제출은 막는다.
 	@Test
 	void 닫힌_폼은_초안을_보존하고_저장은_409_form_closed다() throws Exception {
 		String draftId = saveFirstDraft();

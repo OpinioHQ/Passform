@@ -1,5 +1,5 @@
 /**
- * "다음"과 "제출"을 누를 때 화면이 먼저 알려 주는 검사. 서버 `AnswerValidator`(SPEC 5절 161~166행)와 같은 기준을 쓰지만
+ * "다음"과 "제출"을 누를 때 화면이 먼저 알려 주는 검사. 서버 `AnswerValidator`(SPEC 5절 171~176행)와 같은 기준을 쓰지만
  * 판정은 서버가 한다. 화면을 통과해도 서버가 거부하면 서버 응답을 따른다.
  */
 import type { AnswerValue, InputFormatKind, Question } from '../types/api';

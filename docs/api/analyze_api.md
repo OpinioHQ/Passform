@@ -1,6 +1,6 @@
 # 분석 API 입출력
 
-- 상태: 6절의 제안은 리뷰에서 팀이 확정한다. SPEC 5절(235행, 246~349행)을 기계가 읽을 수 있게 옮기고, 시험 데모(`docs/spikes/2026-11-04_test_demo.md`)에서 드러난 빈칸을 결정 항목으로 적었다.
+- 상태: 6절의 제안은 리뷰에서 팀이 확정한다. SPEC 5절(246행, 258~361행)을 기계가 읽을 수 있게 옮기고, 시험 데모(`docs/spikes/2026-11-04_test_demo.md`)에서 드러난 빈칸을 결정 항목으로 적었다.
 - 출력 스키마: `src/response_analysis/schemas/analyze_response.schema.json` / 예시 28개: `docs/api/analyze_examples.json`
 - 스키마는 잠긴 폴더에 사람이 넣었다. 예시는 화면 가짜 데이터와 API 테스트가 함께 쓴다.
 
@@ -88,7 +88,7 @@ API에는 `question_id`, `response_id`, `not_evaluable_*`가 그대로 있지만
 | A1 | 입력 이름. 시험 전 계획은 `question`, SPEC은 `query` | SPEC대로 `query`. 둘 다 또는 둘 다 없으면 400 | SPEC이 정본 |
 | A2 | 되묻기 응답의 `context`. SPEC 예시는 `ok`뿐 | 항상 포함, `operation: null`도 키를 둠. 파서 전 종료는 `null` | 없으면 화면이 다시 보낼 수 없다. 시험 데모는 키를 빼서 스키마에 어긋났다 |
 | A3 | 되묻기 후 재요청 | 4절 표 | 서버가 상태를 안 가져도 된다 |
-| A4 | `matched[].question_note` 추가 | 추가. SPEC 253행 수정 | 없으면 화면이 문항 문구를 보여 줄 수 없다 |
+| A4 | `matched[].question_note` 추가 | 추가. SPEC 265행 수정 | 없으면 화면이 문항 문구를 보여 줄 수 없다 |
 | A5 | LLM 장애 응답 | `503 llm_unavailable` | SPEC에 없다. 숫자를 지어내지 않는다 |
 | A6 | 파서 출력 보정 단계 | 유지하고 SPEC에 적음. 프롬프트 v3는 재측정 뒤 결정 | 측정에서 조건을 버리는 일이 반복됐다 |
 | A7 | `unknown_condition`에서 어느 조건이 문제인지 | MVP는 문구로만 알리고 다시 입력. 눌러서 바꾸려면 `clarify.conditions` 추가 | 범위를 줄인다 |

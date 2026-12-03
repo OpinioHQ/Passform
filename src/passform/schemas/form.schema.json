@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "FormDefinition",
-  "description": "폼 정의 (SPEC 5절 폼 제작). 빌더 두 모드의 저장, 복사, 내보내기, 응답 화면, AI 결과 탐색이 모두 이 구조를 읽고 쓴다. 형식 검증만 담는다. 초안은 미완성이어도 저장되므로 분기 대상·보기 방식·동의 템플릿 같은 의미 검증은 배포 때 서버가 따로 한다(SPEC 5절 174행). status, slug, share_url, owner_id, definition_version은 폼 정의가 아니라 이 구조 밖에 둔다(SPEC 5절 116행).",
+  "description": "폼 정의 (SPEC 5절 폼 제작). 빌더 두 모드의 저장, 복사, 내보내기, 응답 화면, AI 결과 탐색이 모두 이 구조를 읽고 쓴다. 형식 검증만 담는다. 초안은 미완성이어도 저장되므로 분기 대상·보기 방식·동의 템플릿 같은 의미 검증은 배포 때 서버가 따로 한다(SPEC 5절 185행). status, slug, share_url, owner_id, definition_version은 폼 정의가 아니라 이 구조 밖에 둔다(SPEC 5절 126행).",
   "type": "object",
   "properties": {
     "title": { "type": "string", "description": "폼 제목. 초안에서는 빈 문자열을 허용한다." },
@@ -9,7 +9,7 @@
     "deadline": {
       "type": ["string", "null"],
       "format": "date-time",
-      "description": "마감. 선택. ISO 8601(타임존 포함)로 받아 UTC로 저장한다(SPEC 5절 181행)."
+      "description": "마감. 선택. ISO 8601(타임존 포함)로 받아 UTC로 저장한다(SPEC 5절 192행)."
     },
     "settings": { "$ref": "#/definitions/settings" },
     "payment_link": {
@@ -24,7 +24,7 @@
     "note_attachments": {
       "type": "array",
       "items": { "$ref": "#/definitions/attachment" },
-      "description": "폼 설명란 첨부(SPEC 5절 169행)."
+      "description": "폼 설명란 첨부(SPEC 5절 180행)."
     },
     "sections": {
       "type": "array",
@@ -42,7 +42,7 @@
         "response_limit": {
           "type": ["integer", "null"],
           "minimum": 1,
-          "description": "선착순 인원. 없으면 null. 도달하면 서버가 closed로 바꾼다(SPEC 5절 176행)."
+          "description": "선착순 인원. 없으면 null. 도달하면 서버가 closed로 바꾼다(SPEC 5절 187행)."
         },
         "display": {
           "type": "object",
@@ -50,7 +50,7 @@
             "default_mode": {
               "type": "string",
               "enum": ["one_question", "all_questions", "section_page"],
-              "description": "응답 화면 시작 방식. 분기 유무에 따른 허용 조합은 배포 때 검증한다(SPEC 5절 177행)."
+              "description": "응답 화면 시작 방식. 분기 유무에 따른 허용 조합은 배포 때 검증한다(SPEC 5절 188행)."
             }
           },
           "required": ["default_mode"],
@@ -59,7 +59,7 @@
         "ai_summary": {
           "type": "object",
           "properties": {
-            "enabled": { "type": "boolean", "description": "AI 요약 사용. 첫 배포 후 변경 불가(SPEC 5절 157행)." }
+            "enabled": { "type": "boolean", "description": "AI 요약 사용. 첫 배포 후 변경 불가(SPEC 5절 167행)." }
           },
           "required": ["enabled"],
           "additionalProperties": false
@@ -132,7 +132,7 @@
         "branch_rules": {
           "type": "array",
           "items": { "$ref": "#/definitions/branch_rule" },
-          "description": "위에서부터 검사해 처음 맞는 규칙으로 이동한다(SPEC 5절 178행)."
+          "description": "위에서부터 검사해 처음 맞는 규칙으로 이동한다(SPEC 5절 189행)."
         }
       },
       "required": ["question_id", "template_id", "question_note", "question_type", "options", "required", "profile_key", "attachments", "branch_rules"],
@@ -144,12 +144,12 @@
           "then": { "properties": { "options": { "maxItems": 0 } } }
         },
         {
-          "description": "입력 형식은 단답에만 적용한다(SPEC 5절 160행).",
+          "description": "입력 형식은 단답에만 적용한다(SPEC 5절 170행).",
           "if": { "properties": { "question_type": { "enum": ["multiple_choice", "dropdown", "checkbox", "long_answer"] } } },
           "then": { "properties": { "input_format": false } }
         },
         {
-          "description": "최대 글자 수는 단답·장문에만 적용한다(SPEC 5절 166행).",
+          "description": "최대 글자 수는 단답·장문에만 적용한다(SPEC 5절 176행).",
           "if": { "properties": { "question_type": { "enum": ["multiple_choice", "dropdown", "checkbox"] } } },
           "then": { "properties": { "character_limit": false } }
         }

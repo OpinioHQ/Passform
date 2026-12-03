@@ -19,7 +19,7 @@ import com.opinio.passform.support.TestData;
 
 import jakarta.persistence.EntityManager;
 
-// getDefinition()이 수정 가능한 Map을 돌려줘도 배포 버전은 DB에서 바뀌지 않는다(SPEC 5절 156행). 폼 삭제 이슈가 쓸 삭제는 막히지 않는다.
+// getDefinition()이 수정 가능한 Map을 돌려줘도 배포 버전은 DB에서 바뀌지 않는다(SPEC 5절 166행). 폼 삭제 이슈가 쓸 삭제는 막히지 않는다.
 @Transactional
 class FormVersionImmutabilityTest extends DatabaseTest {
 

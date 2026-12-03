@@ -33,7 +33,7 @@ import com.opinio.passform.repository.UserRepository;
 import com.opinio.passform.service.AccountService;
 import com.opinio.passform.service.CurrentUserService;
 
-// GET /me, PATCH /me/settings(SPEC 5절 99·101행). service는 실제 코드, 저장소만 모의 객체다.
+// GET /me, PATCH /me/settings(SPEC 5절 107·109행). service는 실제 코드, 저장소만 모의 객체다.
 @WebMvcTest(AccountController.class)
 @Import({ SecurityConfig.class, ClockConfig.class, AccountService.class, CurrentUserService.class })
 class AccountControllerTest {

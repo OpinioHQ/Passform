@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 응답 화면(T4 #52)의 AC별 화면 테스트. E3(#81)의 `ResponsePage.test.tsx`와 파일을 나눴다. 테스트 이름 앞의 이름은 SPEC 추적표(590~668행)의 케이스 이름이다.
+ * 응답 화면(T4 #52)의 AC별 화면 테스트. E3(#81)의 `ResponsePage.test.tsx`와 파일을 나눴다. 테스트 이름 앞의 이름은 SPEC 추적표(608~686행)의 케이스 이름이다.
  * 서버 판정은 모의 `onSubmit`이 돌려주는 오류로 대신한다. 실제 서버와의 동작은 사람이 실제 화면에서 확인한다.
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';

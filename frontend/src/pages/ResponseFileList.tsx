@@ -15,7 +15,7 @@ export function filesWithoutAnswer(content: ResponseContentItem[], files: Respon
 }
 
 /**
- * 제작자가 보는 응답 첨부(SPEC 5절 198·222·224행). 응답 상세와 결과 화면 목록이 같이 쓴다.
+ * 제작자가 보는 응답 첨부(SPEC 5절 209·233·235행). 응답 상세와 결과 화면 목록이 같이 쓴다.
  * 지운 원본은 이름과 "(삭제된 파일)"만 보이고 링크가 없다.
  */
 export function ResponseFileList({

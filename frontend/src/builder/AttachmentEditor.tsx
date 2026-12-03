@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import type { Attachment } from '../types/api';
 import { friendlyError } from './messages';
 
-/** 제작자가 올릴 수 있는 형식(SPEC 219행). 최종 판정은 서버가 내용을 보고 한다. */
+/** 제작자가 올릴 수 있는 형식(SPEC 230행). 최종 판정은 서버가 내용을 보고 한다. */
 const ACCEPT = '.jpg,.jpeg,.png,.gif,.webp,.pdf,.mp4';
 
 /**

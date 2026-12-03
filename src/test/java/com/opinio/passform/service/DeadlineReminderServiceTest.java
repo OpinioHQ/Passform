@@ -51,7 +51,7 @@ import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.SeedForms;
 import com.opinio.passform.support.TestData;
 
-// 마감 알림 스케줄러(AC18, SPEC 497행의 테스트 문장)를 실제 Postgres와 고정 시계로 시험한다. 메일은 모의 객체다.
+// 마감 알림 스케줄러(AC18, SPEC 510행의 테스트 문장)를 실제 Postgres와 고정 시계로 시험한다. 메일은 모의 객체다.
 // 트랜잭션을 걸지 않는다: 알림 행은 커밋된 뒤에만 메일을 보내고, 동시 실행은 다른 트랜잭션이어야 하기 때문이다.
 // 시험마다 새 사용자·폼을 만들고 그 사용자의 알림과 받는 주소로만 판정한다.
 class DeadlineReminderServiceTest extends DatabaseTest {

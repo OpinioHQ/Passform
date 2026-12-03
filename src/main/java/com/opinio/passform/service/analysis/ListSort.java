@@ -20,7 +20,7 @@ import com.opinio.passform.domain.form.FormDefinition;
 import com.opinio.passform.domain.form.VersionQuestions;
 import com.opinio.passform.domain.form.VersionQuestions.Question;
 
-// list의 sort.by 해석과 정렬(SPEC 5절 311행, AC28, AC61, AGENTS 5절). LLM 없이 코드로 한다.
+// list의 sort.by 해석과 정렬(SPEC 5절 323행, AC28, AC61, AGENTS 5절). LLM 없이 코드로 한다.
 // sort.by는 규칙 매처와 같은 방식(문항 문구 글자 일치)으로 각 제출 버전에서 찾는다.
 final class ListSort {
 

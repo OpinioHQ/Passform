@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "AnalyzeResponse",
-  "description": "POST /forms/{form_id}/analyze의 200 응답(SPEC 5절 246~349행). 프론트 타입, 화면 가짜 데이터, API 테스트의 공통 기준이다. status가 ok이면 result·matched·coverage가 있고 clarify는 null, clarify이면 그 반대다.",
+  "description": "POST /forms/{form_id}/analyze의 200 응답(SPEC 5절 258~361행). 프론트 타입, 화면 가짜 데이터, API 테스트의 공통 기준이다. status가 ok이면 result·matched·coverage가 있고 clarify는 null, clarify이면 그 반대다.",
   "type": "object",
   "properties": {
     "status": { "type": "string", "enum": ["ok", "clarify"] },
@@ -100,7 +100,7 @@
         "not_evaluable_count": { "type": "integer", "minimum": 0 },
         "not_evaluable_by_version": {
           "type": "array",
-          "description": "판정 불가 응답이 있는 버전만 담는다(SPEC 5절 314행).",
+          "description": "판정 불가 응답이 있는 버전만 담는다(SPEC 5절 326행).",
           "items": {
             "type": "object",
             "properties": {

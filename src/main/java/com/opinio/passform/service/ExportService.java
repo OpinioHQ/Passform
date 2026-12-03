@@ -28,7 +28,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// POST /forms/{form_id}/export (SPEC 239~244행). context 필터가 LLM 매처를 부르므로 트랜잭션을 걸지 않는다.
+// POST /forms/{form_id}/export (SPEC 251~256행). context 필터가 LLM 매처를 부르므로 트랜잭션을 걸지 않는다.
 // 사람이 정한 것(2026-11-09): 잘못된 format·빈 form_versions·없는 버전은 400 invalid_request, 응답이 있는 버전만 넣고 0건은 빈 파일이다.
 @Service
 public class ExportService {

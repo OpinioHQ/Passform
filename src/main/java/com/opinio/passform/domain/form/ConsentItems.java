@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-// 공개 조회의 수집 항목(SPEC 5절 210행, AC13). profile_key는 보지 않는다. 문항 순서대로 같은 범주는 한 번만 쓴다.
+// 공개 조회의 수집 항목(SPEC 5절 221행, AC13). profile_key는 보지 않는다. 문항 순서대로 같은 범주는 한 번만 쓴다.
 public final class ConsentItems {
 
 	private static final String UNFORMATTED = "문항별 응답 내용";

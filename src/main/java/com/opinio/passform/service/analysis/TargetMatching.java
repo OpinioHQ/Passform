@@ -8,7 +8,7 @@ import java.util.Set;
 import com.opinio.passform.domain.form.VersionQuestions;
 import com.opinio.passform.domain.form.VersionQuestions.Question;
 
-// summarize의 target이 가리키는 문항(SPEC 319·338행). 요약 대상 판정(ClarifyRules)과 요약 실행(SummaryService)이 함께 쓴다.
+// summarize의 target이 가리키는 문항(SPEC 324·343행). 요약 대상 판정(ClarifyRules)과 요약 실행(SummaryService)이 함께 쓴다.
 // 문구가 완전히 같은 문항이 어느 버전에든 있으면 그 문항만 쓴다. 없을 때만 target 안에 낱말 경계로 들어 있는 문항 문구를 찾는다.
 // 포함으로 찾았으면 target에서 문항 문구를 뺀 나머지를 본다: 조사·일반어만 남으면 그 문항이다. 그 밖의 낱말(선택지 포함)이
 // 남으면 문항을 찾지 못한 것으로 본다(unknown_condition). 남은 말을 조건으로 되살리지 않는다.
@@ -91,7 +91,7 @@ final class TargetMatching {
 		QueryText.blank(rest, note.span());
 		List<QueryText.Found> options = QueryText.longestOnly(QueryText.choiceOptionsOf(versions)
 			.stream()
-			// 일반어와 글자가 같은 선택지("학생", "지원자")는 꺼내지 않는다. 전체를 뜻했을 수 있어 되묻기로 보낸다(SPEC 338행).
+			// 일반어와 글자가 같은 선택지("학생", "지원자")는 꺼내지 않는다. 전체를 뜻했을 수 있어 되묻기로 보낸다(SPEC 343행).
 			.filter(option -> !option.isBlank() && !QueryText.isGenericWord(option))
 			.flatMap(option -> QueryText.boundedSpans(rest.toString(), option).stream().map(span -> new QueryText.Found(option, span)))
 			.toList());

@@ -1,5 +1,5 @@
 /**
- * 응답 초안의 저장 위치와 자동 저장(T5 #53, SPEC 5절 205~208행, AC82·AC83).
+ * 응답 초안의 저장 위치와 자동 저장(T5 #53, SPEC 5절 216~219행, AC82·AC83).
  * - 로그인: 계정에만 저장한다(`PUT /me/forms/{form_id}/response-draft`). 브라우저에는 두지 않는다(사람 결정).
  * - 비로그인: 이 브라우저의 localStorage에만 저장한다. 키는 폼마다 다르고 기한은 없다(사람 결정).
  * - 자동 저장은 마지막 입력 1초 뒤에 한 번 보낸다(사람 결정). 브라우저 저장은 바로 쓴다.
@@ -72,7 +72,7 @@ export function removeBrowserDraft(formId: string): void {
 const DRAFT_PREFIX = 'passform:draft:';
 
 /**
- * 폼이 삭제된 것을 확인했을 때 그 폼의 브라우저 초안을 지운다(SPEC 5절 208행). 지운 폼 ID를 돌려준다.
+ * 폼이 삭제된 것을 확인했을 때 그 폼의 브라우저 초안을 지운다(SPEC 5절 219행). 지운 폼 ID를 돌려준다.
  * 슬러그 주소에서는 폼 ID를 모르므로 저장할 때 남긴 주소로 찾는다.
  */
 export function removeBrowserDraftsAt(path: string): string[] {
@@ -112,7 +112,7 @@ export interface DraftSink {
   clear(): Promise<void>;
   /** 계정 초안의 ID. 제출 때 `draft_response_id`로 보낸다. 브라우저 초안은 `null`이다. */
   draftResponseId(): string | null;
-  /** 제출에 성공한 뒤 부른다. 계정은 제출된 ID를 잊고, 브라우저는 남은 초안을 지운다(SPEC 5절 216행). */
+  /** 제출에 성공한 뒤 부른다. 계정은 제출된 ID를 잊고, 브라우저는 남은 초안을 지운다(SPEC 5절 227행). */
   submitted(): void;
 }
 
@@ -176,7 +176,7 @@ export interface Autosave {
   cancel(): Promise<void>;
 }
 
-/** 자동 저장 상태. 저장 중이거나 보내지 않은 변경이 있으면 화면을 나갈 때 경고한다(SPEC 5절 205행). */
+/** 자동 저장 상태. 저장 중이거나 보내지 않은 변경이 있으면 화면을 나갈 때 경고한다(SPEC 5절 216행). */
 export function useAutosave(sink: DraftSink | null): Autosave {
   const [status, setStatus] = React.useState<AutosaveStatus>('idle');
   const [savedAt, setSavedAt] = React.useState<Date | null>(null);

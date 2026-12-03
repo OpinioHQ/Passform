@@ -32,7 +32,7 @@ export function seoulTime(iso: string): string {
   return `${part('year')}. ${part('month')}. ${part('day')}. ${period} ${hour12}:${part('minute')}:${part('second')}`;
 }
 
-/** 제작자가 보는 응답 한 건(SPEC 236행, AC62). 문구는 그 응답의 제출 버전 것이다. 응답 ID는 보이지 않는다. */
+/** 제작자가 보는 응답 한 건(SPEC 248행, AC62). 문구는 그 응답의 제출 버전 것이다. 응답 ID는 보이지 않는다. */
 export function ResponseDetailPage({
   detail,
   formId,

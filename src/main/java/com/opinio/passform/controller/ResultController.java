@@ -14,7 +14,7 @@ import com.opinio.passform.domain.result.ResponseList;
 import com.opinio.passform.service.CurrentUserService;
 import com.opinio.passform.service.ResultService;
 
-// 제작자 전용(SPEC 5절 234·236행). 비로그인은 보안 필터가 401로 막는다.
+// 제작자 전용(SPEC 5절 245·248행). 비로그인은 보안 필터가 401로 막는다.
 @RestController
 public class ResultController {
 

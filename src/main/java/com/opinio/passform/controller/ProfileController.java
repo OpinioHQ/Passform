@@ -24,7 +24,7 @@ import com.opinio.passform.service.ProfileService.ProfileView;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
-// 프로필과 자동채우기(SPEC 5절 102~106행). 모두 로그인 전용이다.
+// 프로필과 자동채우기(SPEC 5절 111~114행). 모두 로그인 전용이다.
 @RestController
 public class ProfileController {
 

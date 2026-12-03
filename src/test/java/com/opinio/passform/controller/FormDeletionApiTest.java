@@ -54,7 +54,7 @@ import com.opinio.passform.support.TestData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 받은 응답 전체 삭제, 응답 첨부 전체 삭제, 폼 삭제(SPEC 5절 119·237·238행, 224행, AC2, AC16, AC17, AC19, AC66, AC67, AC70, AC83).
+// 받은 응답 전체 삭제, 응답 첨부 전체 삭제, 폼 삭제(SPEC 5절 129·249·250행, 235행, AC2, AC16, AC17, AC19, AC66, AC67, AC70, AC83).
 // 커밋 뒤에만 일어나는 원본 삭제를 봐야 해서 트랜잭션으로 묶지 않는다. 파일은 메모리 저장소다.
 @Import(MemoryFileStorage.Config.class)
 class FormDeletionApiTest extends DatabaseTest {

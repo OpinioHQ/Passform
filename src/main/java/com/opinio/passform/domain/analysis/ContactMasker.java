@@ -2,7 +2,7 @@ package com.opinio.passform.domain.analysis;
 
 import java.util.regex.Pattern;
 
-// 외부로 보내는 단답·장문 답 속 전화번호·이메일을 가린다(SPEC 332행, AC92). 하이픈·공백·점 유무와 관계없이 가린다.
+// 외부로 보내는 단답·장문 답 속 전화번호·이메일을 가린다(SPEC 344행, AC92). 하이픈·공백·점 유무와 관계없이 가린다.
 public final class ContactMasker {
 
 	private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+");

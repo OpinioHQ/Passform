@@ -42,7 +42,7 @@ import com.opinio.passform.support.TestData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 알림 목록·읽음 처리(SPEC 5절 201~202행, AC18). 본인 것만 보이고 남의 알림 ID는 404, 로그인이 없으면 401이다.
+// 알림 목록·읽음 처리(SPEC 5절 212~213행, AC18). 본인 것만 보이고 남의 알림 ID는 404, 로그인이 없으면 401이다.
 @Transactional
 class NotificationApiTest extends DatabaseTest {
 

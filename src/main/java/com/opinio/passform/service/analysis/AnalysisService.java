@@ -42,7 +42,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// POST /forms/{form_id}/analyze (SPEC 5절 235·246~349행). 처리 순서는 코드가 고정한다(docs/api/analyze_api.md 2절).
+// POST /forms/{form_id}/analyze (SPEC 5절 246·258~361행). 처리 순서는 코드가 고정한다(docs/api/analyze_api.md 2절).
 // LLM을 부르는 동안 DB 연결을 잡지 않도록 메서드에 트랜잭션을 걸지 않는다. 읽는 값은 모두 즉시 로딩되는 열이다.
 @Service
 public class AnalysisService {
@@ -135,8 +135,8 @@ public class AnalysisService {
 				return AnalyzeView.clarify(null, ClarifyRules.parseFailed());
 			}
 			statistics = QueryText.asksStatistics(query, versions);
-			// 스키마 재검증 뒤, 표 3행 전에 보정한다(SPEC 334행). 조건이 있으면 선택지 문구를, 없으면 남는 낱말을 되살린다.
-			// 파서가 문항 이름을 topic에 넣었으면 되살리기보다 먼저 target으로 옮긴다(SPEC 319행).
+			// 스키마 재검증 뒤, 표 3행 전에 보정한다(SPEC 346행). 조건이 있으면 선택지 문구를, 없으면 남는 낱말을 되살린다.
+			// 파서가 문항 이름을 topic에 넣었으면 되살리기보다 먼저 target으로 옮긴다(SPEC 324행).
 			// 추적 기록에 어느 보정이 값을 바꿨는지 적도록 단계마다 값을 남긴다. 순서와 입력은 한 식으로 쓰던 때와 같다.
 			Map<String, RequestContext> steps = new LinkedHashMap<>();
 			if (statistics) {
@@ -162,7 +162,7 @@ public class AnalysisService {
 	}
 
 	// 내보내기의 context 필터(AC49). analyze와 같은 되묻기·매칭·평가·정렬을 쓰고, 요약 경로는 부르지 않는다.
-	// 행 순서: list는 분석의 response_ids 순서, 그 밖에는 저장소 순서(버전 → 제출 시각 → ID)다(SPEC 243행).
+	// 행 순서: list는 분석의 response_ids 순서, 그 밖에는 저장소 순서(버전 → 제출 시각 → ID)다(SPEC 255행).
 	public ExportSelection selectForExport(Form form, JsonNode context) {
 		if (!contextSchema.errors(context).isEmpty()) {
 			throw invalidContext();
@@ -232,7 +232,7 @@ public class AnalysisService {
 		return new Evaluated(null, context, evaluation, sort);
 	}
 
-	// 파서가 조건을 target에 섞은 꼴("홍보 지원자의 지원 동기")이면 그 선택지를 조건으로, 문항 문구를 target으로 고친다(SPEC 338행).
+	// 파서가 조건을 target에 섞은 꼴("홍보 지원자의 지원 동기")이면 그 선택지를 조건으로, 문항 문구를 target으로 고친다(SPEC 343행).
 	// {query}에만 하고, 아래를 모두 만족할 때만 한다. 하나라도 어긋나면 고치지 않고 되묻기 표로 보낸다(AGENTS 3절 3·4항).
 	// - 요약이다. 파서가 조건을 하나도 내지 않았고 match가 없거나 all이며, 보정 뒤에도 조건이 없다
 	//   (부정·"또는" 조건과 섞여 뜻이 뒤집히는 경로를 막는다)
@@ -287,7 +287,7 @@ public class AnalysisService {
 	// 넘으면 빈 질문과 같은 invalid_context이고 파서를 부르지 않는다.
 	static final int MAX_QUERY_CHARS = 500;
 
-	// {query}와 {context} 중 정확히 하나만 받는다(SPEC 235행). context는 스키마까지 검사한다(AC32).
+	// {query}와 {context} 중 정확히 하나만 받는다(SPEC 246행). context는 스키마까지 검사한다(AC32).
 	private JsonNode readRequest(String body) {
 		JsonNode request = readJson(body).orElseThrow(AnalysisService::invalidContext);
 		if (!request.isObject()) {
@@ -345,7 +345,7 @@ public class AnalysisService {
 		return new DomainException(ErrorCode.INVALID_CONTEXT);
 	}
 
-	// 첫 배포 뒤 잠기므로 최신 배포 정의에서 읽고, 배포 전이면 작업 정의에서 읽는다. 없으면 꺼짐이다(SPEC 157행).
+	// 첫 배포 뒤 잠기므로 최신 배포 정의에서 읽고, 배포 전이면 작업 정의에서 읽는다. 없으면 꺼짐이다(SPEC 167행).
 	private boolean aiSummaryEnabled(Form form) {
 		Map<String, Object> definition = form.getDefinitionVersion() == null ? form.getWorkingDefinition()
 				: versionDefinition(form.getId(), form.getDefinitionVersion()).getDefinition();

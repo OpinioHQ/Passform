@@ -17,7 +17,7 @@ import com.opinio.passform.domain.inbox.SavedFormState;
 
 public interface SavedFormRepository extends JpaRepository<SavedForm, SavedFormId> {
 
-	// 내 폼함의 기본 순서다(SPEC 5절 200행): saved_at 내림차순 → form_id 오름차순.
+	// 내 폼함의 기본 순서다(SPEC 5절 211행): saved_at 내림차순 → form_id 오름차순.
 	List<SavedForm> findByUserIdOrderBySavedAtDescFormIdAsc(UUID userId);
 
 	// 폼 삭제 때 내 폼함에서 뺀다(사람 결정, #63).

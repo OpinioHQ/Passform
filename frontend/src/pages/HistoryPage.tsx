@@ -65,7 +65,7 @@ function Files({ files, linkOf }: { files: ResponseAttachment[]; linkOf: FileLin
   );
 }
 
-/** 제출 당시 버전의 문항 문구와 답(AC15). 삭제되지 않은 첨부는 내려받을 수 있다(SPEC 198행). */
+/** 제출 당시 버전의 문항 문구와 답(AC15). 삭제되지 않은 첨부는 내려받을 수 있다(SPEC 209행). */
 function Detail({ detail, linkOf }: { detail: ResponseHistoryDetail; linkOf: FileLink }) {
   const questionIds = new Set(detail.content.map((a) => a.question_id));
   const leftover = detail.attachments.filter((file) => !questionIds.has(file.question_id));

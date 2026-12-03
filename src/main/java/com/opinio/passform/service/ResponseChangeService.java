@@ -36,7 +36,7 @@ import com.opinio.passform.repository.SavedFormRepository;
 import com.opinio.passform.service.ResponseHistoryService.AttachmentItem;
 import com.opinio.passform.service.SubmissionResult.SubmittedAnswer;
 
-// 제출 후 수정·취소(SPEC 5절 194~195행, AC16, AC17, AC74). 본인의 submitted 응답만 다룬다. 남의 것·없는 것·작성 중인 것은 같은 404다(AC2).
+// 제출 후 수정·취소(SPEC 5절 205~206행, AC16, AC17, AC74). 본인의 submitted 응답만 다룬다. 남의 것·없는 것·작성 중인 것은 같은 404다(AC2).
 // 제출과 같은 폼 행 잠금 아래에서 판정한다.
 @Service
 public class ResponseChangeService {
@@ -83,9 +83,9 @@ public class ResponseChangeService {
 		return new EditPrecheck(response.getFormId(), form.getOwnerId(), keptBytes, freedBytes);
 	}
 
-	// 같은 Response를 덮어쓴다. response_id·form_version·submitted_at·ai_summary_agreed는 그대로다(AC74, SPEC 5절 215·223행).
+	// 같은 Response를 덮어쓴다. response_id·form_version·submitted_at·ai_summary_agreed는 그대로다(AC74, SPEC 5절 226·234행).
 	// 검증은 제출 경로의 계산을 그대로 쓰고 정의만 그 응답의 제출 버전에서 읽는다.
-	// 첨부 목록을 생략하면 기존 파일을 유지하고, 보내면 그 목록과 새 파일로 교체한다(SPEC 5절 222행). 파일은 이미 S3에 있다.
+	// 첨부 목록을 생략하면 기존 파일을 유지하고, 보내면 그 목록과 새 파일로 교체한다(SPEC 5절 233행). 파일은 이미 S3에 있다.
 	@Transactional
 	public EditedResponse edit(EditCommand command) {
 		Target target = lockOwned(command.userId(), command.responseId());
@@ -152,8 +152,8 @@ public class ResponseChangeService {
 		return new FileChange(kept, removed);
 	}
 
-	// 응답 행을 지운다. abandoned는 다른 용도로 예약되어 있다(SPEC 5절 86행).
-	// 첨부 행도 지우고 커밋 뒤 원본을 지운다. 취소한 파일은 받을 수 없고 어느 사용량에도 잡히지 않는다(SPEC 5절 222행).
+	// 응답 행을 지운다. abandoned는 다른 용도로 예약되어 있다(SPEC 5절 92행).
+	// 첨부 행도 지우고 커밋 뒤 원본을 지운다. 취소한 파일은 받을 수 없고 어느 사용량에도 잡히지 않는다(SPEC 5절 233행).
 	@Transactional
 	public void cancel(UUID userId, UUID responseId) {
 		Target target = lockOwned(userId, responseId);

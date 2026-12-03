@@ -56,7 +56,7 @@ import com.opinio.passform.support.TestData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 제작자 첨부와 사용량(SPEC 5절 100행, 121~124행, 169~172행, 196~197행, AC2, AC63, AC65)을 실제 Postgres로 시험한다.
+// 제작자 첨부와 사용량(SPEC 5절 108행, 131~134행, 180~183행, 207~208행, AC2, AC63, AC65)을 실제 Postgres로 시험한다.
 // 트랜잭션을 테스트로 묶지 않는다. 커밋 뒤에만 일어나는 일(원본 삭제)을 봐야 하기 때문이다. 파일은 메모리 저장소다.
 @Import(MemoryFileStorage.Config.class)
 class AttachmentApiTest extends DatabaseTest {

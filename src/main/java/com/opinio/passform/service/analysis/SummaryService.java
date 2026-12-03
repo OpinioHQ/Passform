@@ -34,7 +34,7 @@ import com.opinio.passform.service.analysis.SummaryView.ThemeView;
 import com.opinio.passform.service.analysis.SummaryView.ThemesItem;
 import com.opinio.passform.service.analysis.SummaryView.TopicView;
 
-// SPEC 316~332행의 요약. 대상 응답·개수·순서는 코드가 정하고 LLM은 라벨과 문장만 쓴다(AGENTS 3절 3항).
+// SPEC 328~344행의 요약. 대상 응답·개수·순서는 코드가 정하고 LLM은 라벨과 문장만 쓴다(AGENTS 3절 3항).
 // 응답은 AnalysisService가 읽은 일치 응답만 받는다. LLM을 부르는 동안 DB 연결을 잡지 않도록 트랜잭션을 걸지 않는다.
 @Service
 public class SummaryService {
@@ -96,7 +96,7 @@ public class SummaryService {
 		List<Response> consented = matched.stream().filter(Response::isAiSummaryAgreed).toList();
 		int excluded = matched.size() - consented.size();
 		TopicView emptyTopic = context.topic() == null ? null : new TopicView(context.topic(), null, List.of());
-		// 판정 순서는 SPEC 329행이다. 상한은 LLM·임베딩 호출 전에 본다.
+		// 판정 순서는 SPEC 341행이다. 상한은 LLM·임베딩 호출 전에 본다.
 		if (matched.isEmpty()) {
 			return new Outcome(new SummaryView("no_matches", excluded, List.of(), emptyTopic), unavailable);
 		}
@@ -291,7 +291,7 @@ public class SummaryService {
 		return text.substring(0, text.offsetByCodePoints(0, settings.excerptMaxChars())) + "…";
 	}
 
-	// 일치 응답 전체를 코드로 센다. 외부로 보내지 않으므로 동의와 무관하다(SPEC 325행).
+	// 일치 응답 전체를 코드로 센다. 외부로 보내지 않으므로 동의와 무관하다(SPEC 337행).
 	// 사람이 정한 것(2026-11-08): 개인정보 문항은 AI 요약 대상이 아니므로 선택형이어도 넣지 않는다.
 	private static List<OptionStatsItem> optionStats(List<VersionQuestions> versions, List<Response> matched) {
 		Map<Integer, List<DefinitionQuestion>> definitions = new TreeMap<>();

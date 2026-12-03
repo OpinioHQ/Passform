@@ -19,7 +19,7 @@ import com.opinio.passform.service.AttachmentService.RemoveCommand;
 import com.opinio.passform.service.AttachmentService.UploadedAttachment;
 import com.opinio.passform.service.CurrentUserService;
 
-// 폼 설명란·문항 첨부 API(SPEC 5절 121~124행, 196~197행).
+// 폼 설명란·문항 첨부 API(SPEC 5절 131~134행, 207~208행).
 @RestController
 public class AttachmentController {
 

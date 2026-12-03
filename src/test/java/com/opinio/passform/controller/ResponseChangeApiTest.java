@@ -735,7 +735,7 @@ class ResponseChangeApiTest extends DatabaseTest {
 		cancel(respondentId, anonymous.getId()).andExpect(status().isNotFound());
 	}
 
-	// SPEC 226행: 이력의 editable·cancellable
+	// SPEC 237행: 이력의 editable·cancellable
 
 	private void assertFlags(Response response, boolean editable, boolean cancellable) throws Exception {
 		flushAndClear();

@@ -17,7 +17,7 @@ public class ConsentTemplateService {
 		this.consentTemplates = consentTemplates;
 	}
 
-	// 빌더의 선택 목록이다(SPEC 5절 114행).
+	// 빌더의 선택 목록이다(SPEC 5절 124행).
 	@Transactional(readOnly = true)
 	public List<ConsentTemplateView> list() {
 		return consentTemplates.findAll(Sort.by("id"))

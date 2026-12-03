@@ -79,7 +79,7 @@ export function BuilderPage({
   const [showingFlow, setShowingFlow] = React.useState(false);
   const [showingQr, setShowingQr] = React.useState(false);
   const loadQr = React.useCallback(() => api.formQr(formId), [formId]);
-  // 분기 흐름은 저장된 정의로 만든다(SPEC 125행). 문구를 보이려고 같은 때 저장된 정의도 읽는다.
+  // 분기 흐름은 저장된 정의로 만든다(SPEC 135행). 문구를 보이려고 같은 때 저장된 정의도 읽는다.
   const loadFlow = React.useCallback(
     () =>
       Promise.all([api.branchGraph(formId), api.formDefinition(formId)]).then(([graph, saved]) => ({
@@ -94,7 +94,7 @@ export function BuilderPage({
   const messagesRef = React.useRef<HTMLDivElement>(null);
   const pageRef = React.useRef<HTMLDivElement>(null);
 
-  // draft만 자동 저장한다(SPEC 153행, AC84). open·closed는 지금처럼 명시적으로 저장한다.
+  // draft만 자동 저장한다(SPEC 163행, AC84). open·closed는 지금처럼 명시적으로 저장한다.
   const autosaveRequest = React.useCallback(
     (def: FormDefinition) => api.updateForm(formId, def),
     [formId],

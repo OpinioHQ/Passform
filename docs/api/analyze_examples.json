@@ -62,7 +62,7 @@
       },
       "clarify": null
     },
-    "source": "SPEC 5절 249행 + question_note"
+    "source": "SPEC 5절 261행 + question_note"
   },
   "spec_summarize": {
     "request": {
@@ -193,7 +193,7 @@
       },
       "clarify": null
     },
-    "source": "SPEC 5절 264행 + question_note"
+    "source": "SPEC 5절 276행 + question_note"
   },
   "clarify_2_parse_failed": {
     "request": {

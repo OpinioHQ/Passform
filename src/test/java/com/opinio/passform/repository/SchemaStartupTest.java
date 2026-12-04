@@ -54,7 +54,7 @@ class SchemaStartupTest extends DatabaseTest {
 				"experience_ratings");
 		assertThat(jdbc.queryForObject("select version from flyway_schema_history where success order by installed_rank desc limit 1",
 				String.class))
-			.isEqualTo("4");
+			.isEqualTo("5");
 	}
 
 	@ParameterizedTest

@@ -50,6 +50,8 @@ public class SubmissionService {
 
 	private FormStorageRules storageRules = FormStorageRules.NONE;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public SubmissionService(FormRepository forms, FormVersionRepository versions, ResponseRepository responses,
 			SavedFormRepository savedForms, Clock clock) {
 		this.forms = forms;
@@ -65,9 +67,25 @@ public class SubmissionService {
 		this.storageRules = storageRules;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 저장소 없이 판정만 시험하는 테스트에서는 주입되지 않아 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	@Transactional
 	public SubmissionResult submit(SubmitCommand command) {
 		return submit(command, List.of());
+	}
+
+	// 체험을 시작할 때 예시 폼에 넣는 가짜 응답(SPEC 4절, AC96). 비로그인 제출과 같은 판정(버전·닫힘·동의·경로·답 검증)을 거친다.
+	// 체험 폼은 그 체험 사용자에게만 보이므로, 이 경로만 보이는지 확인을 건너뛴다.
+	@Transactional
+	public SubmissionResult submitTrialSample(SubmitCommand command) {
+		if (command.userId() != null) {
+			throw new IllegalArgumentException("예시 응답은 비로그인 응답이다");
+		}
+		return submit(command, List.of(), true);
 	}
 
 	// 제출 줄(SubmitQueue)을 고르려고 잠금 전에 제작자만 읽는다. 트랜잭션은 바로 끝난다. 판정은 submit이 다시 한다.
@@ -79,26 +97,34 @@ public class SubmissionService {
 	// 파일 없이 판정할 수 있는 것을 S3 업로드 전에 본다. 저장하지 않고 잠그지도 않는다. 제작자 ID를 돌려준다.
 	@Transactional(readOnly = true)
 	public UUID checkBeforeUpload(SubmitCommand command, Set<String> fileQuestionIds) {
-		Form form = forms.findById(command.formId())
-			.filter(found -> !found.isHiddenFromPublic())
+		Form found = forms.findById(command.formId())
+			.filter(candidate -> !candidate.isHiddenFromPublic() && trialRules.visibleTo(candidate, command.userId()))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
-		Response draft = command.draftResponseId() == null ? null
-				: responses.findById(command.draftResponseId())
-					.filter(found -> found.isDraftOf(command.userId(), command.formId()))
+		SubmitCommand linked = linked(command, found);
+		Response draft = linked.draftResponseId() == null ? null
+				: responses.findById(linked.draftResponseId())
+					.filter(candidate -> candidate.isDraftOf(linked.userId(), linked.formId()))
 					.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
-		Validated validated = validate(command, form, draft, clock.instant());
+		Validated validated = validate(linked, found, draft, clock.instant());
 		requireFilesOnPath(validated.onPath(), fileQuestionIds);
-		return form.getOwnerId();
+		return found.getOwnerId();
 	}
 
 	// 잠금 안의 최종 판정과 저장. 파일은 이미 S3에 있고, 실패하면 호출자가 지운다.
 	// 요청 경로는 SubmitQueue로 같은 제작자의 줄을 먼저 잡은 뒤 부른다. 아래 DB 잠금은 다른 경로·다른 서버와의 정확성을 맡는다.
 	@Transactional
 	public SubmissionResult submit(SubmitCommand command, List<StoredFile> files) {
+		return submit(command, files, false);
+	}
+
+	private SubmissionResult submit(SubmitCommand requested, List<StoredFile> files, boolean trialSample) {
 		// 폼 행을 잠그므로 같은 폼의 제출은 한 번에 하나씩 인원을 세고 저장한다(AC85). 시각은 잠금을 얻은 뒤에 읽는다.
-		Form form = forms.findByIdForUpdate(command.formId())
+		Form form = forms.findByIdForUpdate(requested.formId())
 			.filter(found -> !found.isHiddenFromPublic())
+			.filter(found -> trialSample || trialRules.visibleTo(found, requested.userId()))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
+		// 체험 사용자가 체험 폼이 아닌 폼에 내면 비로그인 응답이다(SPEC 4절, AC96).
+		SubmitCommand command = linked(requested, form);
 		// 잠금 순서는 폼 행 → 소유자 행 → 초안 행이다. 초안 저장이 사용자 행 → 초안 행 순서라 뒤집으면 교착이 생긴다.
 		long usedBefore = storageRules.lockAndMeasure(form.getOwnerId());
 		// 본인의 작성 중 응답만 제출할 수 있다. 남의 것·제출된 것·다른 폼의 것·비로그인은 없는 초안이다(SPEC 5절 199행 404).
@@ -111,6 +137,7 @@ public class SubmissionService {
 		// 시각은 모든 잠금을 얻은 뒤에 읽는다. 기다리는 사이 마감이 지나면 닫힌 폼이다(AC16).
 		Instant now = clock.instant();
 
+		trialRules.requireResponseSlot(form);
 		Validated validated = validate(command, form, draft, now);
 		requireFilesOnPath(validated.onPath(),
 				files.stream().map(StoredFile::questionId).collect(Collectors.toSet()));
@@ -145,6 +172,15 @@ public class SubmissionService {
 		}
 		return new SubmissionResult(saved.getId(), saved.getFormVersion(), submittedAnswers(content, validated.onPath()),
 				attached, now);
+	}
+
+	private SubmitCommand linked(SubmitCommand command, Form form) {
+		UUID userId = trialRules.linkedUser(form, command.userId());
+		if (Objects.equals(userId, command.userId())) {
+			return command;
+		}
+		return new SubmitCommand(command.formId(), userId, command.formVersion(), command.answers(),
+				command.consentAgreed(), command.aiSummaryAgreed(), command.draftResponseId());
 	}
 
 	private Validated validate(SubmitCommand command, Form form, Response draft, Instant now) {

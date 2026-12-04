@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.attachment.Attachment;
 import com.opinio.passform.domain.attachment.FileTypes;
@@ -45,6 +46,8 @@ public class ResponseFileService {
 
 	private final FileCleanup cleanup;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public ResponseFileService(SubmissionService submissions, SubmitQueue queue, ResponseChangeService changes,
 			StorageQuotaService quota, AttachmentTransactions transactions, FileStorage storage, FileCleanup cleanup) {
 		this.submissions = submissions;
@@ -56,7 +59,17 @@ public class ResponseFileService {
 		this.cleanup = cleanup;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
+	// 체험 사용자는 파일을 올릴 수 없다(SPEC 4절, AC96). 파일 없는 multipart 제출은 그대로 받는다.
 	public SubmissionResult submit(SubmitCommand command, List<UploadedFile> files) {
+		if (!files.isEmpty()) {
+			trialRules.requireNoUploads(command.userId());
+		}
 		UUID ownerId = submissions.checkBeforeUpload(command, questionIdsOf(files));
 		List<Inspected> inspected = inspect(files, Map.of(), 0, ownerId);
 		// 업로드는 줄 밖에서 하고, 잠금 안의 최종 판정과 저장만 같은 제작자의 줄을 선다(#183).
@@ -64,6 +77,9 @@ public class ResponseFileService {
 	}
 
 	public EditedResponse edit(EditCommand command, List<UploadedFile> files) {
+		if (!files.isEmpty()) {
+			trialRules.requireNoUploads(command.userId());
+		}
 		EditPrecheck precheck = changes.checkBeforeUpload(command, questionIdsOf(files));
 		List<Inspected> inspected = inspect(files, precheck.keptBytesByQuestion(), precheck.freedBytes(),
 				precheck.ownerId());

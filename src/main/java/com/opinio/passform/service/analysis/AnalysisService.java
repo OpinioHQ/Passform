@@ -67,6 +67,8 @@ public class AnalysisService {
 
 	private AnalysisTracer tracer = AnalysisTracer.NONE;
 
+	private AnalysisQuota quota = AnalysisQuota.NONE;
+
 	public AnalysisService(FormRepository forms, FormVersionRepository formVersions, ResponseRepository responses,
 			QueryParser parser, ConditionMatcher matcher, RequestContextSchema contextSchema, SummaryService summaries) {
 		this.forms = forms;
@@ -84,12 +86,20 @@ public class AnalysisService {
 		this.tracer = tracer;
 	}
 
+	// 체험 사용자의 하루 한도(SPEC 4절, AC96). 판정만 시험하는 테스트와 골든 실행기에서는 주입되지 않아 NONE이다.
+	@Autowired(required = false)
+	public void setQuota(AnalysisQuota quota) {
+		this.quota = quota;
+	}
+
 	public AnalyzeView analyze(AnalyzeCommand command) {
 		// 본문을 읽기 전에 소유를 확인한다. 형식 오류 때문에 403과 400이 뒤바뀌지 않는다.
 		// 소유 확인 전에 끝나는 401·403·404는 분석을 하지 않은 요청이라 추적 기록을 남기지 않는다.
 		Form form = requireOwnedForm(command.userId(), command.formId());
 		AnalysisTrace trace = AnalysisTrace.start(tracer, command.userId(), form.getId());
 		try {
+			// 한도를 넘으면 본문을 읽지 않고 LLM도 부르지 않는다. 추적 기록에는 거절 코드만 남는다.
+			quota.acquire(command.userId());
 			AnalyzeView view = analyze(form, command.body(), trace);
 			trace.output(view);
 			return view;
@@ -164,6 +174,8 @@ public class AnalysisService {
 	// 내보내기의 context 필터(AC49). analyze와 같은 되묻기·매칭·평가·정렬을 쓰고, 요약 경로는 부르지 않는다.
 	// 행 순서: list는 분석의 response_ids 순서, 그 밖에는 저장소 순서(버전 → 제출 시각 → ID)다(SPEC 255행).
 	public ExportSelection selectForExport(Form form, JsonNode context) {
+		// context 내보내기도 LLM 매처를 부를 수 있어 같은 한도를 쓴다. 호출자가 소유를 확인했으므로 제작자가 요청자다.
+		quota.acquire(form.getOwnerId());
 		if (!contextSchema.errors(context).isEmpty()) {
 			throw invalidContext();
 		}

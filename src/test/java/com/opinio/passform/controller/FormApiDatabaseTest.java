@@ -714,7 +714,7 @@ class FormApiDatabaseTest extends DatabaseTest {
 
 		JsonNode json = JSON.readTree(body);
 		assertThat(json.propertyNames()).containsExactlyInAnyOrder("form_id", "definition_version", "title", "note",
-				"note_attachments", "deadline", "sections", "display", "payment_link", "consent");
+				"note_attachments", "deadline", "sections", "display", "payment_link", "consent", "trial");
 		assertThat(json.get("consent").propertyNames()).containsExactlyInAnyOrder("items", "purpose", "retention",
 				"refusal_notice", "ai_summary");
 		assertThat(json.get("consent").get("items").toString()).isEqualTo("[\"문항별 응답 내용\",\"이름\",\"휴대전화 번호\"]");

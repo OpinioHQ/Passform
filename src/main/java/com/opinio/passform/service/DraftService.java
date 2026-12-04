@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
@@ -42,6 +43,8 @@ public class DraftService {
 
 	private final Clock clock;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public DraftService(FormRepository forms, ResponseRepository responses, SavedFormRepository savedForms,
 			UserRepository users, PublicFormService publicForms, FormStorageRules storageRules, Clock clock) {
 		this.storageRules = storageRules;
@@ -53,10 +56,16 @@ public class DraftService {
 		this.clock = clock;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	// 초안과 작성 시작 버전의 정의. 폼이 닫혔어도 초안은 보존하므로 돌려준다(SPEC 5절 219행).
 	@Transactional(readOnly = true)
 	public DraftView find(UUID userId, UUID formId) {
-		Form form = visibleForm(formId);
+		Form form = visibleForm(formId, userId);
 		Response draft = responses.findDraft(userId, formId).orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
 		return new DraftView(draft.getId(), draft.getFormVersion(), publicForms.viewOfVersion(form, draft.getFormVersion()),
 				draft.getContent(), draft.getSavedAt());
@@ -70,7 +79,9 @@ public class DraftService {
 		users.findByIdForUpdate(userId).orElseThrow(CurrentUserService::noLogin);
 		// 계정 초안의 답은 응답자 자신의 사용량이다(SPEC 5절 183행).
 		long usedBefore = storageRules.lockAndMeasure(userId);
-		Form form = visibleForm(formId);
+		Form form = visibleForm(formId, userId);
+		// 체험 사용자는 체험 폼이 아닌 폼을 계정 초안으로 쓰지 않는다. 화면은 이때 이 브라우저에 저장한다(SPEC 4절, AC96).
+		trialRules.requireSavable(form, userId);
 		Instant now = clock.instant();
 		// 제출과 같은 순서로 본다: 버전 → 닫힘.
 		if (!Objects.equals(form.getDefinitionVersion(), formVersion)) {
@@ -103,10 +114,10 @@ public class DraftService {
 		responses.findDraftForUpdate(userId, formId).ifPresent(responses::delete);
 	}
 
-	// 초안·삭제된 폼은 없는 폼이다(공개 조회와 같다).
-	private Form visibleForm(UUID formId) {
+	// 초안·삭제된 폼은 없는 폼이다(공개 조회와 같다). 체험 폼은 그 체험 사용자 본인에게만 보인다.
+	private Form visibleForm(UUID formId, UUID userId) {
 		return forms.findById(formId)
-			.filter(form -> !form.isHiddenFromPublic())
+			.filter(form -> !form.isHiddenFromPublic() && trialRules.visibleTo(form, userId))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
 	}
 

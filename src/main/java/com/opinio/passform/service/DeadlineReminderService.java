@@ -89,7 +89,10 @@ public class DeadlineReminderService {
 				now) == 0) {
 			return false;
 		}
-		send(user.get(), form.get());
+		// 체험 사용자에게는 사이트 알림만 만들고 메일은 보내지 않는다(SPEC 4절, AC96). 이메일이 받을 수 없는 자리표시다.
+		if (!user.get().isGuest()) {
+			send(user.get(), form.get());
+		}
 		return true;
 	}
 

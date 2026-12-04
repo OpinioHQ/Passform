@@ -52,6 +52,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			case ALREADY_RATED, SURVEY_CLOSED -> HttpStatus.CONFLICT;
 			case TOO_MANY_REQUESTS -> HttpStatus.TOO_MANY_REQUESTS;
 			case REQUEST_TOO_LARGE -> HttpStatus.CONTENT_TOO_LARGE;
+			case TRIAL_LIMIT_REACHED -> HttpStatus.CONFLICT;
 		};
 	}
 

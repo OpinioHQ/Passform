@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -152,6 +153,28 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			  and r.status <> com.opinio.passform.domain.analysis.ResponseStatus.SUBMITTED
 			""")
 	List<Response> findNotSubmittedByFormId(@Param("formId") UUID formId);
+
+	// 체험 폼의 제출 응답 상한(SPEC 4절, AC96). 제작자가 지운 응답도 센다.
+	@Query("""
+			select count(r) from Response r
+			where r.formId = :formId and r.status = com.opinio.passform.domain.analysis.ResponseStatus.SUBMITTED
+			""")
+	long countAllSubmitted(@Param("formId") UUID formId);
+
+	// 체험 사용자 삭제(SPEC 4절, AC96). 체험 사용자가 만든 폼의 응답(누가 냈든)과 그 사용자의 작성 중 응답을 지운다.
+	// 그 사용자가 다른 사람의 폼에 낸 제출 응답은 지우지 않는다. 다른 사람의 결과가 바뀌지 않게 아래에서 연결만 끊는다.
+	@Modifying
+	@Query("""
+			delete from Response r
+			where r.formId in (select f.id from Form f where f.ownerId = :userId)
+			   or (r.userId = :userId and r.status <> com.opinio.passform.domain.analysis.ResponseStatus.SUBMITTED)
+			""")
+	int deleteByFormOwnerOrUserDraft(@Param("userId") UUID userId);
+
+	// 체험 사용자가 다른 사람의 폼에 낸 제출 응답을 비로그인 응답으로 바꾼다. 체험 규칙상 생기지 않지만 사용자 행을 지우려면 필요하다.
+	@Modifying
+	@Query("update Response r set r.userId = null where r.userId = :userId")
+	int detachUser(@Param("userId") UUID userId);
 
 	interface LatestSubmission {
 

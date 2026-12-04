@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
@@ -30,6 +31,8 @@ public class AutofillService {
 
 	private final Clock clock;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public AutofillService(FormRepository forms, FormVersionRepository versions, ProfileRepository profiles, Clock clock) {
 		this.forms = forms;
 		this.versions = versions;
@@ -37,10 +40,16 @@ public class AutofillService {
 		this.clock = clock;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	@Transactional(readOnly = true)
 	public ProfileAutofill.Result autofill(UUID userId, String formId, String profileId) {
 		Form form = forms.findById(FormService.parseId(formId))
-			.filter(found -> !found.isHiddenFromPublic())
+			.filter(found -> !found.isHiddenFromPublic() && trialRules.visibleTo(found, userId))
 			.orElseThrow(AutofillService::notFound);
 		if (form.isClosedAt(clock.instant())) {
 			throw new DomainException(ErrorCode.FORM_CLOSED);

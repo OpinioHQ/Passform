@@ -32,4 +32,13 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
 	Optional<Notification> findByIdAndUserId(UUID id, UUID userId);
 
+	// 체험 사용자 삭제(SPEC 4절, AC96). 체험 사용자가 만든 폼(삭제한 폼 포함)에 딸린 행을 한 번에 지운다.
+	// 그 사용자의 알림과, 그 사용자가 만든 폼의 알림을 함께 지운다.
+	@Modifying
+	@Query("""
+			delete from Notification n
+			where n.userId = :userId or n.formId in (select f.id from Form f where f.ownerId = :userId)
+			""")
+	int deleteByUserOrFormOwner(@Param("userId") UUID userId);
+
 }

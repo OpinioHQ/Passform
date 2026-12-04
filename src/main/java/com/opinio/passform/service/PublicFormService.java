@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
@@ -36,6 +37,8 @@ public class PublicFormService {
 
 	private final Clock clock;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public PublicFormService(FormRepository forms, FormVersionRepository versions,
 			ConsentTemplateRepository consentTemplates, Clock clock) {
 		this.forms = forms;
@@ -44,18 +47,31 @@ public class PublicFormService {
 		this.clock = clock;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	@Transactional(readOnly = true)
 	public PublicFormView findBySlug(String slug) {
-		return view(forms.findBySlug(slug));
+		return view(forms.findBySlug(slug), null);
 	}
 
 	@Transactional(readOnly = true)
 	public PublicFormView findById(String formId) {
-		return view(forms.findById(FormService.parseId(formId)));
+		return findById(formId, null);
 	}
 
-	private PublicFormView view(Optional<Form> found) {
-		Form form = found.filter(candidate -> !candidate.isHiddenFromPublic())
+	// 체험 폼은 공유 링크가 없고 그 체험 사용자 본인에게만 보인다(SPEC 4절, AC96). trialViewerId는 체험 세션의 사용자 ID다.
+	@Transactional(readOnly = true)
+	public PublicFormView findById(String formId, UUID trialViewerId) {
+		return view(forms.findById(FormService.parseId(formId)), trialViewerId);
+	}
+
+	private PublicFormView view(Optional<Form> found, UUID trialViewerId) {
+		Form form = found
+			.filter(candidate -> !candidate.isHiddenFromPublic() && trialRules.visibleTo(candidate, trialViewerId))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
 		if (form.isClosedAt(clock.instant())) {
 			throw new DomainException(ErrorCode.FORM_CLOSED);
@@ -80,11 +96,12 @@ public class PublicFormService {
 		return new PublicFormView(form.getId(), version, (String) definition.get("title"),
 				(String) definition.get("note"), definition.get("note_attachments"), form.getDeadline(),
 				definition.get("sections"), new Display(defaultMode, allowedModes),
-				(String) definition.get("payment_link"), consent);
+				(String) definition.get("payment_link"), consent, trialRules.isTrialUser(form.getOwnerId()));
 	}
 
+	// trial은 체험 사용자가 만든 폼인지다. 응답 화면이 "체험용 폼"을 표시한다(SPEC 4절, AC96).
 	public record PublicFormView(UUID formId, int definitionVersion, String title, String note, Object noteAttachments,
-			Instant deadline, Object sections, Display display, String paymentLink, Consent consent) {
+			Instant deadline, Object sections, Display display, String paymentLink, Consent consent, boolean trial) {
 	}
 
 	public record Display(String defaultMode, List<String> allowedModes) {

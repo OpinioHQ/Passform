@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
@@ -45,6 +46,8 @@ public class InboxService {
 
 	private final Clock clock;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public InboxService(FormRepository forms, FormVersionRepository versions, ResponseRepository responses,
 			SavedFormRepository savedForms, UserRepository users, Clock clock) {
 		this.forms = forms;
@@ -55,14 +58,22 @@ public class InboxService {
 		this.clock = clock;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	// 배포된 폼만 저장한다. 초안·삭제된 폼·없는 폼은 404다. 처음이면 true(201), 이미 있으면 false(200)이고 saved_at은 그대로다.
 	@Transactional
 	public boolean save(UUID userId, UUID formId) {
 		// 같은 사용자의 저장·초안 첫 저장을 한 번에 하나씩 처리해 항목이 폼당 하나로 남게 한다(DraftService와 같은 잠금).
 		users.findByIdForUpdate(userId).orElseThrow(CurrentUserService::noLogin);
-		forms.findById(formId)
-			.filter(form -> !form.isHiddenFromPublic())
+		Form form = forms.findById(formId)
+			.filter(found -> !found.isHiddenFromPublic() && trialRules.visibleTo(found, userId))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
+		// 체험 사용자는 체험 폼이 아닌 폼을 내 폼함에 넣지 않는다(SPEC 4절, AC96).
+		trialRules.requireSavable(form, userId);
 		if (savedForms.existsById(new SavedFormId(userId, formId))) {
 			return false;
 		}

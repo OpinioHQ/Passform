@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.opinio.passform.service.CurrentUserService;
 import com.opinio.passform.service.PublicFormService;
 import com.opinio.passform.service.PublicFormService.PublicFormView;
 
@@ -13,8 +14,11 @@ public class PublicFormController {
 
 	private final PublicFormService publicForms;
 
-	public PublicFormController(PublicFormService publicForms) {
+	private final CurrentUserService currentUser;
+
+	public PublicFormController(PublicFormService publicForms, CurrentUserService currentUser) {
 		this.publicForms = publicForms;
+		this.currentUser = currentUser;
 	}
 
 	@GetMapping("/f/{slug}")
@@ -22,9 +26,10 @@ public class PublicFormController {
 		return publicForms.findBySlug(slug);
 	}
 
+	// 체험 폼은 공유 링크가 없고 그 체험 세션에서만 ID로 열린다(SPEC 4절, AC96).
 	@GetMapping("/forms/{formId}")
 	public PublicFormView byId(@PathVariable String formId) {
-		return publicForms.findById(formId);
+		return publicForms.findById(formId, currentUser.findTrialUserId().orElse(null));
 	}
 
 }

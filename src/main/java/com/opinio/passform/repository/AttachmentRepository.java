@@ -23,6 +23,10 @@ public interface AttachmentRepository extends JpaRepository<Attachment, UUID> {
 	// 폼 삭제. 응답에 연결되지 않은 제작자 첨부다.
 	List<Attachment> findByFormIdAndResponseIdIsNull(UUID formId);
 
+	// 체험 사용자 삭제(SPEC 4절, AC96). 체험 사용자가 만든 폼의 제작자 첨부와 응답 첨부다. S3 원본 키를 모으려고 읽는다.
+	@Query("select a from Attachment a where a.formId in (select f.id from Form f where f.ownerId = :ownerId)")
+	List<Attachment> findByFormOwnerId(@Param("ownerId") UUID ownerId);
+
 	// 계정의 저장 공간 사용량(SPEC 5절 182~183행, AC65). 폼 정의·답은 JSON의 UTF-8 바이트, 파일은 size_bytes다(사람 결정, #63).
 	// - 내가 만든 폼(삭제 제외): 작업 정의와 모든 배포 버전
 	// - 그 폼에 받은 제출 응답(제작자 삭제 제외): 답과 첨부. 응답자가 누구든 제작자에게 센다

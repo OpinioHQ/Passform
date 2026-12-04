@@ -60,6 +60,15 @@
 - 문항은 "이번 폼을 작성하는 과정은 얼마나 쉬웠나요?"(매우 어려움 / 어려움 / 쉬움 / 매우 쉬움, 값 `very_hard`·`hard`·`easy`·`very_easy`)와 "어떤 점을 개선하면 좋을까요?"(자유 서술, 최대 1000자) 두 개만 두며 모두 선택 사항이다. 두 문항을 모두 비운 평가는 저장하지 않는다.
 - 평가는 원래 폼 정의·응답 내용과 분리해 별도 표에 저장하고, 제작자의 결과 통계·AI 분석·내보내기·저장 공간 사용량과 `response_count`에 포함하지 않으며 제작자 화면에 보이지 않는다. 평가 글은 LLM·임베딩 등 외부로 보내지 않는다. 본인 확인은 일회용 표로 한다: 설정이 켜졌을 때 새 응답 제출의 `201`에 그 응답 전용 무작위 값 `experience_token`을 주고, 서버는 표의 해시만 저장해 평가 저장 때 비교한다. 표는 제출 처리가 끝난 뒤 따로 만들며, 만들다 실패하면 표 없이(`null`) 제출 성공을 그대로 돌려준다. 저장 API `POST /forms/{form_id}/responses/{response_id}/experience`(공개, CSRF 필요)의 입력은 `{token, ease?, improvement?}`이고 출력은 `201` / `400 {error: "invalid_experience"}`(값 범위·길이 초과·두 문항 모두 빈 값) / `404`(없는 응답·다른 폼의 응답·틀린 표를 구분하지 않음) / `409 {error: "already_rated" | "survey_closed"}`(이미 평가함·설정 꺼짐)이다. 제출 1건당 평가 1회만 저장·집계하고, 응답이 취소·삭제되면 평가는 연결만 끊긴 채 남는다. 측정 기준은 `docs/PROBLEM.md` 5절, 켜기·끄기와 집계·삭제 절차는 `docs/experience_survey.md`를 따른다.
 
+### 공모전 기간 한정 — 로그인 없는 체험
+
+- 공모전(2026-12-10) 기간에 심사위원이 Google 로그인 없이 버튼 하나로 제작자·응답자 기능을 써 보게 한다. 서버 설정 `passform.guest-trial.enabled`(환경변수 `GUEST_TRIAL_ENABLED`, 기본 `false`)를 기간에만 켠다. 켜져 있으면 홈의 "서비스 둘러보기"가 비로그인 방문자에게 "로그인 없이 체험"으로 바뀐다. 다른 화면의 로그인은 Google 그대로다. 꺼져 있으면 시작 API는 `404`이고, 남은 체험 세션은 비로그인으로 취급한다.
+- 누르면 서버가 숨은 체험 사용자(`oauth_provider = 'guest'`)를 만들고 세션 ID를 바꿔 그 사용자로 로그인시킨 뒤 "내가 만든 폼"으로 보낸다. 사용자는 아무것도 입력하지 않는다. 체험 사용자는 예시 폼 하나(사용자 가이드 5절의 문항: 이름·학과·학년·연락 이메일·지원 분야·면접 가능 시간·지원 동기·동아리에 바라는 점, AI 요약 켬, 배포 중, 마감 7일 뒤)와, 일반 제출 규칙을 거쳐 만든 가상 응답 12건(모두 필수 동의·AI 요약 동의)을 받는다. 내 폼함·제출 내역·내 프로필도 미리 채운다: 체험 사용자마다 숨은 예시 제작자를 하나 더 만들어 예시 폼 4개(딱딱한 행정 폼 둘과 이모지를 넣은 가벼운 폼 둘)를 배포하고, 체험 사용자가 그중 셋에 제출하고(제출 내역 3건) 하나는 마감 20시간 뒤의 작성 중 폼으로 둔다. 프로필은 지어낸 값 하나다. 예시 제작자의 폼도 체험 폼이라 공유 링크가 없고, 짝인 체험 사용자에게만 보이며, 그 체험 사용자의 응답·내 폼함에 묶인다.
+- 체험 사용자는 서버에서 일반 사용자와 같게 동작한다. 다만 메일(사이트 알림은 만든다), 파일 첨부·업로드(`allow_response_files`를 켤 수 없음), 공유 링크·QR(배포해도 `slug`가 없고 QR은 `409 not_open`)은 막는다(서버가 거부하고 화면은 숨긴다). 체험 폼은 그 체험 사용자에게만 보이며 다른 사람에게는 `404`다. 체험 사용자가 체험용이 아닌 폼에 응답하면 비로그인 응답(`user_id` 없음)으로 받고, 그 폼을 내 폼함이나 계정 초안에 담을 수 없다.
+- 한도: 체험 시작은 같은 IP 1분 5회·하루 30회(넘으면 `429 too_many_requests`, `Retry-After`), 체험 사용자당 폼 3개, 체험 폼당 제출 응답 30건(가상 응답 포함), AI 결과 탐색(분석과 context 내보내기)은 체험 사용자당 Asia/Seoul 하루 10회·체험 사용자 전체 하루 100회다. 넘거나 막힌 기능은 `409 {error: "trial_limit_reached", reason}`(`reason`: `forms`·`responses`·`analysis`·`saved_form`·`uploads`)이고, 분석은 LLM을 부르지 않는다. 한도 기록은 서버 메모리에 둔다.
+- 체험 사용자의 마지막 요청 24시간 뒤 그 사용자와 모든 데이터(폼·과거 정의·받은 응답·작성 중 응답·첨부·프로필·내 폼함·알림·사용 경험 평가), 그리고 짝인 예시 제작자와 그 폼을 지운다. 지운 폼의 링크는 `404`다. 체험 데이터는 사용 경험 평가 집계에서 뺀다(`docs/experience_survey.md`).
+- 화면: 체험 중에는 머리 줄 사용자 이름 자리에 "체험 중"과 "24시간 뒤 삭제"를 보이고, 사용자 메뉴의 로그아웃은 "체험 끝내기"(세션 종료)다. 체험 시작 직후 한 번 "실제 개인정보를 넣지 마세요"를 띄운다. 배포 중인 체험 폼의 공유 링크 자리에는 "응답해 보기"와, Google로 로그인하면 실제로 배포할 수 있다는 한 줄을 둔다. 응답 화면은 체험 폼에 "체험용 폼"을 표시한다.
+
 ### 캡디 추가 개발 — 시간이 남으면, 이 순서로
 
 | 순서 | 기능 | 계획 동작 | 근거 | AC |
@@ -108,6 +117,8 @@
 | `GET /me/storage` | 로그인 | — | `{used_bytes, limit_bytes: 500000000}` — 내가 만든 폼, 그 폼에 받은 제출 응답, 내 계정에 보관한 작성 중 응답의 사용량 |
 | `PATCH /me/settings` | 로그인 | `{deadline_reminder?: boolean}` | `200` (기본값 `true`) |
 | `POST /me/logout` | 로그인 | — | `204` |
+| `GET /trial` | 공개 | — | `{enabled, active}` — 로그인 없는 체험(4절 공모전 기간 한정)을 켰는지, 지금 세션이 체험 세션인지 |
+| `POST /trial` | 공개(CSRF 필요) | — | `201 {form_id}`(예시 폼) — 세션이 새 체험 사용자로 바뀜 / `404`(꺼짐) / `429 {error: "too_many_requests"}` |
 | `GET /me/profiles` | 로그인 | — | `[{profile_id, label, personal_info}]` |
 | `POST /me/profiles` · `PUT /me/profiles/{profile_id}` | 로그인 | `{label, personal_info}` | `201 {profile_id}` · `200` / `400 {error: "unsupported_key", keys: []}` / `400 {error: "invalid_request", reason: "profile_limit_reached", limit: 20}`(추가만) |
 | `DELETE /me/profiles/{profile_id}` | 로그인 | — | `204` |
@@ -115,6 +126,7 @@
 
 - `personal_info`의 키는 닫힌 목록이다: `name`, `student_id`, `department`, `phone_number`, `email`, `address`, `birth_date`.
 - 한 사용자의 프로필은 20개까지다. 이미 20개가 있으면 `POST /me/profiles`는 아무것도 저장하지 않고 `400 {error: "invalid_request", reason: "profile_limit_reached", limit: 20}`을 반환한다. 프로필 화면은 20개가 되면 “프로필 추가”를 끄고 지운 뒤 추가하라고 안내한다.
+- 체험 사용자의 한도와 막힌 기능은 모든 경로에서 `409 {error: "trial_limit_reached", reason}`이다(4절 공모전 기간 한정).
 
 ### 폼 제작
 
@@ -195,7 +207,7 @@
 
 | 엔드포인트 | 인증 | 입력 | 출력 |
 |---|---|---|---|
-| `GET /f/{slug}` · `GET /forms/{form_id}` | 공개 | — | `{form_id, definition_version, title, note, note_attachments, deadline, sections, display: {default_mode, allowed_modes}, payment_link, consent: {items, purpose, retention, refusal_notice, ai_summary}}` — 최신 버전. `consent.ai_summary`는 AI 요약을 켠 폼에서만 고지 객체 `{provider, processing_country, items, purpose, retention, refusal_effect, checked_on}`이고 아니면 `null`. 분기 규칙이 없으면 `allowed_modes: ["one_question", "all_questions"]`, 있으면 `[default_mode]` / `404`(초안·삭제된 폼) / `409 {error: "form_closed"}` |
+| `GET /f/{slug}` · `GET /forms/{form_id}` | 공개 | — | `{form_id, definition_version, title, note, note_attachments, deadline, sections, display: {default_mode, allowed_modes}, payment_link, consent: {items, purpose, retention, refusal_notice, ai_summary}, trial}` — 최신 버전. `trial`은 체험 사용자가 만든 폼이면 `true`다(4절 공모전 기간 한정). `consent.ai_summary`는 AI 요약을 켠 폼에서만 고지 객체 `{provider, processing_country, items, purpose, retention, refusal_effect, checked_on}`이고 아니면 `null`. 분기 규칙이 없으면 `allowed_modes: ["one_question", "all_questions"]`, 있으면 `[default_mode]` / `404`(초안·삭제된 폼) / `409 {error: "form_closed"}` |
 | `POST /forms/{form_id}/responses` | 공개 | 파일 없으면 JSON `{form_version, answers: [{question_id, value}], consent_agreed: true, ai_summary_agreed?, draft_response_id?}`(`ai_summary_agreed`는 선택, 기본 `false`); 파일이 있으면 같은 값의 JSON 부분과 각 파일의 `question_id`를 담은 `multipart/form-data`. `draft_response_id`는 로그인한 본인의 작성 중 응답에만 사용 | `201 {response_id, form_version, status: "submitted", content, attachments, submitted_at, updated_at: null, experience_token}`(`experience_token`은 사용 경험 평가 설정이 켜졌을 때만 그 응답 전용 일회용 표이고 아니면 `null`, 4절 사용 경험 평가) / `400 {error: "consent_required" \| "required_missing" \| "invalid_input_format_value" \| "invalid_option" \| "character_limit_exceeded" \| "invalid_file_type" \| "file_upload_not_allowed", question_ids?}`(`invalid_option`은 선택지 밖 값, `file_upload_not_allowed`는 첨부를 켜지 않은 문항의 파일) / `413 {error: "file_too_large"}`(문항별 25MB 또는 요청 전체 100MB 초과) / `413 {error: "request_too_large"}`(답 JSON 2MB 초과) / `404`(삭제된 폼 또는 본인 소유가 아닌 초안 ID) / `409 {error: "form_closed" \| "form_version_changed" \| "storage_quota_exceeded"}` / `429 {error: "too_many_requests"}`(1분 제출 상한, `Retry-After` 헤더는 초) / `503 {error: "storage_unavailable"}`(서버가 동시에 받는 응답 업로드가 상한에 닿음 등 파일 저장소를 쓸 수 없음) |
 | `GET /me/forms/{form_id}/response-draft` | 로그인 | — | `{response_id, form_version, form_definition, answers: [{question_id, value}], saved_at}` — 작성 시작 버전의 문항을 포함한 본인의 작성 중 답만 / `404`(초안 없음) |
 | `PUT /me/forms/{form_id}/response-draft` | 로그인 | `{form_version, answers: [{question_id, value}]}` — 미완성 답 허용 | `200` 또는 첫 저장 `201 {response_id, status: "in_progress", saved_at}` / `409 {error: "form_closed" \| "form_version_changed" \| "storage_quota_exceeded"}` |
@@ -587,6 +599,11 @@
 - **AC95 [이벤트 기반] (테스트 기간 한정)**: 사용 경험 평가 설정이 켜진 동안 응답자가 새 응답을 제출하면, Passform은 제출 완료 사실을 먼저 보인 뒤 선택형 평가 두 문항을 받는다. 평가는 그 제출의 일회용 표로만 한 번 저장되고, 건너뛰거나 저장에 실패해도 제출은 그대로이며, 응답이 지워지면 연결만 끊긴 채 남는다. 평가는 결과 통계·AI 분석·내보내기·`response_count`에 들어가지 않고 제작자에게 보이지 않는다.
   - 테스트: 설정 켬 → 제출 `201`에 `experience_token`, DB에는 해시만 / 끔 → `null`, 평가 저장 `409 survey_closed` / 표 발급 실패에도 제출 `201` / 틀린 표·다른 폼의 응답·없는 응답 → `404` / 같은 제출의 두 번째 평가 → `409 already_rated` / 두 문항 모두 빈 값·범위 밖 값·1001자 → `400 invalid_experience` / 응답 취소·비로그인 응답 전체 삭제 뒤 평가 행이 남고 `response_id`가 `null` / 평가 전후 결과의 `response_count`·통계와 내보내기 행 수 불변 / 화면: 표가 있을 때만 두 문항 표시, 평가 저장 실패에도 "응답을 제출했어요" 유지
 
+### 로그인 없는 체험 (공모전 기간 한정)
+
+- **AC96 [이벤트 기반] (공모전 기간 한정)**: 체험 설정이 켜진 동안 비로그인 방문자가 "로그인 없이 체험"을 누르면, Passform은 숨은 체험 사용자를 만들어 새 세션으로 로그인시키고, 일반 제출 규칙으로 만든 가상 응답 12건이 든 예시 폼과, 미리 채운 내 폼함(예시 폼 4개)·제출 내역(3건)·프로필(1개)을 준다. 체험 사용자는 일반 사용자처럼 쓰되 메일·파일 업로드·공유 링크·QR이 막히고, 체험 폼은 본인에게만 보이며, 정해진 한도를 넘으면 LLM이나 저장을 거치지 않고 `409 trial_limit_reached`로 거부한다. 마지막 요청 24시간 뒤 그 사용자와 모든 데이터를 지우고, 실제 사용자의 데이터는 바꾸지 않는다.
+  - 테스트: 켬 → `POST /trial` `201`, 세션 ID 바뀜, 예시 폼 배포 중·응답 12건·`trial: true` / 내 폼함 4개(제출 3·작성 중 1)·제출 내역 3건·프로필 1개, 예시 제작자의 폼은 그 체험 세션에만 보이고 작성 중 답을 이어 제출하면 제출 내역 4건, 활동이 이어지는 동안 예시 제작자도 남음 / 끔 → `POST /trial` `404`, 남은 체험 세션으로 `GET /me` `401` / 체험 폼을 다른 사용자·비로그인으로 열면 `404` / 체험 사용자가 실제 폼에 제출하면 `user_id` 없음, 내 폼함 저장·계정 초안 `409 saved_form` / 첨부·응답 파일 `409 uploads`, `allow_response_files` 켠 정의 `409 uploads` / 폼 4번째 `409 forms`, 배포해도 공유 링크 없음·QR `409 not_open` / 체험 폼 31번째 제출 `409 responses` / 분석 11번째(사용자)·101번째(전체) `409 analysis`, 파서 호출 없음, Asia/Seoul 날짜가 바뀌면 다시 셈 / 마감 알림 메일 없음(사이트 알림은 만듦) / 24시간 뒤 정리 → 사용자와 데이터 삭제, 폼 링크 `404`, 실제 사용자·폼·응답 불변, 두 번 돌려도 같음, 활동이 있으면 연장 / 시작 같은 IP 6번째 `429`, 1분 뒤 통과, 하루 31번째 `429` / 화면: 켜졌을 때만 버튼 바뀜, 머리 줄 "체험 중"·"24시간 뒤 삭제"·"체험 끝내기", 시작 직후 한 번 안내, 업로드 칸 숨김, 공유 링크 자리에 "응답해 보기"
+
 ### 캡디 추가 개발 (초안 — 착수할 때 확정하고 골든 케이스를 쓴다)
 
 - **AC52 [이벤트 기반] (추가 1 · 캘린더)**: 사용자가 캘린더의 한 달을 열면, Passform은 내 폼함에 저장한 폼 중 `deadline`이 있는 폼을 Asia/Seoul 기준 마감 날짜에 `state`와 함께 보여 준다.
@@ -688,5 +705,6 @@
 | AC93 | `summary_no_matches_status`, `summary_all_no_consent_status`, `summary_over_limit_no_llm_call` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC94 | evals `evals/` (목표값은 `evals/EVAL_DESIGN.md` 1절) | 일부 미달 — evals 베이스라인(2026-11-17) 근거 인용률 100%·의견 검색 재현율 80%는 목표 충족, 주제 분류 정확도 75%(사람 라벨 44건, 목표 80%) 미달 |
 | AC95 | (ExperienceSurveyApiTest.java, ExperienceSurveyRealServerTest.java, ResponsePage.experience.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖). 테스트 기간에만 설정을 켬 |
+| AC96 | (TrialApiTest.java, TrialDisabledApiTest.java, TrialAnalysisQuotaTest.java, TrialStartRateLimitRealServerTest.java, trial.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖). 공모전 기간에만 설정을 켬 |
 
 구현 상태: 2026-11-15 main e2f633b 기준, 코드·골든 대조 (AC34·AC59는 2026-11-17 갱신, AC21·AC31·AC35·AC94는 2026-11-18 evals 베이스라인 `evals/results/2026-11-17T0623`·`T0648`·`T0651`과 주제 분류 정확도 `T1356`으로 갱신, 시험 위치 열은 2026-12-04 main ed59326 기준으로 갱신)

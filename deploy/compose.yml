@@ -64,6 +64,8 @@ services:
       MAIL_PORT: ${MAIL_PORT:-587}
       # 테스트 기간 한정 사용 경험 평가. 켜고 끄는 절차와 기록은 docs/experience_survey.md.
       EXPERIENCE_SURVEY_ENABLED: ${EXPERIENCE_SURVEY_ENABLED:-false}
+      # 공모전 기간 한정 로그인 없는 체험(SPEC 4절, AC96). 켜고 끄는 절차는 deploy/README.md 7절.
+      GUEST_TRIAL_ENABLED: ${GUEST_TRIAL_ENABLED:-false}
       # AI 결과 탐색 추적 기록(ARCHITECTURE 8절). 비우면 꺼짐이다. 가명 키 비밀값이 비면 사용자 칸이 null이다.
       TRACE_ENABLED: ${TRACE_ENABLED:-false}
       TRACE_PATH: /app/logs/trace.jsonl

@@ -6,7 +6,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -96,6 +99,64 @@ class TrialStartRateLimitRealServerTest extends DatabaseTest {
 
 		clock.advance(Duration.ofMinutes(1));
 		assertThat(start(token).statusCode()).isEqualTo(201);
+	}
+
+	// 헤더 없이 _csrf 요청 파라미터로 보낸다. csrf.spa()는 이때 XOR로 가린 토큰을 받는다(SpaCsrfTokenRequestHandler).
+	private HttpResponse<String> startWithParameter(String token) throws Exception {
+		return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/trial?_csrf=" + xored(token)))
+			.header("Cookie", "XSRF-TOKEN=" + token)
+			.POST(HttpRequest.BodyPublishers.noBody())
+			.build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	// XorCsrfTokenRequestAttributeHandler와 같은 형식: 무작위 바이트 + (무작위 XOR 토큰)을 URL용 Base64로.
+	private static String xored(String token) {
+		byte[] tokenBytes = token.getBytes(StandardCharsets.UTF_8);
+		byte[] random = new byte[tokenBytes.length];
+		new SecureRandom().nextBytes(random);
+		byte[] combined = new byte[tokenBytes.length * 2];
+		for (int i = 0; i < tokenBytes.length; i++) {
+			combined[i] = random[i];
+			combined[tokenBytes.length + i] = (byte) (random[i] ^ tokenBytes[i]);
+		}
+		return Base64.getUrlEncoder().encodeToString(combined);
+	}
+
+	// 검토(PR #207): 헤더가 있을 때만 세면 _csrf 파라미터로 한도를 건너뛸 수 있었다.
+	@Test
+	void 헤더_없이_csrf_파라미터로_보내도_6번째_체험_시작은_429다() throws Exception {
+		String token = token();
+		for (int i = 0; i < 5; i++) {
+			assertThat(startWithParameter(token).statusCode()).isEqualTo(201);
+		}
+
+		HttpResponse<String> rejected = startWithParameter(token);
+		assertThat(rejected.statusCode()).isEqualTo(429);
+		assertThat(rejected.body()).contains("\"error\":\"too_many_requests\"");
+	}
+
+	@Test
+	void 헤더_없는_요청도_하루_31번째는_429다() throws Exception {
+		int passed = 0;
+		for (int i = 0; i < 30; i++) {
+			if (i > 0 && i % 5 == 0) {
+				clock.advance(Duration.ofMinutes(1));
+			}
+			passed += sendWithParameter("10.32.0.1") == 200 ? 1 : 0;
+		}
+		clock.advance(Duration.ofMinutes(1));
+
+		assertThat(passed).isEqualTo(30);
+		assertThat(sendWithParameter("10.32.0.1")).isEqualTo(429);
+	}
+
+	private int sendWithParameter(String address) throws Exception {
+		MockHttpServletRequest request = new MockHttpServletRequest("POST", "/trial");
+		request.setRemoteAddr(address);
+		request.addParameter("_csrf", "t");
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		filter.doFilter(request, response, new MockFilterChain());
+		return response.getStatus();
 	}
 
 	@Test

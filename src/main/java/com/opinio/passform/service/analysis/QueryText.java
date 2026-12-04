@@ -79,16 +79,6 @@ final class QueryText {
 
 	private static final Pattern DIRECTION_STEP = Pattern.compile("^(순|순서)" + SORT_PARTICLES + "$");
 
-	// 폼 제목으로 결과 전체를 부르는 요약("행사 결과 전체 요약해줘")에 있어야 하는 말.
-	private static final Set<String> WHOLE_RESULT = Set.of("결과", "전체", "전부", "모든", "모두");
-
-	// 사람·의견을 가리키는 말. 있으면 일부 응답이나 의견을 물은 것일 수 있어 제목 낱말 예외를 쓰지 않는다("운영진 의견").
-	private static final Set<String> PEOPLE_OR_OPINION = Set.of("학생", "지원자", "신청자", "참여자", "응답자", "제출자", "사람", "인원", "의견",
-			"내용", "답변", "답");
-
-	// 제목 낱말 뒤에 붙어도 같은 낱말로 보는 조사. 범위를 좁히거나 더하는 "만"·"도"는 넣지 않는다("행사만").
-	private static final Pattern TITLE_PARTICLE = Pattern.compile("(에서|의|에|은|는|이|가|을|를)$");
-
 	private static final List<String> NEGATIONS = List.of("아닌", "아니고", "아닌데", "제외", "제외한", "제외하고", "빼고", "뺀", "말고");
 
 	private QueryText() {
@@ -175,77 +165,6 @@ final class QueryText {
 			}
 		}
 		return parsed.withRevivedConditions(negated ? List.of(String.join(" ", words)) : words);
-	}
-
-	// titles는 응답이 남은 버전마다의 폼 제목이다. 폼 제목으로 결과 전체를 부르는 요약이면 되살리지 않는다.
-	static RequestContext reviveDroppedConditions(String query, RequestContext parsed, List<VersionQuestions> versions,
-			List<String> titles) {
-		return callsWholeResultByTitle(query, parsed, versions, titles) ? parsed
-				: reviveDroppedConditions(query, parsed, versions);
-	}
-
-	// "행사 결과 전체 요약해줘"의 "행사"는 폼을 부르는 말이지 응답을 거르는 조건이 아니다(SPEC 5절 파서 출력 보정).
-	// 아래를 모두 만족할 때만 참이다. 하나라도 어긋나면 예전대로 되살려 되묻는다(AGENTS 3절 4항).
-	// - 요약이고 파서가 조건·target·topic을 내지 않았으며 match가 없거나 all이다
-	// - 원문에 부정 표현과 사람·의견을 가리키는 말이 없고, 결과 전체를 가리키는 말이 있다
-	// - 남은 낱말이 모두 응답이 남은 모든 버전의 제목에 있고("봄 축제"·"가을 축제"의 "가을"은 아니다), 선택지·문항 문구와 겹치지 않는다
-	private static boolean callsWholeResultByTitle(String query, RequestContext parsed, List<VersionQuestions> versions,
-			List<String> titles) {
-		boolean joinsWithAll = parsed.match() == null || "all".equals(parsed.match());
-		if (!RequestContext.SUMMARIZE.equals(parsed.operation()) || !parsed.conditions().isEmpty() || !joinsWithAll
-				|| summaryPhrases(parsed).anyMatch(phrase -> !phrase.isBlank()) || hasNegation(query)) {
-			return false;
-		}
-		List<String> words = actionlessTokens(query).toList();
-		if (!mentions(words, WHOLE_RESULT) || mentions(words, PEOPLE_OR_OPINION)) {
-			return false;
-		}
-		List<String> rest = residualWords(query, List.of(), versions);
-		List<Set<String>> titleWords = titles.stream().map(QueryText::titleWords).toList();
-		return !rest.isEmpty() && !titleWords.isEmpty()
-				&& rest.stream()
-					.allMatch(word -> titleWords.stream().allMatch(title -> titleForms(word).anyMatch(title::contains))
-							&& titleForms(word).noneMatch(form -> overlapsFormText(form, versions)));
-	}
-
-	// 조사를 뗀 꼴까지 vocabulary에 든 낱말이 있는가(isGeneric과 같은 방식).
-	private static boolean mentions(List<String> words, Set<String> vocabulary) {
-		return words.stream().anyMatch(word -> {
-			String once = TRAILING_PARTICLE.matcher(word).replaceFirst("");
-			String twice = TRAILING_PARTICLE.matcher(once).replaceFirst("");
-			return Stream.of(word, once, twice).anyMatch(vocabulary::contains);
-		});
-	}
-
-	// 낱말 그대로와 조사를 뗀 꼴("행사의" → 행사의, 행사).
-	private static Stream<String> titleForms(String word) {
-		return Stream.of(word, TITLE_PARTICLE.matcher(word).replaceFirst("")).distinct();
-	}
-
-	// 제목의 두 글자 이상 낱말과, 이웃한 낱말을 붙여 쓴 꼴("만족도 조사" → 만족도, 조사, 만족도조사).
-	private static Set<String> titleWords(String title) {
-		List<String> tokens = tokens(title);
-		Set<String> words = new HashSet<>();
-		for (int start = 0; start < tokens.size(); start++) {
-			StringBuilder joined = new StringBuilder();
-			for (String token : tokens.subList(start, tokens.size())) {
-				joined.append(token);
-				if (joined.length() > 1) {
-					words.add(joined.toString());
-				}
-			}
-		}
-		return words;
-	}
-
-	// 낱말이 선택지나 문항 문구를 품거나 그 안에 들어 있는가. 띄어쓰기는 무시한다("운영진" ↔ 선택지 "운영").
-	private static boolean overlapsFormText(String word, List<VersionQuestions> versions) {
-		return versions.stream()
-			.flatMap(version -> version.questions().stream())
-			.flatMap(question -> Stream.concat(Stream.of(question.questionNote()), question.options().stream()))
-			.map(QueryText::compact)
-			.filter(text -> !text.isEmpty())
-			.anyMatch(text -> text.contains(word) || word.contains(text));
 	}
 
 	// #139: 되살리기에서 sort를 정렬 표현으로 볼 파서 출력. list의 sort는 항상 정렬 표현이다(sort.by는 뒤에서 검증한다).

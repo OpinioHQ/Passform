@@ -87,7 +87,7 @@ public final class AnswerValidator {
 	}
 
 	// 비운 답: null, 빈 문자열, 빈 배열. 주관식은 공백만 있어도 비운 답이다(AC73).
-	// 선택형은 공백만 있는 값도 보낸 값으로 보고 선택지 검사에서 거부한다(SPEC 5절 188행 invalid_option).
+	// 선택형은 공백만 있는 값도 보낸 값으로 보고 선택지 검사에서 거부한다(SPEC 5절 199행 invalid_option).
 	private static boolean present(Question question, Answer answer) {
 		if (!question.isCheckbox() && !question.isSingleChoice()) {
 			return !answer.values().isEmpty();
@@ -147,7 +147,7 @@ public final class AnswerValidator {
 		return new Answer(question.questionId(), normalize(question.inputFormatKind(), value).orElseThrow());
 	}
 
-	// SPEC 5절 161~164행의 kind별 규칙. 맞지 않으면 빈 값이다.
+	// SPEC 5절 171~174행의 kind별 규칙. 맞지 않으면 빈 값이다.
 	static Optional<String> normalize(String kind, String value) {
 		return switch (kind) {
 			case "name", "address", "student_id", "department" -> Optional.of(value.strip());

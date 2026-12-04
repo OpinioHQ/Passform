@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // AI 요약 잠김 안내는 첫 배포 전(초안)에도 보이고, 체크박스는 첫 배포 뒤에만 잠긴다
-// (사람 결정 #165, SPEC 164행 settings.ai_summary.enabled, AC90).
+// (사람 결정 #165, SPEC 167행 settings.ai_summary.enabled, AC90).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

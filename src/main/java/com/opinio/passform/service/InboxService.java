@@ -29,7 +29,7 @@ import com.opinio.passform.repository.ResponseRepository.LatestSubmission;
 import com.opinio.passform.repository.SavedFormRepository;
 import com.opinio.passform.repository.UserRepository;
 
-// 내 폼함(SPEC 5절 199~200행, AC17). 본인의 항목만 다룬다. 다른 순서와 탭은 화면이 이 목록으로 계산한다.
+// 내 폼함(SPEC 5절 210~211행, AC17). 본인의 항목만 다룬다. 다른 순서와 탭은 화면이 이 목록으로 계산한다.
 @Service
 public class InboxService {
 

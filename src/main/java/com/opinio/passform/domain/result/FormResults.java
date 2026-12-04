@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// GET /forms/{form_id}/results의 출력(SPEC 5절 234행). 이름은 snake_case로 나간다.
+// GET /forms/{form_id}/results의 출력(SPEC 5절 245행). 이름은 snake_case로 나간다.
 public record FormResults(int responseCount, Combined combined, List<Version> versions) {
 
 	public FormResults {

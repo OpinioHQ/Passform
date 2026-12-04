@@ -16,7 +16,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
 	Optional<User> findByOauthProviderAndOauthSubject(String oauthProvider, String oauthSubject);
 
-	// 같은 사용자의 초안 첫 저장이 동시에 와도 한 번에 하나씩 처리해 폼당 한 건만 만든다(SPEC 5절 206행).
+	// 같은 사용자의 초안 첫 저장이 동시에 와도 한 번에 하나씩 처리해 폼당 한 건만 만든다(SPEC 5절 217행).
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select u from User u where u.id = :userId")
 	Optional<User> findByIdForUpdate(@Param("userId") UUID userId);

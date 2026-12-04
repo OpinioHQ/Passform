@@ -94,7 +94,7 @@ public class Response {
 				submittedAt);
 	}
 
-	// 로그인 사용자의 작성 중 응답(SPEC 5절 205~207행). 제출 검증을 하지 않고, 동의·제출로 처리하지 않는다.
+	// 로그인 사용자의 작성 중 응답(SPEC 5절 216~218행). 제출 검증을 하지 않고, 동의·제출로 처리하지 않는다.
 	public static Response draft(UUID formId, UUID userId, int formVersion, List<Answer> content, Instant savedAt) {
 		if (userId == null) {
 			throw new IllegalArgumentException("계정 초안은 로그인 사용자만 만든다");
@@ -107,7 +107,7 @@ public class Response {
 				&& this.formId.equals(formId);
 	}
 
-	// 같은 초안의 답을 통째로 바꾼다. 작성 시작 버전은 바꾸지 않는다(SPEC 5절 208행).
+	// 같은 초안의 답을 통째로 바꾼다. 작성 시작 버전은 바꾸지 않는다(SPEC 5절 219행).
 	public void replaceDraftAnswers(List<Answer> answers, Instant now) {
 		requireInProgress();
 		this.content = answers;
@@ -132,7 +132,7 @@ public class Response {
 		this.updatedAt = now;
 	}
 
-	// 제작자의 전체 삭제. 결과·분석·내보내기에서 빠지고, 제출 버전의 문구를 복사해 조회 전용 이력으로 남긴다(SPEC 5절 224행).
+	// 제작자의 전체 삭제. 결과·분석·내보내기에서 빠지고, 제출 버전의 문구를 복사해 조회 전용 이력으로 남긴다(SPEC 5절 235행).
 	public void markCreatorDeleted(Instant now, String formTitle, List<Map<String, Object>> questions) {
 		this.creatorDeletedAt = now;
 		this.historyFormTitle = formTitle;

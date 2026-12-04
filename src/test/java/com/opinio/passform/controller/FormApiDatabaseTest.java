@@ -47,7 +47,7 @@ import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.SampleForms;
 import com.opinio.passform.support.TestData;
 
-// SPEC 5절 115~120행, 187행의 입출력과 오류 코드를 실제 Postgres까지 포함한 전체 경로로 시험한다.
+// SPEC 5절 125~130행, 198행의 입출력과 오류 코드를 실제 Postgres까지 포함한 전체 경로로 시험한다.
 class FormApiDatabaseTest extends DatabaseTest {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -280,7 +280,7 @@ class FormApiDatabaseTest extends DatabaseTest {
 	}
 
 	@Test
-	void SPEC_437행_default_mode가_없으면_schema_invalid다() throws Exception {
+	void SPEC_450행_default_mode가_없으면_schema_invalid다() throws Exception {
 		Map<String, Object> definition = SampleForms.unbranched();
 		SampleForms.settings(definition).put("display", Map.of());
 
@@ -704,7 +704,7 @@ class FormApiDatabaseTest extends DatabaseTest {
 	}
 
 	@Test
-	void AC13_공개_조회는_SPEC_187행의_키와_동의_항목을_준다() throws Exception {
+	void AC13_공개_조회는_SPEC_198행의_키와_동의_항목을_준다() throws Exception {
 		String formId = createOpen(SampleForms.unbranched());
 
 		String body = publicById(formId).andExpect(status().isOk())
@@ -743,7 +743,7 @@ class FormApiDatabaseTest extends DatabaseTest {
 
 		String draft = createDraft(SampleForms.unbranched());
 		expectError(publicById(draft), 404, "not_found");
-		// 제작자가 공개 경로로 불러도 초안은 없는 폼이다(SPEC 187행).
+		// 제작자가 공개 경로로 불러도 초안은 없는 폼이다(SPEC 198행).
 		expectError(mockMvc.perform(get("/forms/" + draft).with(user(owner.toString()))), 404, "not_found");
 	}
 

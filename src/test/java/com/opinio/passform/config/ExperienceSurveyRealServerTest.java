@@ -34,7 +34,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 // 사용 경험 평가 설정이 꺼진 기본 서버(AC95). 실제 Tomcat에 HTTP로 보낸다(CsrfRealServerTest와 같은 방식).
-// 평가 저장 경로는 POST만 공개이고 CSRF는 켜져 있다. 꺼진 서버도 새 제출의 201에 experience_token: null을 늘 넣는다(SPEC 5절 195행).
+// 평가 저장 경로는 POST만 공개이고 CSRF는 켜져 있다. 꺼진 서버도 새 제출의 201에 experience_token: null을 늘 넣는다(SPEC 5절 199행).
 class ExperienceSurveyRealServerTest extends DatabaseTest {
 
 	private static final Pattern TOKEN = Pattern.compile("XSRF-TOKEN=([^;]+)");

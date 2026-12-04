@@ -23,7 +23,7 @@ import com.opinio.passform.service.ResponseChangeService.EditedResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
-// 제출 후 수정·취소(SPEC 5절 194~195행). 로그인 전용이고 본인의 제출 응답만 다룬다.
+// 제출 후 수정·취소(SPEC 5절 205~206행). 로그인 전용이고 본인의 제출 응답만 다룬다.
 @RestController
 public class ResponseChangeController {
 
@@ -62,7 +62,7 @@ public class ResponseChangeController {
 		}
 	}
 
-	// attachments는 남길 attachment_id 목록이다. 생략하면 기존 파일을 모두 유지한다(SPEC 5절 222행).
+	// attachments는 남길 attachment_id 목록이다. 생략하면 기존 파일을 모두 유지한다(SPEC 5절 233행).
 	public record EditRequest(@NotNull List<@NotNull @Valid AnswerRequest> answers, List<@NotNull String> attachments) {
 	}
 

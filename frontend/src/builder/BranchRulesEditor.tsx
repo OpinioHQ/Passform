@@ -31,7 +31,7 @@ const targetKey = (goTo: BranchTarget) =>
 const MISSING = '__missing__';
 
 /**
- * 한 문항의 분기 규칙 목록. 조건 문항·선택지와 이동할 곳은 고를 수 있는 것만 목록에 둔다(SPEC 178행).
+ * 한 문항의 분기 규칙 목록. 조건 문항·선택지와 이동할 곳은 고를 수 있는 것만 목록에 둔다(SPEC 189행).
  * 편집으로 깨진 규칙은 지우지 않고 문제를 보여 준다. 배포 전 검사가 막는다(사람 결정).
  */
 export function BranchRulesEditor({

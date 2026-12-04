@@ -7,8 +7,8 @@ import com.opinio.passform.domain.error.ErrorCode;
 import com.opinio.passform.domain.form.Form;
 import com.opinio.passform.domain.form.FormStatus;
 
-// 제출 후 수정·취소의 판정 한 곳(SPEC 5절 226행, AC16). 수정·취소 API와 이력의 editable·cancellable이 함께 쓴다.
-// 운영 설정과 마감은 폼의 현재 값으로 본다(SPEC 5절 159행). 순서: history_only → form_closed → not_editable·not_cancellable.
+// 제출 후 수정·취소의 판정 한 곳(SPEC 5절 237행, AC16). 수정·취소 API와 이력의 editable·cancellable이 함께 쓴다.
+// 운영 설정과 마감은 폼의 현재 값으로 본다(SPEC 5절 169행). 순서: history_only → form_closed → not_editable·not_cancellable.
 public final class ResponseChangePolicy {
 
 	public enum Change {

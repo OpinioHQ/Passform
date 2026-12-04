@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import com.opinio.passform.domain.analysis.LiteralMatcher;
 import com.opinio.passform.domain.form.VersionQuestions;
 
-// 제작자의 원문을 코드로 판정한다(SPEC 334·338·340·342행). {query}에만 쓴다. {context}에는 원문이 없다.
+// 제작자의 원문을 코드로 판정한다(SPEC 346·350·352·354행). {query}에만 쓴다. {context}에는 원문이 없다.
 // 낱말 목록 기반이라 명시적 표현만 잡는다(시험 데모 3-4절). 애매하면 되묻는 쪽으로 기운다. 틀린 숫자보다 낫다.
 final class QueryText {
 
@@ -40,7 +40,7 @@ final class QueryText {
 
 	private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
-	// 알려진 동작어만 꼬리에서 뗀다. 모르는 "~줘"는 조건으로 남겨 되묻는다(SPEC 334행).
+	// 알려진 동작어만 꼬리에서 뗀다. 모르는 "~줘"는 조건으로 남겨 되묻는다(SPEC 346행).
 	private static final Pattern ACTION_TAIL = Pattern.compile("(알려|보여|세어|정리해|요약해|나열해|찾아|뽑아)(줘|주세요|줄래요|줄래|주라)$");
 
 	// 묻는 끝말("의견있어", "있나요")도 동작어처럼 떼어 남는 낱말만 본다.
@@ -107,7 +107,7 @@ final class QueryText {
 
 	// 표 5행 혼합 부정: 부정 표현이 있는데 부정된 낱말 말고 다른 조건 표현도 남아 있다.
 	// 문항 문구 낱말("맡은 역할이")은 조건이 아니므로 긍정 조건으로 세지 않는다(골든 question_wording_not_dropped_condition과 같은 규칙).
-	// 부정어는 문항 문구("제외 사유")에 들어 있어도 부정으로 센다(SPEC 342행, AC26).
+	// 부정어는 문항 문구("제외 사유")에 들어 있어도 부정으로 센다(SPEC 354행, AC26).
 	static boolean mixesNegation(String query, RequestContext context, List<VersionQuestions> versions) {
 		List<String> words = wordsWithoutAction(query).stream()
 			.filter(word -> isNegation(word) || !isQuestionWording(word, versions))
@@ -129,13 +129,13 @@ final class QueryText {
 		return negated && !positive.isEmpty() && !withinSingleNegatedCondition(positive, context);
 	}
 
-	// "소프트웨어 학과가 아닌"처럼 여러 낱말로 된 조건 하나를 부정하면 혼합이 아니다(SPEC 342행).
+	// "소프트웨어 학과가 아닌"처럼 여러 낱말로 된 조건 하나를 부정하면 혼합이 아니다(SPEC 354행).
 	private static boolean withinSingleNegatedCondition(List<String> positive, RequestContext context) {
 		return "not".equals(context.match()) && context.conditions().size() == 1
 				&& positive.stream().allMatch(context.conditions().get(0)::contains);
 	}
 
-	// SPEC 334행: 파서가 조건을 버린 출력을 전체 건수로 내보내지 않는다. 남는 표현을 되살려 매칭으로 보낸다.
+	// SPEC 346행: 파서가 조건을 버린 출력을 전체 건수로 내보내지 않는다. 남는 표현을 되살려 매칭으로 보낸다.
 	// 부정 표현이 있으면 낱말로 쪼개지 않고 한 덩어리로 둔다. 매칭되지 않아 되묻게 된다.
 	// 요약에서만 "있어" 끝말을 뗀다(summaryWords). count·list·동작 없음은 낱말 그대로 되살린다("의견있어 몇 명?").
 	// target·topic이 있는 요약은 남은 낱말이 대개 의견 표현의 일부다("의견있어"). 부정 표현이 없고, 남는 조건 낱말이 모두
@@ -168,7 +168,7 @@ final class QueryText {
 	}
 
 	// #139: 되살리기에서 sort를 정렬 표현으로 볼 파서 출력. list의 sort는 항상 정렬 표현이다(sort.by는 뒤에서 검증한다).
-	// list가 아닌 sort는 아래를 모두 만족할 때만 정렬 표현으로 본다(SPEC 318행). 하나라도 어긋나면 파서가 조건을 쓰이지
+	// list가 아닌 sort는 아래를 모두 만족할 때만 정렬 표현으로 본다(SPEC 323행). 하나라도 어긋나면 파서가 조건을 쓰이지
 	// 않는 키에 잘못 넣었을 수 있으므로 sort를 없는 것으로 보고 되살린다(#44).
 	// - sort.by가 응답이 남은 버전의 문항 문구와 글자 그대로 같다(ListSort와 같은 기준, 앞뒤 공백은 뗀다)
 	// - sort.by가 어느 버전의 선택지와도 같지 않다(같은 글자의 선택지 조건을 가리지 않게)
@@ -301,7 +301,7 @@ final class QueryText {
 		return words.stream().filter(word -> !FILLERS.contains(word) || kept.contains(word)).toList();
 	}
 
-	// 파서가 summarize의 target을 비우고 문항 이름을 topic에 넣었으면 target으로 옮긴다({query}에만, 되살리기보다 먼저. SPEC 319행).
+	// 파서가 summarize의 target을 비우고 문항 이름을 topic에 넣었으면 target으로 옮긴다({query}에만, 되살리기보다 먼저. SPEC 324행).
 	// topic이 어느 버전의 문항 문구 그 자체일 때만 옮긴다(띄어쓰기·문장부호는 무시하고, 뒤에 조사만 붙은 꼴은 같게 본다).
 	// 문항 문구에 다른 말이 더 붙은 topic("좋았던 점 중 강연이 좋았다")은 의견 찾기이므로 그대로 둔다.
 	static RequestContext topicToTarget(RequestContext parsed, List<VersionQuestions> versions) {
@@ -411,7 +411,7 @@ final class QueryText {
 		return false;
 	}
 
-	// SPEC 334행: 파서가 조건 일부를 버렸으면 원문에 글자 그대로 있는 선택지 문구를 되살린다. 조건이 하나라도 있을 때만 본다.
+	// SPEC 346행: 파서가 조건 일부를 버렸으면 원문에 글자 그대로 있는 선택지 문구를 되살린다. 조건이 하나라도 있을 때만 본다.
 	// 선택지 문구만 되살리고 문항 문구·일반어("수", "명" 등 GENERIC)는 되살리지 않는다.
 	// 원문에서 이미 든 조건이나 쓰이는 target·topic·sort.by가 나온 자리 안의 글자도 그대로 둔다("기획팀" 안의 "기획").
 	// 낱말 경계(앞은 글자가 아님, 뒤는 끝·공백·문장부호·조사)에서만 찾아 "예정" 속 "예" 같은 글자를 되살리지 않는다.

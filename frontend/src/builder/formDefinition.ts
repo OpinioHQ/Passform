@@ -96,7 +96,7 @@ export function removeSection(def: FormDefinition, sectionId: string): FormDefin
   return { ...def, sections: def.sections.filter((s) => s.section_id !== sectionId) };
 }
 
-/** 복제본은 새 ID를 갖고 분기와 본인 정보를 다시 정한다(SPEC 154행). */
+/** 복제본은 새 ID를 갖고 분기와 본인 정보를 다시 정한다(SPEC 164행). */
 function cloneQuestion(question: Question): Question {
   return {
     ...structuredClone(question),
@@ -357,7 +357,7 @@ export function toPreviewForm(
     sections: def.sections,
     display: {
       default_mode: def.settings.display.default_mode,
-      // 공개 조회와 같은 규칙이다(PublicFormService, SPEC 5절 187행). 분기가 없으면 두 보기를 오갈 수 있다.
+      // 공개 조회와 같은 규칙이다(PublicFormService, SPEC 5절 198행). 분기가 없으면 두 보기를 오갈 수 있다.
       allowed_modes: def.sections.some((s) => s.questions.some((q) => q.branch_rules.length > 0))
         ? [def.settings.display.default_mode]
         : ['one_question', 'all_questions'],

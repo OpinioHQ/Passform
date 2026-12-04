@@ -30,8 +30,8 @@ import com.opinio.passform.repository.FormVersionRepository;
 import com.opinio.passform.repository.ResponseRepository;
 import com.opinio.passform.service.PublicFormService.PublicFormView;
 
-// 제출 이력(SPEC 5절 192~193행, AC15). 본인의 submitted 응답만 보인다. 남의 것·없는 것·작성 중인 것은 같은 404다(AC2).
-// 제목·문항 문구는 그 응답의 form_version 정의에서 읽는다. editable·cancellable은 수정·취소 API와 같은 판정으로 낸다(SPEC 5절 226행).
+// 제출 이력(SPEC 5절 203~204행, AC15). 본인의 submitted 응답만 보인다. 남의 것·없는 것·작성 중인 것은 같은 404다(AC2).
+// 제목·문항 문구는 그 응답의 form_version 정의에서 읽는다. editable·cancellable은 수정·취소 API와 같은 판정으로 낸다(SPEC 5절 237행).
 @Service
 public class ResponseHistoryService {
 
@@ -87,7 +87,7 @@ public class ResponseHistoryService {
 			.filter(found -> found.getStatus() == ResponseStatus.SUBMITTED && userId.equals(found.getUserId()))
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
 		Form form = forms.findById(response.getFormId()).filter(found -> !found.isDeleted()).orElse(null);
-		// 폼이나 받은 응답 전체가 삭제되면 조회 전용 이력이다(form_definition: null, SPEC 5절 193행).
+		// 폼이나 받은 응답 전체가 삭제되면 조회 전용 이력이다(form_definition: null, SPEC 5절 204행).
 		Map<String, Object> definition = form == null || response.getCreatorDeletedAt() != null ? null
 				: versions.findById(versionIdOf(response)).map(FormVersion::getDefinition).orElse(null);
 		PublicFormView view = definition == null ? null : publicForms.viewOfVersion(form, response.getFormVersion());

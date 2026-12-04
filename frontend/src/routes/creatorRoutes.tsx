@@ -233,7 +233,7 @@ export function CreatedFormsRoute() {
   );
 }
 
-/** 작업을 시작할 때 제작자 소유 초안을 만든다(SPEC 153행). 기본 동의 템플릿을 미리 고른다(SPEC 210행). */
+/** 작업을 시작할 때 제작자 소유 초안을 만든다(SPEC 163행). 기본 동의 템플릿을 미리 고른다(SPEC 221행). */
 async function createDraft(): Promise<string> {
   const templates = await api.consentTemplates();
   const chosen =

@@ -36,11 +36,11 @@
 
 | 필드 | 규칙 | 근거 |
 |---|---|---|
-| `versions` | 현재 `submitted` 응답이 남은 버전. 없으면 최신 버전 하나 | SPEC 343행, AC22 |
+| `versions` | 현재 `submitted` 응답이 남은 버전. 없으면 최신 버전 하나 | SPEC 355행, AC22 |
 | `number` | 그 버전에서 섹션 순서대로 이어 센 번호 | 스파이크 |
 | `latest_number` | 같은 `question_id`의 최신 버전 번호. 없으면 `null` | `docs/spikes/condition_matching_data/label_rules.md` 4절(팀 결정) |
 | `question_id` | 버전을 넘어 같은 문항의 기준 | AC19, 시드 README |
-| `is_personal` | `profile_key`가 있거나 `input_format.kind`가 이름·휴대전화·집전화·주소·학번·학과·이메일 | SPEC 168행 |
+| `is_personal` | `profile_key`가 있거나 `input_format.kind`가 이름·휴대전화·집전화·주소·학번·학과·이메일 | SPEC 179행 |
 
 ## 누가 쓰나
 
@@ -52,7 +52,7 @@
 | 되묻기 후보 | `form_version`, `question_id`, `question_note`, `options` |
 | 요약 대상 판정 | `question_type`, `is_personal` |
 
-요약 가능 문항은 `short_answer`·`long_answer` 중 `is_personal: false`다(SPEC 316행). 분기 건너뜀 판정은 이 정보가 아니라 폼 정의 전체와 응답 경로로 한다.
+요약 가능 문항은 `short_answer`·`long_answer` 중 `is_personal: false`다(SPEC 328행). 분기 건너뜀 판정은 이 정보가 아니라 폼 정의 전체와 응답 경로로 한다.
 
 ## 매처 입력과 출력 (스파이크 그대로)
 

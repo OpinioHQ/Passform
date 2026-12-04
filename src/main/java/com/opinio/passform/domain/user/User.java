@@ -41,7 +41,7 @@ public class User {
 	protected User() {
 	}
 
-	// 마감 알림의 기본값은 켬이다(SPEC 5절 101행).
+	// 마감 알림의 기본값은 켬이다(SPEC 5절 109행).
 	public User(String name, String email, String oauthProvider, String oauthSubject, Instant createdAt) {
 		this.name = name;
 		this.email = email;

@@ -12,7 +12,7 @@ import com.opinio.passform.domain.error.ErrorCode;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-// 근거만 보고 요약문을 쓴다. 보내는 것은 근거와 코드가 센 개수, 제출 버전과 그 버전의 문항 문구뿐이다(SPEC 332행).
+// 근거만 보고 요약문을 쓴다. 보내는 것은 근거와 코드가 센 개수, 제출 버전과 그 버전의 문항 문구뿐이다(SPEC 344행).
 @Component
 public class SummaryWriter {
 

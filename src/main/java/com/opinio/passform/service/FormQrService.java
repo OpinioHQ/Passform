@@ -10,7 +10,7 @@ import com.opinio.passform.domain.error.ErrorCode;
 import com.opinio.passform.domain.form.Form;
 import com.opinio.passform.repository.FormRepository;
 
-// 공유 링크 QR(SPEC 5절 126행, AC10). 제작자만 받는다(AC2).
+// 공유 링크 QR(SPEC 5절 136행, AC10). 제작자만 받는다(AC2).
 @Service
 public class FormQrService {
 

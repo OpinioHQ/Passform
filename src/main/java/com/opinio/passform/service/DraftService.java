@@ -22,7 +22,7 @@ import com.opinio.passform.repository.SavedFormRepository;
 import com.opinio.passform.repository.UserRepository;
 import com.opinio.passform.service.PublicFormService.PublicFormView;
 
-// 로그인 응답자의 계정 초안(SPEC 5절 189~191행, 205~208행, AC82·AC83). 본인 것만 다룬다.
+// 로그인 응답자의 계정 초안(SPEC 5절 200~202행, 216~219행, AC82·AC83). 본인 것만 다룬다.
 // 초안에는 필수·형식·분기 같은 제출 검증을 하지 않고, 동의나 제출로 처리하지 않는다.
 // 초안은 in_progress라 결과·분석·내보내기가 읽는 ResponseRepository.findSubmittedNotDeletedByFormId에 나타나지 않는다.
 @Service
@@ -53,7 +53,7 @@ public class DraftService {
 		this.clock = clock;
 	}
 
-	// 초안과 작성 시작 버전의 정의. 폼이 닫혔어도 초안은 보존하므로 돌려준다(SPEC 5절 208행).
+	// 초안과 작성 시작 버전의 정의. 폼이 닫혔어도 초안은 보존하므로 돌려준다(SPEC 5절 219행).
 	@Transactional(readOnly = true)
 	public DraftView find(UUID userId, UUID formId) {
 		Form form = visibleForm(formId);
@@ -68,7 +68,7 @@ public class DraftService {
 	public SaveResult save(UUID userId, UUID formId, int formVersion, List<Answer> answers) {
 		// 같은 사용자의 요청을 한 번에 하나씩 처리한다. 동시 첫 저장에서도 초안은 한 건이고 유일 제약 위반(500)이 나지 않는다.
 		users.findByIdForUpdate(userId).orElseThrow(CurrentUserService::noLogin);
-		// 계정 초안의 답은 응답자 자신의 사용량이다(SPEC 5절 172행).
+		// 계정 초안의 답은 응답자 자신의 사용량이다(SPEC 5절 183행).
 		long usedBefore = storageRules.lockAndMeasure(userId);
 		Form form = visibleForm(formId);
 		Instant now = clock.instant();
@@ -97,7 +97,7 @@ public class DraftService {
 		return new SaveResult(draft.getId(), now, created);
 	}
 
-	// 본인의 작성 중 답만 지운다. 없어도 204다(SPEC 5절 191행). 내 폼함 항목과 제출 응답은 그대로 둔다.
+	// 본인의 작성 중 답만 지운다. 없어도 204다(SPEC 5절 202행). 내 폼함 항목과 제출 응답은 그대로 둔다.
 	@Transactional
 	public void delete(UUID userId, UUID formId) {
 		responses.findDraftForUpdate(userId, formId).ifPresent(responses::delete);

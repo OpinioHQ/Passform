@@ -35,7 +35,7 @@ import com.opinio.passform.service.SubmitCommand;
 
 import jakarta.validation.Valid;
 
-// 파일이 있는 제출·수정과 응답 첨부 다운로드(SPEC 5절 188·194·198행).
+// 파일이 있는 제출·수정과 응답 첨부 다운로드(SPEC 5절 199·205·209행).
 // multipart의 data 부분은 JSON API와 같은 본문이고, files와 file_question_ids는 같은 순서로 짝을 이룬다.
 @RestController
 public class ResponseFileController {

@@ -30,7 +30,7 @@ class PublicPathRealServerTest extends DatabaseTest {
 		return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
 	}
 
-	// 187행 폼 공개 조회, 196·197행 폼 설명란·문항 첨부. 제출(188행)은 CsrfRealServerTest가 본다.
+	// 198행 폼 공개 조회, 207·208행 폼 설명란·문항 첨부. 제출(199행)은 CsrfRealServerTest가 본다.
 	@ParameterizedTest
 	@ValueSource(strings = { "/f/some-slug", "/forms/{id}", "/forms/{id}/attachments/a1",
 			"/forms/{id}/questions/q1/attachments/a1" })
@@ -38,7 +38,7 @@ class PublicPathRealServerTest extends DatabaseTest {
 		assertThat(anonymousGet(path.replace("/forms/{id}", FORM))).isNotEqualTo(401).isEqualTo(404);
 	}
 
-	// 제작자 전용(116, 125, 126, 234, 236행)과 응답 첨부(198행)는 열리지 않는다.
+	// 제작자 전용(126, 135, 136, 245, 248행)과 응답 첨부(209행)는 열리지 않는다.
 	@ParameterizedTest
 	@ValueSource(strings = { "/forms/{id}/definition", "/forms/{id}/branch-graph", "/forms/{id}/qr",
 			"/forms/{id}/results", "/forms/{id}/responses/r1", "/forms/{id}/responses/r1/attachments/a1",

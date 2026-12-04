@@ -16,7 +16,7 @@ public record AnalyzeView(String status, RequestContext context, List<MatchedVie
 		return new AnalyzeView("ok", context, matched, coverage, result, null);
 	}
 
-	// 평가 함수의 Coverage(요약 범위 포함)에 list 정렬 범위를 더한 출력이다(SPEC 314행). 해당 범위가 없으면 키를 내지 않는다.
+	// 평가 함수의 Coverage(요약 범위 포함)에 list 정렬 범위를 더한 출력이다(SPEC 326행). 해당 범위가 없으면 키를 내지 않는다.
 	@JsonInclude(Include.NON_NULL)
 	public record CoverageView(int totalSubmittedCount, int notEvaluableCount, List<VersionCoverage> notEvaluableByVersion,
 			List<Integer> sortUnavailableByVersion, List<SummaryUnavailableVersion> summaryUnavailableByVersion) {
@@ -40,7 +40,7 @@ public record AnalyzeView(String status, RequestContext context, List<MatchedVie
 	public record ResultView(String operation, int count, List<String> responseIds, SummaryView summary) {
 	}
 
-	// options는 사유에 따라 문자열이거나 QuestionOption이다(SPEC 336~347행).
+	// options는 사유에 따라 문자열이거나 QuestionOption이다(SPEC 348~359행).
 	public record ClarifyView(String reason, String message, List<?> options) {
 	}
 

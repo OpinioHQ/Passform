@@ -150,7 +150,7 @@ const seoulClock = new Intl.DateTimeFormat('ko-KR', {
   hourCycle: 'h23',
 });
 
-/** 자동 저장 상태(SPEC 5절 205행). 실패는 성공한 척하지 않는다(AC82). */
+/** 자동 저장 상태(SPEC 5절 216행). 실패는 성공한 척하지 않는다(AC82). */
 function AutosaveStatusLine({
   kind,
   status,
@@ -180,7 +180,7 @@ function AutosaveStatusLine({
           : kind === 'account'
             ? ''
             : '답은 이 브라우저에만 저장돼요.';
-  // 로그인 사용자의 입력 전 안내는 두지 않는다. 입력하면 바로 저장 상태가 보인다(SPEC 5절 212행).
+  // 로그인 사용자의 입력 전 안내는 두지 않는다. 입력하면 바로 저장 상태가 보인다(SPEC 5절 216행).
   if (!text) return null;
   return (
     <small className="autosave-status" role="status" data-testid="autosave-status">
@@ -349,7 +349,7 @@ function ResponseForm({
   function update(question: Question, value: AnswerValue) {
     const next = { ...answers, [question.question_id]: value };
     setAnswers(next);
-    // 답이 바뀌면 자동 저장한다. 초안 저장은 동의나 제출이 아니다(SPEC 5절 205·207행).
+    // 답이 바뀌면 자동 저장한다. 초안 저장은 동의나 제출이 아니다(SPEC 5절 216·218행).
     autosave.schedule(next);
     setSuggested((prev) => {
       if (!(question.question_id in prev)) return prev;
@@ -399,7 +399,7 @@ function ResponseForm({
     setAutofillNotice(parts.join(' '));
   }
 
-  // 버전이 바뀐 뒤 "최신 폼 다시 열기"는 옛 답을 지우고 새로 시작하는 선택이다(T4 사람 결정, SPEC 5절 208행).
+  // 버전이 바뀐 뒤 "최신 폼 다시 열기"는 옛 답을 지우고 새로 시작하는 선택이다(T4 사람 결정, SPEC 5절 219행).
   // 지우지 못해도 다시 연다. 그때는 옛 초안 안내가 다시 지울 기회를 준다.
   async function reopenLatest() {
     const settled = autosave.cancel();
@@ -412,7 +412,7 @@ function ResponseForm({
     (onReload ?? onRestart)();
   }
 
-  // 응답자가 작성 중 초안을 직접 지운다(SPEC 5절 208행). 지우지 못하면 답은 그대로 둔다.
+  // 응답자가 작성 중 초안을 직접 지운다(SPEC 5절 219행). 지우지 못하면 답은 그대로 둔다.
   async function discardDraft() {
     if (!sink) return;
     // 이미 보낸 저장이 끝난 뒤 지운다. 지운 뒤에 저장이 처리되면 초안이 되살아난다.
@@ -512,7 +512,7 @@ function ResponseForm({
       else if (first) setScrollTarget(first.question_id);
       return;
     }
-    // 미리보기는 같은 검사를 거친 뒤 제출만 하지 않는다. 응답·결과 집계를 만들지 않는다(SPEC 5절 181행).
+    // 미리보기는 같은 검사를 거친 뒤 제출만 하지 않는다. 응답·결과 집계를 만들지 않는다(SPEC 5절 191행).
     if (preview) {
       setPreviewNotice(true);
       return;
@@ -526,7 +526,7 @@ function ResponseForm({
       return;
     }
     setBusy(true);
-    // 기다리던 자동 저장을 먼저 끝낸다. 그래야 계정 초안이 하나뿐이고 그 ID로 제출한다(SPEC 5절 216행).
+    // 기다리던 자동 저장을 먼저 끝낸다. 그래야 계정 초안이 하나뿐이고 그 ID로 제출한다(SPEC 5절 227행).
     await autosave.flush();
     const draftResponseId = sink?.draftResponseId() ?? null;
     // 경로는 보내지 않는다. 건너뛴 문항의 답은 서버가 다시 계산해 뺀다(AGENTS.md 5절).
@@ -615,7 +615,7 @@ function ResponseForm({
             <Button variant="secondary" onClick={onRestart}>
               새 응답 작성
             </Button>
-            {/* 로그인 응답만 계정의 제출 내역에 남는다(SPEC 5절 232행). */}
+            {/* 로그인 응답만 계정의 제출 내역에 남는다(SPEC 5절 236행). */}
             {responseId && sink?.kind === 'account' && <HistoryButton responseId={responseId} />}
           </div>
         </Panel>
@@ -1051,7 +1051,7 @@ function ResponseForm({
           {draftNotice}
         </p>
       )}
-      {/* 로그인 초안을 이어 쓰는데 파일이 없으면 다른 기기에서 고른 파일을 다시 고르라고(SPEC 5절 212행, AC82),
+      {/* 로그인 초안을 이어 쓰는데 파일이 없으면 다른 기기에서 고른 파일을 다시 고르라고(SPEC 5절 216행, AC82),
           파일을 고른 뒤에는 이 브라우저에만 있다고 알린다. 비로그인 초안은 이 브라우저에만 있어 재첨부 안내가 맞지 않는다. */}
       {files &&
         !preview &&

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.opinio.passform.service.CurrentUserService;
 import com.opinio.passform.service.FormDeletionService;
 
-// 제작자의 폼 단위 삭제(SPEC 5절 119·237·238행). 설정 editable·cancellable과 무관하다(226행).
+// 제작자의 폼 단위 삭제(SPEC 5절 129·249·250행). 설정 editable·cancellable과 무관하다(237행).
 @RestController
 public class FormDeletionController {
 

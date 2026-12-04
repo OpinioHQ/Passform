@@ -47,7 +47,7 @@ import com.opinio.passform.service.analysis.SummaryView.ThemesItem;
 
 import tools.jackson.databind.json.JsonMapper;
 
-// SPEC 319·338·341행 서버 보정(EVAL_DESIGN 5절 백로그 1의 서버 안전망, 2, 3). 위임 프롬프트의 표를 옮긴 단위 시험이다.
+// SPEC 324·343·346행 서버 보정(EVAL_DESIGN 5절 백로그 1의 서버 안전망, 2, 3). 위임 프롬프트의 표를 옮긴 단위 시험이다.
 // 파서 출력은 표에 적힌 그대로 모의 파서가 내고, 기대값은 사람이 정한 것이다. 폼은 시드·evals fixture를 읽기만 한다.
 // 매처는 글자 규칙(LiteralMatcher)만 쓴다. 요약 서비스는 모의 객체이고 받은 context를 본다.
 class QueryCorrectionTest {
@@ -341,7 +341,7 @@ class QueryCorrectionTest {
 	}
 
 	// 파서가 조건을 target에 섞은 꼴: 파서 조건이 없고, 남은 말이 문항 문구 앞의 선택지 하나이며, 원문에도 다른 말이 없으면
-	// 그 선택지를 조건으로, 문항 문구를 target으로 고쳐 진행한다(SPEC 338행).
+	// 그 선택지를 조건으로, 문항 문구를 target으로 고쳐 진행한다(SPEC 343행).
 
 	@Test
 	void 홍보_지원자의_지원_동기는_홍보를_조건으로_지원_동기를_요약한다() {
@@ -429,7 +429,7 @@ class QueryCorrectionTest {
 		assertThat(QueryText.residualWords("홍보 지원자들의 지원 동기 요약해줘", List.of("지원 동기", "홍보"), versions)).isEmpty();
 	}
 
-	// 일반어와 글자가 같은 선택지("학생")는 꺼내지 않는다. 그 폼에서는 되묻기로 간다(SPEC 338행).
+	// 일반어와 글자가 같은 선택지("학생")는 꺼내지 않는다. 그 폼에서는 되묻기로 간다(SPEC 343행).
 	@Test
 	void 일반어와_같은_선택지는_조건으로_꺼내지_않는다() {
 		List<VersionQuestions> versions = List.of(jobVersion(List.of("학생", "직장인")));
@@ -484,7 +484,7 @@ class QueryCorrectionTest {
 	}
 
 	// PR #156 리뷰 반영
-	// {context}는 보낸 조건대로 센다. target 나머지의 선택지를 조건으로 되살리지 않는다(SPEC 319행).
+	// {context}는 보낸 조건대로 센다. target 나머지의 선택지를 조건으로 되살리지 않는다(SPEC 324행).
 
 	@Test
 	void context의_target_나머지_선택지는_조건으로_더하지_않고_unknown_condition이다() {
@@ -508,7 +508,7 @@ class QueryCorrectionTest {
 		assertThat(count.result().count()).isEqualTo(4);
 	}
 
-	// 여러 문항 문구를 이은 target 사이에 다른 낱말이 끼면 문항을 찾지 못한 것으로 본다(SPEC 338행).
+	// 여러 문항 문구를 이은 target 사이에 다른 낱말이 끼면 문항을 찾지 못한 것으로 본다(SPEC 343행).
 
 	@Test
 	void 리뷰3_버전마다_문구가_다른_문항을_이은_target_사이에_선택지가_끼면_찾지_못한_것이다() {

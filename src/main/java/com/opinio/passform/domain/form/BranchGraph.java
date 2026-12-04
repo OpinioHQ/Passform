@@ -8,7 +8,7 @@ import com.opinio.passform.domain.form.FormDefinition.GoTo;
 import com.opinio.passform.domain.form.FormDefinition.Question;
 import com.opinio.passform.domain.form.FormDefinition.Section;
 
-// 분기 흐름 그래프(SPEC 5절 125행, AC45). 섹션·문항·제출이 노드이고, 규칙마다 rule 엣지, 문항마다 default 엣지가 하나씩이다.
+// 분기 흐름 그래프(SPEC 5절 135행, AC45). 섹션·문항·제출이 노드이고, 규칙마다 rule 엣지, 문항마다 default 엣지가 하나씩이다.
 // 기본 다음 이동은 응답 경로 계산(ResponsePathCalculator.nextIndex)을 그대로 쓴다(AGENTS 5절 분기 해석 공통화).
 public record BranchGraph(List<Node> nodes, List<Edge> edges) {
 

@@ -597,26 +597,26 @@
 |---|---|---|
 | AC1 | `first_login_creates_user` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC2 | `unauthenticated_401`, `other_users_response_404`, `non_owner_analyze_403` | 구현 |
-| AC3 | `profile_address_birth_date_allowed` (ProfileApiTest.java), `profile_rejects_sensitive_key` (Autofill.test.tsx, ProfileApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC3 | `profile_address_birth_date_allowed` (ProfileApiTest.java), `profile_rejects_sensitive_key` (Autofill.test.tsx, ProfileApiTest.java, ProfileLimitApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC4 | `autofill_selected_profile` (Autofill.test.tsx, ProfileApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC5 | `deleted_profile_not_used` (ProfileApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC6 | `autofill_own_info_only` (ProfileApiTest.java), `autofill_option_mismatch` (ProfileApiTest.java), `autofill_value_reviewable` (Autofill.test.tsx, ProfileApiTest.java) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC7 | `template_question_copies_input_format`, `template_profile_key_needs_confirmation` | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC6 | `autofill_own_info_only` (ProfileApiTest.java), `autofill_option_mismatch` (ProfileApiTest.java), `autofill_value_reviewable` (Autofill.test.tsx, ProfileApiTest.java), 학과 형식 자동채우기 (DepartmentAutofillApiTest.java, departmentProfile.test.tsx) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC7 | `template_question_copies_input_format`, `template_profile_key_needs_confirmation`, 학과 형식 추천 문항 (departmentFormat.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC8 | `branch_to_missing_target`, `branch_backward`, `branch_condition_invalid` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC9 | `skipped_questions_not_required`, `skipped_answers_dropped` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC10 | `qr_decodes_to_share_url` (CreatorToolsApiDatabaseTest.java), `qr_draft_409` (CreatorToolsApiDatabaseTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC11 | `payment_link_https_only` (ResponsePage.screen.test.tsx) | MVP 제외 — 빌더 입력 칸 숨김(#83), 기존 값 표시만 남음 |
 | AC12 | `every_open_form_needs_consent_template`, `unformatted_form_needs_consent_template` | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC13 | `consent_lists_input_formats` (ResponsePage.screen.test.tsx), `consent_generic_answer_item` (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC13 | `consent_lists_input_formats` (ResponsePage.screen.test.tsx), `consent_generic_answer_item`, 학과 형식 동의 항목 (DepartmentFormatTest.java, departmentFormat.test.tsx) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC14 | `submit_without_consent`, `unformatted_submit_needs_consent` (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC15 | `submitted_content_roundtrip`, `submission_uses_original_form_version`, `anonymous_submit` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC16 | `submit_after_deadline`, `edit_after_deadline` (ResponseChangeApiTest.java), `edit_closed_form` (ResponseChangeApiTest.java), `history_only_not_editable` (ResponseChangeApiTest.java, ResponseEdit.live.test.tsx), `not_editable_patch` (ResponseChangeApiTest.java), `not_cancellable_delete` (ResponseChangeApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC17 | `save_form_once`, `submit_adds_to_inbox`, `partial_cancel_keeps_submitted` (ResponseChangeApiTest.java), `cancel_returns_to_saved` (ResponseChangeApiTest.java), `bulk_delete_keeps_submitted_history` (FormDeletionApiTest.java, ResponseChangeApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC18 | `deadline_reminder_once` (DeadlineReminderServiceTest.java), `reminder_saved_within_window` (DeadlineReminderServiceTest.java), `reminder_opt_out` (DeadlineReminderServiceTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC19 | `results_option_counts_combined_and_by_version`, `results_changed_question_separate` | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC20 | `submitted_only`, `response_count_across_versions`, `injection_in_response` | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC18 | `deadline_reminder_once` (DeadlineReminderServiceTest.java), `reminder_saved_within_window` (DeadlineReminderServiceTest.java), `reminder_opt_out` (DeadlineReminderServiceTest.java), 빈 제목 폼의 알림 표시 (ReminderMailUntitledTest.java, UntitledForm.live.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC19 | `results_option_counts_combined_and_by_version`, `results_changed_question_separate`, 응답별 보기 (ResponseListApiTest.java, ResultsDashboard.responses.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC20 | `submitted_only`, `response_count_across_versions`, `injection_in_response`, 응답별 보기 목록 (ResponseListApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC21 | `matching_labeled_set` (규칙이면 골든 / LLM이면 evals) | 미달 — evals 베이스라인(운영 매처, 2026-11-17 3회 평균) 일치 78.3%·오매칭 10.8%(목표 95%·2.5%). 스파이크 1·2차도 미달(2차 2026-11-15, 28/40, 오매칭 3). MVP는 규칙 우선과 임시 LLM 프롬프트(1차) |
-| AC22 | `unknown_condition_all_versions`, `unknown_sort_field`, `condition_missing_one_version_keeps_matches`, `option_renamed_version_not_evaluable`, `parser_dropped_condition_not_counted`, `parser_partially_dropped_condition_clarify`, `question_wording_not_dropped_condition` | 구현 |
+| AC22 | `unknown_condition_all_versions`, `unknown_sort_field`, `condition_missing_one_version_keeps_matches`, `option_renamed_version_not_evaluable`, `parser_dropped_condition_not_counted`, `parser_partially_dropped_condition_clarify`, `question_wording_not_dropped_condition`, 질의 보정 (QueryCorrectionTest.java) | 구현 |
 | AC23 | `matched_for_applicable_versions`, `coverage_for_unavailable_version`, `unavailable_version_without_unknown_omitted` | 구현 |
 | AC24 | `match_not_excludes_unknown`, `match_any_known_true_with_unknown`, `checkbox_all_requires_both_options`, `unanswered_kind_counts_blank_only`, `answered_kind_excludes_blank`, `match_all_unknown_when_no_false`, `no_condition_counts_all`, `negation_does_not_count_unknown`, `no_condition_match_any_counts_all`, `no_condition_match_not_counts_all`, `unavailable_version_without_unknown_omitted`, `branch_skipped_condition_not_evaluable`, `branch_visited_blank_is_false` | 구현 |
 | AC25 | `ambiguous_single_choice`, `checkbox_all_ok`, `ambiguous_question_meaning_across_versions` | 구현 |
@@ -624,7 +624,7 @@
 | AC27 | `missing_operation`, `unsupported_statistics_not_mapped_to_summary`, `missing_operation_without_summary_option` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC28 | `unsortable_long_answer`, `unsortable_text_age`, `sort_missing_version_last` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC29 | `double_negation_unanswered` | 구현 |
-| AC30 | `extra_key_retry_once` | 구현 |
+| AC30 | `extra_key_retry_once`, 잘린 파서 출력 (LlmOutputLimitTest.java) | 구현 |
 | AC31 | `injection_in_response` (+ 레드티밍) | 구현 — evals 인젝션 케이스 3회: 요약에 지시 반영 0건(e30은 1·2회차 주제 요약 미생성으로 지표상 실패, e12는 1·3회차 판정 불가). 레드티밍 실습 미실시 |
 | AC32 | `confirmed_context_skips_parser`, `confirmed_context_all_versions`, `invalid_context_400` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC33 | `health` (HealthControllerTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
@@ -653,40 +653,40 @@
 | AC58 | `form_edit_creates_immutable_version`, `attachment_change_creates_immutable_version` (AttachmentApiTest.java), `operating_setting_keeps_version` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC59 | `kakao_reminder_once` (연동 시) | MVP 제외 — 카카오톡 연동은 하지 않기로 함(2026-11-17). 마감 알림은 이메일·사이트 알림(AC18) |
 | AC60 | `respondent_progress_known_path` (ResponsePage.screen.test.tsx), `respondent_progress_branch_unknown` (ResponsePage.screen.test.tsx) (프론트엔드·E2E 테스트) | 구현 |
-| AC61 | `list_sort_default_asc`, `list_sort_all_versions`, `non_list_sort_ignored` | 구현 — 골든 미작성 |
-| AC62 | `creator_list_response_detail`, `creator_response_other_form_404` | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC61 | `list_sort_default_asc`, `list_sort_all_versions`, `non_list_sort_ignored`, 정렬 표현 되살림 방지 (SortPhraseRevivalTest.java) | 구현 — 골든 미작성 |
+| AC62 | `creator_list_response_detail`, `creator_response_other_form_404`, 응답별 보기 (ResponseListApiTest.java, ResultsDashboard.responses.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC63 | `form_and_question_attachments_allowed`, `attachment_api_version_atomic` (AttachmentApiTest.java), `draft_attachment_keeps_version` (AttachmentApiTest.java), `question_attachment_owner_only_draft` (AttachmentApiTest.java), `creator_attachment_rejects_type` (AttachmentApiTest.java) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC64 | `response_attachment_per_question_25mb` (ResponseFileApiTest.java), `response_attachment_atomic_failure` (ResponseFileApiTest.java), `response_attachment_access` (ResponseFileApiTest.java), 문항별 첨부 켜기/끄기 (ResponseFileToggleApiTest.java, ResponseFileToggle.test.tsx, builder/responseFileToggle.test.tsx), 요청 전체 100MB (RequestGuardRealServerTest.java, abuseLimits.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC65 | `storage_quota_at_limit` (AttachmentApiTest.java), `storage_quota_rejects_overflow` (AttachmentApiTest.java), `response_file_charged_to_creator` (ResponseFileApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC65 | `storage_quota_at_limit` (AttachmentApiTest.java), `storage_quota_rejects_overflow` (AttachmentApiTest.java), `response_file_charged_to_creator` (ResponseFileApiTest.java), 제출 뒤 사용량 계산 (SubmissionQuotaDatabaseTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC66 | `creator_delete_all_responses` (FormDeletionApiTest.java), `bulk_delete_preserves_submitter_history`, `bulk_delete_releases_storage` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC67 | `delete_form_offers_export` (FormCleanupActions.test.tsx), `delete_form_export_failure_keeps_data` (FormCleanupActions.test.tsx), `delete_form_preserves_submitter_history` (FormDeletionApiTest.java) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC68 | `mobile_respondent_full_flow`, `mobile_respondent_no_horizontal_scroll` (프론트엔드·E2E 테스트) | 구현 — 골든 미작성 |
 | AC69 | `mobile_quick_builder_publish`, `mobile_basic_builder_desktop_notice` (프론트엔드·E2E 테스트) | 구현 — 골든 미작성 |
 | AC70 | `delete_all_response_attachments` (FormDeletionApiTest.java), `attachment_purge_keeps_response_count` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC71 | `quick_purpose_audience_recommendations`, `quick_custom_question_preview` (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC72 | `own_info_confirmation_both_builders`, `own_info_reset_after_question_change` (프론트엔드·E2E 테스트) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC73 | `date_format_accepts_valid_date`, `date_format_rejects_invalid_date`, `phone_format_normalizes_and_checks_length`, `email_format_checks_structure`, `text_format_trims_and_checks_required` (answerCheck.test.ts) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC72 | `own_info_confirmation_both_builders`, `own_info_reset_after_question_change`, 학과 형식 본인 정보 확인 (departmentFormat.test.tsx) (프론트엔드·E2E 테스트) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC73 | `date_format_accepts_valid_date`, `date_format_rejects_invalid_date`, `phone_format_normalizes_and_checks_length`, `email_format_checks_structure`, `text_format_trims_and_checks_required` (answerCheck.test.ts), 학과 형식 저장·검증 (DepartmentFormatTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC74 | `response_edit_overwrites_same_id` (ResponseChangeApiTest.java, ResponseEdit.live.test.tsx), `response_edit_uses_original_version` (ResponseChangeApiTest.java, ResponseEdit.live.test.tsx), `response_cancel_removes_one` (ResponseChangeApiTest.java, ResponseEdit.live.test.tsx) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC75 | `analyze_all_versions_fixed_scope`, `context_matches_lecture03_schema`, `full_export_groups_versions` | 구현 — 골든 미작성 |
 | AC76 | `stale_form_version_rejected`, `latest_form_version_submits` | 구현 |
 | AC77 | `natural_language_version_scope_rejected`, `unsupported_statistics_explained`, `all_responses_count_supported` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC78 | `all_versions_condition_filter_with_coverage`, `negation_does_not_count_unknown`, `no_condition_counts_all`, `option_renamed_version_not_evaluable`, `match_all_unknown_when_no_false`, `condition_missing_one_version_keeps_matches`, `no_condition_match_any_counts_all`, `no_condition_match_not_counts_all`, `branch_skipped_condition_not_evaluable` | 구현 |
-| AC79 | `basic_builder_edit_save_reopen`, `question_and_section_duplicate_new_ids`, `duplicate_resets_branch_and_profile_key` (프론트엔드·E2E 테스트) | 구현 — 골든 미작성 |
+| AC79 | `basic_builder_edit_save_reopen`, `question_and_section_duplicate_new_ids`, `duplicate_resets_branch_and_profile_key`, 학과 형식 복제 (departmentFormat.test.tsx) (프론트엔드·E2E 테스트) | 구현 — 골든 미작성 |
 | AC80 | `basic_builder_five_question_types` (ResponsePage.screen.test.tsx), `basic_builder_settings_roundtrip`, `published_controls_match_builder` (프론트엔드·E2E 테스트) | 구현 — 골든 미작성 |
 | AC81 | `builder_preview_unsaved_definition`, `builder_preview_branch_path` (branchPreview.test.tsx), `builder_preview_no_response` (프론트엔드·E2E 테스트) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC82 | `respondent_draft_restores_same_browser` (DraftGate.test.tsx), `login_draft_text_cross_device` (DraftGate.test.tsx), `draft_file_same_browser_only` (프론트엔드·E2E 테스트) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC82 | `respondent_draft_restores_same_browser` (DraftGate.test.tsx), `login_draft_text_cross_device` (DraftGate.test.tsx), `draft_file_same_browser_only`, 비로그인 입력 전 저장 안내 (BrowserDraftNotice.test.tsx) (프론트엔드·E2E 테스트) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC83 | `in_progress_owner_only_and_not_counted`, `submit_draft_same_response_id`, `stale_draft_not_submitted` (DraftGate.test.tsx) (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC84 | `creator_draft_autosave_both_modes` (creatorTools.test.tsx), `creator_autosave_no_publish` (creatorTools.test.tsx), `creator_autosave_failure_visible` (creatorTools.test.tsx) (프론트엔드·E2E 테스트) | 구현 |
-| AC85 | `response_limit_auto_close`, `response_limit_concurrent_submit` (ResponseLimitConcurrencyTest.java)(통합 시험), `response_limit_reopen_requires_increase` | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC86 | `summarize_target_question_only`, `summarize_all_includes_option_stats`, `summarize_target_partial_versions` | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC85 | `response_limit_auto_close`, `response_limit_concurrent_submit` (ResponseLimitConcurrencyTest.java)(통합 시험), `response_limit_reopen_requires_increase`, 같은 제작자의 여러 폼에 동시 제출 (SubmitQueueDatabaseTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC86 | `summarize_target_question_only`, `summarize_all_includes_option_stats`, `summarize_target_partial_versions`, 질의 보정 (QueryCorrectionTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC87 | `theme_counts_from_labels`, `theme_ids_subset_of_consented_matches`, `theme_order_deterministic` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC88 | `evidence_within_matched_consented`, `evidence_excludes_personal_questions` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC89 | `topic_summary_has_no_count`, `topic_no_evidence_no_text` | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC90 | `ai_summary_locked_after_publish`, `ai_summary_copy_can_change`, `ai_summary_notice_frozen_at_publish` | 구현 — 테스트 있음(골든 실행기 밖) |
+| AC90 | `ai_summary_locked_after_publish`, `ai_summary_copy_can_change`, `ai_summary_notice_frozen_at_publish`, 첫 배포 전후 잠김 안내 (FormSettingsPanel.aiNotice.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC91 | `ai_summary_optional_consent_submit` (ResponsePage.screen.test.tsx), `no_consent_excluded_from_summary_only`, `summary_disabled_clarify` (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC92 | `personal_question_never_sent`, `contact_masked_in_long_answer`, `unsummarizable_target_clarify` | 구현 |
+| AC92 | `personal_question_never_sent`, `contact_masked_in_long_answer`, `unsummarizable_target_clarify`, 질의 보정 (QueryCorrectionTest.java), 괄호 지역번호 가림 (ContactMaskerParenthesesTest.java), 학과 값 외부 전송 제외 (DepartmentSummaryTest.java) | 구현 |
 | AC93 | `summary_no_matches_status`, `summary_all_no_consent_status`, `summary_over_limit_no_llm_call` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC94 | evals `evals/` (목표값은 `evals/EVAL_DESIGN.md` 1절) | 일부 미달 — evals 베이스라인(2026-11-17) 근거 인용률 100%·의견 검색 재현율 80%는 목표 충족, 주제 분류 정확도 75%(사람 라벨 44건, 목표 80%) 미달 |
 | AC95 | (ExperienceSurveyApiTest.java, ExperienceSurveyRealServerTest.java, ResponsePage.experience.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖). 테스트 기간에만 설정을 켬 |
 
-구현 상태: 2026-11-15 main e2f633b 기준, 코드·골든 대조 (AC34·AC59는 2026-11-17 갱신, AC21·AC31·AC35·AC94는 2026-11-18 evals 베이스라인 `evals/results/2026-11-17T0623`·`T0648`·`T0651`과 주제 분류 정확도 `T1356`으로 갱신)
+구현 상태: 2026-11-15 main e2f633b 기준, 코드·골든 대조 (AC34·AC59는 2026-11-17 갱신, AC21·AC31·AC35·AC94는 2026-11-18 evals 베이스라인 `evals/results/2026-11-17T0623`·`T0648`·`T0651`과 주제 분류 정확도 `T1356`으로 갱신, 시험 위치 열은 2026-12-04 main ed59326 기준으로 갱신)

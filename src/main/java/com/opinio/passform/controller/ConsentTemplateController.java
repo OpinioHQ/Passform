@@ -17,7 +17,7 @@ public class ConsentTemplateController {
 		this.consentTemplates = consentTemplates;
 	}
 
-	// 로그인이 필요하다(SPEC 5절 114행). SecurityConfig의 기본 규칙이 맡는다.
+	// 로그인이 필요하다(SPEC 5절 124행). SecurityConfig의 기본 규칙이 맡는다.
 	@GetMapping("/consent-templates")
 	public List<ConsentTemplateView> list() {
 		return consentTemplates.list();

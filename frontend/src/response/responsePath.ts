@@ -122,7 +122,7 @@ export function pagesOf(
 
 /**
  * 현재 화면부터 뒤 경로가 답으로 이미 정해졌는지. 현재 화면이나 그 뒤 경로의 규칙이 아직 답하지 않은 문항을
- * 조건으로 쓰면 경로가 달라질 수 있으므로 남은 분량을 확정하지 않는다(SPEC 5절 219행, AC60).
+ * 조건으로 쓰면 경로가 달라질 수 있으므로 남은 분량을 확정하지 않는다(SPEC 5절 229행, AC60).
  */
 export function remainingIsKnown(
   pages: ResponsePage[],

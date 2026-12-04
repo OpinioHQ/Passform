@@ -1,6 +1,6 @@
 /**
- * 화면의 미리 검사가 서버 `AnswerValidator`와 같은 값을 받아들이고 거부하는지 본다(AC73, AC53, SPEC 5절 161~166행).
- * 값은 SPEC AC73 테스트 줄(405행)의 예시다. 최종 판정은 서버가 한다.
+ * 화면의 미리 검사가 서버 `AnswerValidator`와 같은 값을 받아들이고 거부하는지 본다(AC73, AC53, SPEC 5절 171~176행).
+ * 값은 SPEC AC73 테스트 줄(418행)의 예시다. 최종 판정은 서버가 한다.
  */
 import { describe, expect, it } from 'vitest';
 import type { Question } from '../types/api';

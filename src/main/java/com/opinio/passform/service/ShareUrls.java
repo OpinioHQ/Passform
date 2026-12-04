@@ -3,7 +3,7 @@ package com.opinio.passform.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-// share_url은 프런트 주소 뒤에 /f/{slug}를 붙인다(SPEC 5절 204행의 <도메인>을 프런트 주소로 읽는다. 사람 결정, 이슈 #40).
+// share_url은 프런트 주소 뒤에 /f/{slug}를 붙인다(SPEC 5절 215행의 <도메인>을 프런트 주소로 읽는다. 사람 결정, 이슈 #40).
 @Component
 public class ShareUrls {
 

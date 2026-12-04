@@ -268,7 +268,7 @@ class CreatorToolsApiDatabaseTest extends DatabaseTest {
 			.getContentAsString(StandardCharsets.UTF_8));
 	}
 
-	// 폼 정의만 남긴다. status·share_url·definition_version은 정의 밖의 값이다(SPEC 5절 116행).
+	// 폼 정의만 남긴다. status·share_url·definition_version은 정의 밖의 값이다(SPEC 5절 126행).
 	private static ObjectNode withoutState(JsonNode body) {
 		ObjectNode definition = ((ObjectNode) body).deepCopy();
 		definition.remove(List.of("status", "share_url", "definition_version"));

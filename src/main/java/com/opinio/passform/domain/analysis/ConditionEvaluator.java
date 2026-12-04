@@ -9,7 +9,7 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-// SPEC 5절 313행: 제출 버전별 조건 참·거짓·판정 불가 판정과 all/any/not 결합 (match가 null이면 ALL)
+// SPEC 5절 325행: 제출 버전별 조건 참·거짓·판정 불가 판정과 all/any/not 결합 (match가 null이면 ALL)
 public class ConditionEvaluator {
 
 	public EvaluationResult evaluate(List<String> conditions, MatchMode match, List<ConditionMatch> matching,
@@ -92,7 +92,7 @@ public class ConditionEvaluator {
 		};
 	}
 
-	// 제출 응답이 있는 버전의 근거만 입력 순서대로 돌려준다(SPEC 5절 314행, AC23).
+	// 제출 응답이 있는 버전의 근거만 입력 순서대로 돌려준다(SPEC 5절 326행, AC23).
 	private static List<ConditionMatch> matchedEvidence(List<ConditionMatch> matching, List<ResponseRecord> submitted) {
 		Set<Integer> submittedVersions = submitted.stream()
 			.map(ResponseRecord::formVersion)

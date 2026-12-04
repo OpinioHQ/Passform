@@ -62,7 +62,7 @@ class ConditionEvaluatorGoldenTest {
 
 	private static final Set<String> INPUT_KEYS = Set.of("fixture", "context", "matching");
 
-	// RequestContext의 여섯 필드(SPEC 5절 306행). 이 함수는 conditions·match만 쓴다.
+	// RequestContext의 여섯 필드(SPEC 5절 318행). 이 함수는 conditions·match만 쓴다.
 	private static final Set<String> CONTEXT_KEYS = Set.of("conditions", "match", "operation", "sort", "target",
 			"topic");
 

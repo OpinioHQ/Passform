@@ -16,7 +16,7 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 
-// 공유 링크를 담은 QR PNG를 만든다(SPEC 5절 126행·204행, AC10). 외부 호출이 없고 같은 입력이면 같은 바이트다.
+// 공유 링크를 담은 QR PNG를 만든다(SPEC 5절 136행·215행, AC10). 외부 호출이 없고 같은 입력이면 같은 바이트다.
 @Component
 public class QrCodes {
 

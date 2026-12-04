@@ -33,7 +33,7 @@ import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.FormDefinitions;
 import com.opinio.passform.support.TestData;
 
-// GET /question-templates(SPEC 5절 113행, AC7·AC71). 데이터는 V3 초기 데이터(승인된 추천 문항 표)다.
+// GET /question-templates(SPEC 5절 123행, AC7·AC71). 데이터는 V3 초기 데이터(승인된 추천 문항 표)다.
 class QuestionTemplateApiDatabaseTest extends DatabaseTest {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();

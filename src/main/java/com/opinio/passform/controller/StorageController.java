@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.opinio.passform.service.CurrentUserService;
 import com.opinio.passform.service.StorageQuotaService;
 
-// 내 저장 공간 사용량(SPEC 5절 100행).
+// 내 저장 공간 사용량(SPEC 5절 108행).
 @RestController
 public class StorageController {
 

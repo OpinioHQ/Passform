@@ -5,7 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// 버전을 나누는 기준이 되는 정의. 운영 설정과 AI 요약 설정은 바뀌어도 새 버전을 만들지 않는다(SPEC 5절 155~157행, AC58).
+// 버전을 나누는 기준이 되는 정의. 운영 설정과 AI 요약 설정은 바뀌어도 새 버전을 만들지 않는다(SPEC 5절 165~167행, AC58).
 public final class VersionTarget {
 
 	private static final List<String> NON_VERSIONED_SETTINGS = List.of("editable", "cancellable", "response_limit",

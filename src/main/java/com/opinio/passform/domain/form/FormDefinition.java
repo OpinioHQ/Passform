@@ -34,7 +34,7 @@ public record FormDefinition(String displayMode, boolean aiSummaryEnabled, List<
 
 	}
 
-	// checkbox도 단일 선택도 "그 선택지를 포함함"으로 판정한다(SPEC 5절 178행).
+	// checkbox도 단일 선택도 "그 선택지를 포함함"으로 판정한다(SPEC 5절 189행).
 	public record Condition(String questionId, String option) {
 
 		boolean holds(Map<String, List<String>> answers) {

@@ -16,7 +16,7 @@ import com.opinio.passform.domain.attachment.FileTypes.Audience;
 import com.opinio.passform.domain.error.DomainException;
 import com.opinio.passform.domain.error.ErrorCode;
 
-// SPEC 5절 219행, AC63. 확장자와 내용을 모두 보고, 제작자와 응답자의 허용 목록이 다르다.
+// SPEC 5절 230행, AC63. 확장자와 내용을 모두 보고, 제작자와 응답자의 허용 목록이 다르다.
 class FileTypesTest {
 
 	private static final byte[] JPEG = bytes(0xFF, 0xD8, 0xFF, 0xE0);

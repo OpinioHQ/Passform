@@ -74,24 +74,24 @@ export interface FormDefinition {
 
 export type FormStatus = 'draft' | 'open' | 'closed';
 
-/** `GET /forms/{form_id}/definition`(SPEC 116행). 폼 정의 밖의 값을 함께 준다. */
+/** `GET /forms/{form_id}/definition`(SPEC 126행). 폼 정의 밖의 값을 함께 준다. */
 export interface CreatorFormDefinition extends FormDefinition {
   status: FormStatus;
   share_url: string | null;
   definition_version: number | null;
 }
 
-/** `PATCH /forms/{form_id}`의 응답(SPEC 117행). */
+/** `PATCH /forms/{form_id}`의 응답(SPEC 127행). */
 export type FormStateView = Pick<
   CreatorFormDefinition,
   'status' | 'share_url' | 'definition_version'
 >;
-/** `POST /forms`의 응답(SPEC 115행). */
+/** `POST /forms`의 응답(SPEC 125행). */
 export interface CreatedForm {
   form_id: string;
   status: FormStatus;
 }
-/** `GET /consent-templates`(SPEC 114행). */
+/** `GET /consent-templates`(SPEC 124행). */
 export interface ConsentTemplate {
   consent_template_id: string;
   purpose: string;
@@ -100,7 +100,7 @@ export interface ConsentTemplate {
 /** 빠른 모드의 제작 목적·응답 대상. 서버 V3 초기 데이터의 값이다. */
 export type QuickPurpose = 'apply' | 'survey' | 'reservation' | 'quiz';
 export type QuickAudience = 'high_school' | 'university' | 'worker' | 'anyone';
-/** `GET /question-templates`(SPEC 113행). 본인 정보 여부(`profile_key`)는 템플릿에 없다(AC7). */
+/** `GET /question-templates`(SPEC 123행). 본인 정보 여부(`profile_key`)는 템플릿에 없다(AC7). */
 export interface QuestionTemplateView {
   template_id: string;
   question_note: string;
@@ -109,7 +109,7 @@ export interface QuestionTemplateView {
   input_format: InputFormat | null;
 }
 
-/** AI 요약을 켠 폼의 외부 전송 고지(SPEC 187행, 211행). */
+/** AI 요약을 켠 폼의 외부 전송 고지(SPEC 198행, 222행). */
 export interface AiSummaryNotice {
   provider: string;
   processing_country: string;
@@ -119,7 +119,7 @@ export interface AiSummaryNotice {
   refusal_effect: string;
   checked_on: string;
 }
-/** `GET /f/{slug}`, `GET /forms/{form_id}`의 공개 조회(SPEC 187행). */
+/** `GET /f/{slug}`, `GET /forms/{form_id}`의 공개 조회(SPEC 198행). */
 export interface PublicForm {
   form_id: string;
   definition_version: number;
@@ -138,7 +138,7 @@ export interface PublicForm {
     ai_summary: AiSummaryNotice | null;
   };
 }
-/** `GET /me/created-forms`(SPEC 120행). */
+/** `GET /me/created-forms`(SPEC 130행). */
 export interface CreatorFormSummary {
   form_id: string;
   title: string;
@@ -147,7 +147,7 @@ export interface CreatorFormSummary {
   share_url: string | null;
   response_count: number;
 }
-/** `GET /forms/{form_id}/branch-graph`(SPEC 125행). 노드 id는 섹션·문항 ID이거나 `submit`이다. */
+/** `GET /forms/{form_id}/branch-graph`(SPEC 135행). 노드 id는 섹션·문항 ID이거나 `submit`이다. */
 export interface BranchGraphNode {
   id: string;
   type: 'section' | 'question' | 'submit';

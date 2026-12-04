@@ -38,7 +38,7 @@ class AnswerValidatorTest {
 			});
 	}
 
-	// AC73 테스트 줄(SPEC 405행)의 값이다.
+	// AC73 테스트 줄(SPEC 418행)의 값이다.
 	@ParameterizedTest
 	@CsvSource({ "date,2026-02-28,2026-02-28", "mobile_phone,010-1234-5678,01012345678",
 			"mobile_phone,011-123-4567,0111234567", "landline_phone,02-123-4567,021234567",
@@ -80,7 +80,7 @@ class AnswerValidatorTest {
 				new Answer("q1", "   "));
 	}
 
-	// SPEC 162행: 016~019의 10·11자리, 공백 제거, 집전화 11자리 경계.
+	// SPEC 172행: 016~019의 10·11자리, 공백 제거, 집전화 11자리 경계.
 	@ParameterizedTest
 	@CsvSource({ "mobile_phone,016 123 4567,0161234567", "mobile_phone,019-1234-5678,01912345678",
 			"landline_phone,031-1234-5678,03112345678" })
@@ -89,7 +89,7 @@ class AnswerValidatorTest {
 			.containsExactly(new Answer("q1", stored));
 	}
 
-	// SPEC 163행: @ 앞이 비어 있음, 점 없는 도메인, 빈 도메인 부분, 공백 포함.
+	// SPEC 173행: @ 앞이 비어 있음, 점 없는 도메인, 빈 도메인 부분, 공백 포함.
 	@ParameterizedTest
 	@ValueSource(strings = { "@example.com", "a@example", "a@.com", "a@example.", "a b@example.com" })
 	void 이메일_구조에_맞지_않으면_거부한다(String value) {

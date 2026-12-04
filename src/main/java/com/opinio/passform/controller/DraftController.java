@@ -27,7 +27,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-// 응답 초안(SPEC 5절 189~191행). 로그인 전용이고 현재 사용자 본인의 초안만 다룬다. 다른 사용자의 초안을 가리키는 입력은 받지 않는다.
+// 응답 초안(SPEC 5절 200~202행). 로그인 전용이고 현재 사용자 본인의 초안만 다룬다. 다른 사용자의 초안을 가리키는 입력은 받지 않는다.
 @RestController
 public class DraftController {
 
@@ -60,7 +60,7 @@ public class DraftController {
 		drafts.delete(currentUser.requireUserId(), parseFormId(formId));
 	}
 
-	// 미완성 답을 받는다. 값 모양(문자열, 문자열 배열, null)만 보고 제출 검증은 하지 않는다(SPEC 5절 207행).
+	// 미완성 답을 받는다. 값 모양(문자열, 문자열 배열, null)만 보고 제출 검증은 하지 않는다(SPEC 5절 218행).
 	private static Answer answerOf(AnswerRequest answer) {
 		Object value = answer.value();
 		boolean shaped = value == null || value instanceof String

@@ -56,7 +56,7 @@ public class SavedForm implements Persistable<SavedFormId> {
 		return new SavedForm(userId, formId, SavedFormState.SAVED, now);
 	}
 
-	// 저장하지 않았던 폼에 제출해 처음 들어온 항목. saved_at은 제출 시각이다(SPEC 5절 200행).
+	// 저장하지 않았던 폼에 제출해 처음 들어온 항목. saved_at은 제출 시각이다(SPEC 5절 211행).
 	public static SavedForm submitted(UUID userId, UUID formId, Instant now) {
 		return new SavedForm(userId, formId, SavedFormState.SUBMITTED, now);
 	}

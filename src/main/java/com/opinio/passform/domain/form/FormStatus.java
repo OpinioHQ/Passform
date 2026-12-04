@@ -2,7 +2,7 @@ package com.opinio.passform.domain.form;
 
 import java.util.Locale;
 
-// 초안·배포·마감. 전이 규칙은 SPEC 5절 175행이며 Form.checkTransition에 있다.
+// 초안·배포·마감. 전이 규칙은 SPEC 5절 186행이며 Form.checkTransition에 있다.
 public enum FormStatus {
 	DRAFT, OPEN, CLOSED;
 

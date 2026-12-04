@@ -40,7 +40,7 @@ import com.opinio.passform.repository.ResponseRepository;
 import com.opinio.passform.repository.ResponseRepository.FormResponseCount;
 import com.opinio.passform.service.FormSchemaValidator.ValidatedDefinition;
 
-// 폼 저장·배포·버전(SPEC 5절 115~120행, 152~176행).
+// 폼 저장·배포·버전(SPEC 5절 125~130행, 162~187행).
 // 판정 순서: 소유 → 형식 → AI 요약 잠금 → 전이 → 의미 → 인원. 모두 통과한 뒤에만 엔티티를 바꾸므로 실패한 요청은 아무것도 바꾸지 않는다.
 @Service
 public class FormService {
@@ -97,9 +97,9 @@ public class FormService {
 		return new CreatedForm(saved.getId(), saved.getStatus().value());
 	}
 
-	// 섹션·문항·분기·설정이 같은 새 draft를 요청한 제작자 소유로 만든다(AC40, SPEC 5절 118행).
+	// 섹션·문항·분기·설정이 같은 새 draft를 요청한 제작자 소유로 만든다(AC40, SPEC 5절 128행).
 	// 현재 저장된 정의(working_definition)만 가져온다. 응답·slug(share_url)·definition_version·배포 때 고정한 고지는
-	// 폼 행의 다른 열이라 따라오지 않고, 복사본이 자기 첫 배포 때 새로 정한다(SPEC 5절 157~158행, AC90).
+	// 폼 행의 다른 열이라 따라오지 않고, 복사본이 자기 첫 배포 때 새로 정한다(SPEC 5절 167~168행, AC90).
 	// 첨부는 호출자가 트랜잭션 밖에서 복사해 둔 새 원본으로 연결한다. 실패하면 호출자가 복사한 원본을 지운다(사람 결정, #63).
 	@Transactional
 	public CreatedForm copy(UUID userId, String formId, List<CopiedFile> files) {
@@ -127,7 +127,7 @@ public class FormService {
 	}
 
 	// 첨부 API가 호출자의 트랜잭션 안에서 부른다. 호출자가 폼 행을 잠갔다.
-	// 초안은 작업 정의만 바꾸고, 배포된 폼은 PATCH와 같은 검증을 거쳐 새 불변 버전을 함께 저장한다(SPEC 5절 156행, 169행).
+	// 초안은 작업 정의만 바꾸고, 배포된 폼은 PATCH와 같은 검증을 거쳐 새 불변 버전을 함께 저장한다(SPEC 5절 166행, 180행).
 	@Transactional
 	public void replaceAttachmentLists(Form form, Map<String, Object> definition) {
 		ValidatedDefinition next = schemaValidator.validate(definition);
@@ -175,7 +175,7 @@ public class FormService {
 
 		Map<String, Object> changes = objectOf(command.body());
 		FormStatus target = changes.containsKey("status") ? parseStatus(changes.remove("status")) : form.getStatus();
-		// PATCH는 보낸 최상위 키를 통째로 바꾸고 바꾼 뒤의 전체 정의로 검증한다(SPEC 5절 152행).
+		// PATCH는 보낸 최상위 키를 통째로 바꾸고 바꾼 뒤의 전체 정의로 검증한다(SPEC 5절 162행).
 		// 첨부 목록만은 첨부 API의 결과를 유지한다. 빌더가 오래된 목록을 보내도 덮어쓰지 않는다.
 		Map<String, Object> merged = new LinkedHashMap<>(form.getWorkingDefinition());
 		merged.putAll(changes);
@@ -191,7 +191,7 @@ public class FormService {
 		long submittedCount = countNeeded ? responses.countSubmittedNotDeleted(form.getId()) : 0;
 		form.checkTransition(target, submittedCount);
 
-		// draft로 남거나 되돌리면 미완성이어도 저장한다. 그 밖에는 배포본이 되므로 의미 검증을 한다(SPEC 5절 174행).
+		// draft로 남거나 되돌리면 미완성이어도 저장한다. 그 밖에는 배포본이 되므로 의미 검증을 한다(SPEC 5절 185행).
 		boolean publishing = target != FormStatus.DRAFT;
 		if (publishing) {
 			FormPublishValidator.validate(next.definition());
@@ -241,7 +241,7 @@ public class FormService {
 					.toList());
 	}
 
-	// 버전 대상 정의가 마지막 배포본과 다를 때만 다음 번호로 저장한다(SPEC 5절 155~156행, AC56, AC58).
+	// 버전 대상 정의가 마지막 배포본과 다를 때만 다음 번호로 저장한다(SPEC 5절 165~166행, AC56, AC58).
 	private void publishIfChanged(Form form, ValidatedDefinition next, Instant now) {
 		Integer current = form.getDefinitionVersion();
 		if (current != null && VersionTarget.same(next.definition(), latestDefinition(form))) {
@@ -249,7 +249,7 @@ public class FormService {
 		}
 		int version = current == null ? 1 : current + 1;
 		versions.save(new FormVersion(form.getId(), version, new LinkedHashMap<>(next.definition()), now));
-		// 고지는 첫 배포 때 AI 요약을 켠 폼에만 기록한다(SPEC 5절 158행).
+		// 고지는 첫 배포 때 AI 요약을 켠 폼에만 기록한다(SPEC 5절 168행).
 		form.recordPublishedVersion(version, newSlug(), next.aiSummaryEnabled() ? ConsentNotices.aiSummaryNotice() : null);
 	}
 
@@ -278,7 +278,7 @@ public class FormService {
 		if (form.isDeleted()) {
 			throw notFound();
 		}
-		// 제작자 전용을 다른 사용자가 부르면 403이다(SPEC 5절 90행).
+		// 제작자 전용을 다른 사용자가 부르면 403이다(SPEC 5절 96행).
 		if (!form.isOwnedBy(userId)) {
 			throw new DomainException(ErrorCode.FORBIDDEN);
 		}
@@ -337,7 +337,7 @@ public class FormService {
 	public record DefinitionView(Map<String, Object> definition, String status, String shareUrl,
 			Integer definitionVersion) {
 
-		// SPEC 5절 116행: 폼 정의 전체에 상태 값을 더한 한 객체로 나간다.
+		// SPEC 5절 126행: 폼 정의 전체에 상태 값을 더한 한 객체로 나간다.
 		public Map<String, Object> toBody() {
 			Map<String, Object> body = new LinkedHashMap<>(definition);
 			body.put("status", status);
@@ -361,7 +361,7 @@ public class FormService {
 	public record NodeView(String id, String type) {
 	}
 
-	// rule_index는 rule 엣지에만 나간다(SPEC 5절 125행).
+	// rule_index는 rule 엣지에만 나간다(SPEC 5절 135행).
 	@JsonInclude(Include.NON_NULL)
 	public record EdgeView(String from, String to, String kind, Integer ruleIndex) {
 	}

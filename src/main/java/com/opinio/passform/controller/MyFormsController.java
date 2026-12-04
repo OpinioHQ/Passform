@@ -23,7 +23,7 @@ import com.opinio.passform.service.ResponseHistoryService.HistoryItem;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
-// 내 폼함과 제출 이력(SPEC 5절 192~193행, 199~200행). 로그인 전용이고 현재 사용자 본인의 것만 다룬다.
+// 내 폼함과 제출 이력(SPEC 5절 203~204행, 210~211행). 로그인 전용이고 현재 사용자 본인의 것만 다룬다.
 @RestController
 public class MyFormsController {
 

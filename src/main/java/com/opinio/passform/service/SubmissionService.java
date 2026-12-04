@@ -33,7 +33,7 @@ import com.opinio.passform.repository.SavedFormRepository;
 import com.opinio.passform.service.ResponseHistoryService.AttachmentItem;
 import com.opinio.passform.service.SubmissionResult.SubmittedAnswer;
 
-// 응답 제출. 문항·분기·형식은 제출 버전의 정의에서, status·deadline·response_limit은 forms의 현재 값에서 읽는다(SPEC 5절 156행).
+// 응답 제출. 문항·분기·형식은 제출 버전의 정의에서, status·deadline·response_limit은 forms의 현재 값에서 읽는다(SPEC 5절 166행).
 // 판정 순서: 없는 폼 → 초안 소유 → 버전 → 닫힘 → 동의 → 경로 → 답 검증. 실패하면 아무것도 저장하지 않는다.
 @Service
 public class SubmissionService {
@@ -101,7 +101,7 @@ public class SubmissionService {
 			.orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND));
 		// 잠금 순서는 폼 행 → 소유자 행 → 초안 행이다. 초안 저장이 사용자 행 → 초안 행 순서라 뒤집으면 교착이 생긴다.
 		long usedBefore = storageRules.lockAndMeasure(form.getOwnerId());
-		// 본인의 작성 중 응답만 제출할 수 있다. 남의 것·제출된 것·다른 폼의 것·비로그인은 없는 초안이다(SPEC 5절 188행 404).
+		// 본인의 작성 중 응답만 제출할 수 있다. 남의 것·제출된 것·다른 폼의 것·비로그인은 없는 초안이다(SPEC 5절 199행 404).
 		Response draft = command.draftResponseId() == null ? null
 				: responses.findByIdForUpdate(command.draftResponseId())
 					.filter(found -> found.isDraftOf(command.userId(), command.formId()))
@@ -116,7 +116,7 @@ public class SubmissionService {
 				files.stream().map(StoredFile::questionId).collect(Collectors.toSet()));
 		List<Answer> content = validated.content();
 
-		// AI 요약이 꺼진 폼은 보낸 값을 무시하고 false로 저장한다(SPEC 5절 212행).
+		// AI 요약이 꺼진 폼은 보낸 값을 무시하고 false로 저장한다(SPEC 5절 223행).
 		boolean aiSummaryAgreed = validated.definition().aiSummaryEnabled()
 				&& Boolean.TRUE.equals(command.aiSummaryAgreed());
 		Response saved;
@@ -148,7 +148,7 @@ public class SubmissionService {
 	}
 
 	private Validated validate(SubmitCommand command, Form form, Response draft, Instant now) {
-		// 옛 버전에서 시작한 초안은 그대로 제출할 수 없다(SPEC 5절 208행, AC83).
+		// 옛 버전에서 시작한 초안은 그대로 제출할 수 없다(SPEC 5절 219행, AC83).
 		if (!Objects.equals(form.getDefinitionVersion(), command.formVersion())
 				|| (draft != null && draft.getFormVersion() != command.formVersion())) {
 			throw new DomainException(ErrorCode.FORM_VERSION_CHANGED);

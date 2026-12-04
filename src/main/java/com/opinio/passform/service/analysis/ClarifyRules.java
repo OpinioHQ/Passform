@@ -16,7 +16,7 @@ import com.opinio.passform.domain.form.VersionQuestions.Question;
 import com.opinio.passform.service.analysis.AnalyzeView.ClarifyView;
 import com.opinio.passform.service.analysis.AnalyzeView.QuestionOption;
 
-// SPEC 336~347행의 되묻기 표. 위에 있는 사유 하나만 돌려준다. LLM 없이 코드로 판정한다(AGENTS 3절 4항).
+// SPEC 348~359행의 되묻기 표. 위에 있는 사유 하나만 돌려준다. LLM 없이 코드로 판정한다(AGENTS 3절 4항).
 // message는 화면에 그대로 나간다: 내부 ID와 "판정 불가"를 쓰지 않는다.
 final class ClarifyRules {
 
@@ -65,7 +65,7 @@ final class ClarifyRules {
 	}
 
 	// 표 6~10행: 매칭 뒤에 판정한다. matches는 제출 응답이 있는 버전의 항목만 담는다.
-	// sort는 list에 sort가 있을 때만 있고, 그 밖에는 null이다(SPEC 311행: 다른 동작의 sort는 검증하지 않는다).
+	// sort는 list에 sort가 있을 때만 있고, 그 밖에는 null이다(SPEC 323행: 다른 동작의 sort는 검증하지 않는다).
 	static Optional<ClarifyView> afterMatching(RequestContext context, List<ConditionMatch> matches,
 			List<VersionQuestions> versions, ListSort sort) {
 		Map<Integer, Map<String, Question>> lookup = lookup(versions);

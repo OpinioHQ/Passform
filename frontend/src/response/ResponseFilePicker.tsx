@@ -1,6 +1,6 @@
 import type { FileToSend, ResponseAttachment } from '../types/api';
 
-/** 응답자가 올릴 수 있는 형식(SPEC 219행). 최종 판정은 서버가 내용을 보고 한다. */
+/** 응답자가 올릴 수 있는 형식(SPEC 230행). 최종 판정은 서버가 내용을 보고 한다. */
 const ACCEPT = '.jpg,.jpeg,.png,.gif,.webp,.pdf,.zip,.ppt,.pptx,.doc,.docx,.hwp,.hwpx';
 
 export const QUESTION_FILE_LIMIT_BYTES = 25_000_000;

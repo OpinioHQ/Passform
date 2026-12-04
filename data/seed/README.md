@@ -87,7 +87,7 @@ SPEC에 정해지지 않은 표현을 임시로 정한 것이다. 사람이 확�
 13. **추가한 함정**: `rb14`(주관식 원문의 학과명)와 `form_b` v2의 `q1` 선택지 문구 변경은 요청 목록에 없던 것을 더했다. 필요 없으면 지운다.
 14. **비운 문항의 선택지 조건 (확정)**: 경로상 만났지만 비운 문항의 선택지 조건은 판정 불가가 아니라 거짓이다. 사람이 확정했다. 분기로 건너뛴 문항은 판정 불가로 남는다(SPEC 5절).
 15. **바뀐 선택지 문구 (확정)**: `form_b`의 "컴퓨터공학과"(v1)와 "컴퓨터공학부"(v2)는 다른 선택지다. 사람이 확정했다. 그래서 "컴퓨터공학과" 조건에서 v2 응답은 그 선택지가 없는 버전의 응답으로 판정한다(SPEC 5절).
-16. **`ai_summary_agreed` (확정)**: 새 fixture(`form_summary`, `form_required_branch`)는 모든 응답에 `true`/`false`를 적는다. 키가 없는 기존 fixture(`form_a`, `form_b`)는 `false`로 읽는다. 사람이 확정했다. 작성 중 응답은 제출 때만 동의를 받으므로(SPEC 5절 212행) `false`다.
+16. **`ai_summary_agreed` (확정)**: 새 fixture(`form_summary`, `form_required_branch`)는 모든 응답에 `true`/`false`를 적는다. 키가 없는 기존 fixture(`form_a`, `form_b`)는 `false`로 읽는다. 사람이 확정했다. 작성 중 응답은 제출 때만 동의를 받으므로(SPEC 5절 223행) `false`다.
 17. **AI summary 고지 (확정)**: 첫 배포 때 기록하는 `consent.ai_summary` 고지는 폼 정의 스키마 밖이라 fixture에 넣지 않고 `consent_default`처럼 로더가 준비한다. 사람이 확정했다.
 18. **`form_required_branch`의 버전 (확정)**: 제출 케이스를 한 fixture로 쓰도록 버전 2개를 둔다. 옛 버전 제출을 만들기 위한 것이라 v2는 `q1` 문구만 다르다. 사람이 확정했다.
 19. **`form_required_branch`의 ai_summary**: `settings.ai_summary`를 두지 않는다. 없으면 꺼짐이다(ARCHITECTURE 10절 F2). 그래서 이 폼의 `ai_summary_agreed`는 모두 `false`다.

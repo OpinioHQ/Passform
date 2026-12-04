@@ -1,4 +1,4 @@
-/** `POST /forms/{form_id}/export`의 입출력. SPEC 5절 239행. */
+/** `POST /forms/{form_id}/export`의 입출력. SPEC 5절 251행. */
 import type { Clarify, RequestContext } from './analyze';
 
 export type ExportFormat = 'json' | 'yaml' | 'csv';

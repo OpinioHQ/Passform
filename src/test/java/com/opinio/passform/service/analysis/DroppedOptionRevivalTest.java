@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.opinio.passform.domain.form.VersionQuestions;
 
-// SPEC 334행 파서 출력 보정: 버린 선택지 문구만 원문에서 되살린다.
+// SPEC 346행 파서 출력 보정: 버린 선택지 문구만 원문에서 되살린다.
 class DroppedOptionRevivalTest {
 
 	private static final List<VersionQuestions> VERSIONS = List.of(VersionQuestions.of(1,

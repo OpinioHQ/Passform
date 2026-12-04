@@ -1,5 +1,5 @@
 /**
- * 제작자 초안 자동 저장(SPEC 153행, AC84 기본 모드).
+ * 제작자 초안 자동 저장(SPEC 163행, AC84 기본 모드).
  * - 입력이 멈추고 1초 뒤에 현재 폼 정의 전체를 `PATCH /forms/{form_id}`로 보낸다. 응답 초안 자동 저장과 같은 간격이다.
  * - 저장은 한 번에 하나만 보낸다. 앞 저장이 끝나기 전에 바뀐 내용은 그 뒤에 다시 보낸다.
  * - 의미 검증(saveProblems)·배포를 하지 않는다. status를 보내지 않으므로 draft로 남고 definition_version도 그대로다.
@@ -107,7 +107,7 @@ export function useCreatorAutosave(
 const LEAVING = 'a[href], .global-header .brand, footer button';
 
 /**
- * 저장이 끝나지 않은 채 화면을 나가려 하면 경고한다(SPEC 153행). 브라우저 닫기·새로고침은 beforeunload로,
+ * 저장이 끝나지 않은 채 화면을 나가려 하면 경고한다(SPEC 163행). 브라우저 닫기·새로고침은 beforeunload로,
  * 앱 안 이동(메뉴 링크·로고·바닥글)은 클릭을 가로채 확인을 받는다. 취소하면 이동하지 않는다.
  */
 export function useLeaveWarning(

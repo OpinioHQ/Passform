@@ -21,7 +21,7 @@ const CONFIRM_TEXT: Record<Exclude<CleanupKind, 'form'>, string> = {
 };
 
 /**
- * 폼 카드의 저장 공간 정리(SPEC 5절 44행, 173행, AC66, AC67, AC70). 특정 응답만 고르는 기능은 없다.
+ * 폼 카드의 저장 공간 정리(SPEC 5절 44행, 184행, AC66, AC67, AC70). 특정 응답만 고르는 기능은 없다.
  * 폼 삭제는 받은 응답이 있으면 먼저 내보낼지 묻는다. 내보내기가 실패하면 삭제하지 않는다.
  */
 export function FormCleanupActions({

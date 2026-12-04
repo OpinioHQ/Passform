@@ -13,7 +13,7 @@ import com.opinio.passform.domain.error.ErrorCode;
 import com.opinio.passform.domain.inbox.Notification;
 import com.opinio.passform.repository.NotificationRepository;
 
-// 사이트 내 알림(SPEC 5절 201~202행, AC18). 본인 알림만 다루고 남의 알림은 없는 것과 같다(404).
+// 사이트 내 알림(SPEC 5절 212~213행, AC18). 본인 알림만 다루고 남의 알림은 없는 것과 같다(404).
 @Service
 public class NotificationService {
 

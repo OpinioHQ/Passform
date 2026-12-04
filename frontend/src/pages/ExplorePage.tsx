@@ -108,7 +108,7 @@ function Evidence({ items }: { items: SummaryEvidence[] }) {
 }
 
 /**
- * 특정 의견 요약(유형 D)은 관련 의견의 개수를 보이지 않는다(AC89, SPEC 79·323행).
+ * 특정 의견 요약(유형 D)은 관련 의견의 개수를 보이지 않는다(AC89, SPEC 85·335행).
  * 건수가 의견 수로 읽힐 수 있어 이 결과에서는 건수 줄과 건수가 든 문구를 모두 숨긴다.
  */
 function isTopicSummary(response: AnalyzeOkResponse): boolean {

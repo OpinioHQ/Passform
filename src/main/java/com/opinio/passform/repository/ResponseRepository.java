@@ -38,7 +38,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	Optional<Response> findSubmittedNotDeleted(@Param("formId") UUID formId, @Param("responseId") UUID responseId);
 
-	// 선착순 인원과 비교하는 현재 제출 응답 수다(SPEC 5절 176행). 위 메서드와 같은 범위를 센다.
+	// 선착순 인원과 비교하는 현재 제출 응답 수다(SPEC 5절 187행). 위 메서드와 같은 범위를 센다.
 	@Query("""
 			select count(r) from Response r
 			where r.formId = :formId
@@ -47,7 +47,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	long countSubmittedNotDeleted(@Param("formId") UUID formId);
 
-	// 내가 만든 폼 목록의 response_count다(SPEC 5절 120행). 응답이 없는 폼은 결과에 없다.
+	// 내가 만든 폼 목록의 response_count다(SPEC 5절 130행). 응답이 없는 폼은 결과에 없다.
 	@Query("""
 			select r.formId as formId, count(r) as responseCount from Response r
 			where r.formId in :formIds
@@ -57,7 +57,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	List<FormResponseCount> countSubmittedNotDeletedByFormIds(@Param("formIds") Collection<UUID> formIds);
 
-	// 로그인 사용자의 계정 초안. 폼당 하나다(V1 부분 유일 인덱스 uq_responses_login_draft, SPEC 5절 206행).
+	// 로그인 사용자의 계정 초안. 폼당 하나다(V1 부분 유일 인덱스 uq_responses_login_draft, SPEC 5절 217행).
 	@Query("""
 			select r from Response r
 			where r.userId = :userId
@@ -80,7 +80,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 	@Query("select r from Response r where r.id = :responseId")
 	Optional<Response> findByIdForUpdate(@Param("responseId") UUID responseId);
 
-	// 내 폼함 has_draft의 근거다(SPEC 5절 200행). E5의 GET /me/forms가 쓴다.
+	// 내 폼함 has_draft의 근거다(SPEC 5절 211행). E5의 GET /me/forms가 쓴다.
 	@Query("""
 			select count(r) > 0 from Response r
 			where r.userId = :userId
@@ -89,8 +89,8 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	boolean hasDraft(@Param("userId") UUID userId, @Param("formId") UUID formId);
 
-	// 제출 이력(SPEC 5절 192행). 본인의 submitted 응답만, submitted_at 내림차순 → response_id 오름차순(AGENTS 5절).
-	// 제작자가 지운 응답도 조회 전용 이력으로 남는다(SPEC 5절 224행).
+	// 제출 이력(SPEC 5절 203행). 본인의 submitted 응답만, submitted_at 내림차순 → response_id 오름차순(AGENTS 5절).
+	// 제작자가 지운 응답도 조회 전용 이력으로 남는다(SPEC 5절 235행).
 	@Query("""
 			select r from Response r
 			where r.userId = :userId
@@ -117,7 +117,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	boolean existsSubmittedByUser(@Param("userId") UUID userId, @Param("formId") UUID formId);
 
-	// 내 폼함 has_draft를 한 번에 구한다(SPEC 5절 200행).
+	// 내 폼함 has_draft를 한 번에 구한다(SPEC 5절 211행).
 	@Query("""
 			select distinct r.formId from Response r
 			where r.userId = :userId
@@ -125,7 +125,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	List<UUID> findDraftFormIds(@Param("userId") UUID userId);
 
-	// 내 폼함 submitted_at: 폼마다 본인 제출 기록 중 가장 최근 submitted_at(SPEC 5절 200행).
+	// 내 폼함 submitted_at: 폼마다 본인 제출 기록 중 가장 최근 submitted_at(SPEC 5절 211행).
 	@Query("""
 			select r.formId as formId, max(r.submittedAt) as submittedAt from Response r
 			where r.userId = :userId
@@ -134,7 +134,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 			""")
 	List<LatestSubmission> findLatestSubmissions(@Param("userId") UUID userId);
 
-	// 과거·마감 버전의 폼 첨부를 볼 수 있는지 판정한다(SPEC 5절 196~197행). 그 버전에 제출한 본인 응답이 있어야 한다.
+	// 과거·마감 버전의 폼 첨부를 볼 수 있는지 판정한다(SPEC 5절 207~208행). 그 버전에 제출한 본인 응답이 있어야 한다.
 	@Query("""
 			select count(r) > 0 from Response r
 			where r.userId = :userId
@@ -145,7 +145,7 @@ public interface ResponseRepository extends JpaRepository<Response, UUID> {
 	boolean existsSubmittedInVersions(@Param("userId") UUID userId, @Param("formId") UUID formId,
 			@Param("versions") Collection<Integer> versions);
 
-	// 폼 삭제 때 함께 지우는 제출되지 않은 응답이다(SPEC 5절 208행).
+	// 폼 삭제 때 함께 지우는 제출되지 않은 응답이다(SPEC 5절 219행).
 	@Query("""
 			select r from Response r
 			where r.formId = :formId

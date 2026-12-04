@@ -51,7 +51,7 @@ import com.opinio.passform.support.TestData;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-// 내 폼함과 제출 이력(SPEC 5절 192~193행, 199~200행, AC2, AC15, AC17)을 실제 Postgres와 form_required_branch로 시험한다.
+// 내 폼함과 제출 이력(SPEC 5절 203~204행, 210~211행, AC2, AC15, AC17)을 실제 Postgres와 form_required_branch로 시험한다.
 // fixture: 버전 1·2(q1 문구가 다르다), 최신 2, 마감 2026-11-30. 시계는 테스트가 옮기는 고정 시계다.
 @Transactional
 class MyFormsApiTest extends DatabaseTest {

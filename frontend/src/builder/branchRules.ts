@@ -58,11 +58,11 @@ export function questionLabel(placed: PlacedQuestion): string {
 export const hasBranchRules = (def: FormDefinition) =>
   def.sections.some((s) => s.questions.some((q) => q.branch_rules.length > 0));
 
-/** 분기 유무에 따라 고를 수 있는 시작 방식(SPEC 177행, AC46). */
+/** 분기 유무에 따라 고를 수 있는 시작 방식(SPEC 188행, AC46). */
 export const allowedDisplayModes = (branched: boolean): DisplayMode[] =>
   branched ? ['one_question', 'section_page'] : ['one_question', 'all_questions'];
 
-/** 조건에 쓸 수 있는 문항: 그 문항 자신과 앞의 선택형 문항(SPEC 178행). */
+/** 조건에 쓸 수 있는 문항: 그 문항 자신과 앞의 선택형 문항(SPEC 189행). */
 export function conditionCandidates(def: FormDefinition, ownerId: string): PlacedQuestion[] {
   const placed = placeQuestions(def);
   const owner = placed.find((p) => p.question.question_id === ownerId);
@@ -148,7 +148,7 @@ export function removeRule(def: FormDefinition, questionId: string, index: numbe
   return withRules(def, questionId, (rules) => rules.filter((_, i) => i !== index));
 }
 
-/** 위에서부터 검사하므로 순서가 뜻을 가진다(SPEC 178행, AC44). */
+/** 위에서부터 검사하므로 순서가 뜻을 가진다(SPEC 189행, AC44). */
 export function moveRule(
   def: FormDefinition,
   questionId: string,

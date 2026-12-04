@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-// 폼 정의 JSON에서 분석이 쓰는 문항 정보만 읽는다. 개인정보·요약 가능 여부는 문구가 아니라 설정값으로 판정한다(SPEC 168·316행).
+// 폼 정의 JSON에서 분석이 쓰는 문항 정보만 읽는다. 개인정보·요약 가능 여부는 문구가 아니라 설정값으로 판정한다(SPEC 179·328행).
 public record VersionQuestions(int formVersion, List<Question> questions) {
 
 	private static final Set<String> PERSONAL_FORMATS = Set.of("name", "mobile_phone", "landline_phone", "address",

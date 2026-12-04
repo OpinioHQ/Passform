@@ -33,14 +33,14 @@ public class SecurityConfig {
 			.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens(secureCookies, csrfCookieDomain)))
 			.authorizeHttpRequests(requests -> requests
 				.requestMatchers(HttpMethod.GET, "/health").permitAll()
-				// 비로그인 응답 제출(SPEC 5절 188행). CSRF는 그대로 켠다.
+				// 비로그인 응답 제출(SPEC 5절 199행). CSRF는 그대로 켠다.
 				.requestMatchers(HttpMethod.POST, "/forms/*/responses").permitAll()
 				// 제출 직후의 사용 경험 평가(SPEC 4절 61행). POST만 연다. 본인 확인은 일회용 표로 service가 한다.
 				.requestMatchers(HttpMethod.POST, "/forms/*/responses/*/experience").permitAll()
 				// SPEC 5절에서 공개인 나머지 경로. 경로 한 칸만 맞춰 제작자 경로(/forms/*/definition 등)는 열지 않는다.
-				// 폼 공개 조회(187행). 초안·삭제된 폼의 404는 조회 API가 판정한다.
+				// 폼 공개 조회(198행). 초안·삭제된 폼의 404는 조회 API가 판정한다.
 				.requestMatchers(HttpMethod.GET, "/f/*", "/forms/*").permitAll()
-				// 폼 설명란·문항 첨부(196·197행). open 폼만 공개이고, 그 밖의 열람 권한은 첨부 API가 판정한다.
+				// 폼 설명란·문항 첨부(207·208행). open 폼만 공개이고, 그 밖의 열람 권한은 첨부 API가 판정한다.
 				.requestMatchers(HttpMethod.GET, "/forms/*/attachments/*", "/forms/*/questions/*/attachments/*").permitAll()
 				.anyRequest().authenticated())
 			// 로그인 뒤에는 항상 설정한 프런트로 보낸다. 요청 파라미터의 주소로 보내지 않는다.

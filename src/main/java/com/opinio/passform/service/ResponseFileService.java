@@ -25,7 +25,7 @@ import com.opinio.passform.service.ResponseChangeService.EditPrecheck;
 import com.opinio.passform.service.ResponseChangeService.EditedResponse;
 import com.opinio.passform.storage.FileStorage;
 
-// 응답 파일이 있는 제출·수정과 응답 첨부 다운로드(SPEC 5절 188·194·198행, 221~222행, AC64).
+// 응답 파일이 있는 제출·수정과 응답 첨부 다운로드(SPEC 5절 199·205·209행, 232~233행, AC64).
 // 순서: 파일 없이 판정 → 형식·크기·용량 사전 검사 → S3 업로드 → 잠금 안 최종 판정. 어느 단계든 실패하면 올린 원본을 지운다.
 // 여기에는 @Transactional을 두지 않는다. S3를 부르는 동안 DB 연결과 행 잠금을 쥐지 않기 위해서다.
 @Service

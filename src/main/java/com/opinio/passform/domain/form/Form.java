@@ -74,7 +74,7 @@ public class Form {
 	protected Form() {
 	}
 
-	// 새 폼은 항상 draft이고 첫 배포 전에는 버전이 없다(AC38). 수정·취소 허용의 기본값은 false다(SPEC 5절 226행).
+	// 새 폼은 항상 draft이고 첫 배포 전에는 버전이 없다(AC38). 수정·취소 허용의 기본값은 false다(SPEC 5절 237행).
 	public Form(UUID ownerId, Map<String, Object> workingDefinition, Instant createdAt) {
 		this.ownerId = ownerId;
 		this.status = FormStatus.DRAFT;
@@ -87,7 +87,7 @@ public class Form {
 		return responseLimit != null && submittedCount >= responseLimit;
 	}
 
-	// N번째 제출을 저장하는 처리 안에서 부른다(SPEC 5절 176행).
+	// N번째 제출을 저장하는 처리 안에서 부른다(SPEC 5절 187행).
 	public void closeByResponseLimit(Instant now) {
 		this.status = FormStatus.CLOSED;
 		this.updatedAt = now;
@@ -181,14 +181,14 @@ public class Form {
 		this.updatedAt = now;
 	}
 
-	// 첫 배포 뒤에는 되돌리거나 새 버전을 배포해도 바꿀 수 없다(SPEC 5절 157행, AC90).
+	// 첫 배포 뒤에는 되돌리거나 새 버전을 배포해도 바꿀 수 없다(SPEC 5절 167행, AC90).
 	public void checkAiSummaryChange(boolean current, boolean next) {
 		if (definitionVersion != null && current != next) {
 			throw new DomainException(ErrorCode.AI_SUMMARY_LOCKED);
 		}
 	}
 
-	// draft → open, open ↔ closed, 응답이 0건일 때만 open → draft(SPEC 5절 175행, AC57). 같은 상태는 전이가 아니다.
+	// draft → open, open ↔ closed, 응답이 0건일 때만 open → draft(SPEC 5절 186행, AC57). 같은 상태는 전이가 아니다.
 	public void checkTransition(FormStatus target, long submittedCount) {
 		boolean allowed = target == status || switch (status) {
 			case DRAFT -> target == FormStatus.OPEN;
@@ -200,7 +200,7 @@ public class Form {
 		}
 	}
 
-	// 다시 open하거나 open 폼의 인원을 바꿀 때 현재 제출 수 이하면 거부한다(SPEC 5절 176행, AC85).
+	// 다시 open하거나 open 폼의 인원을 바꿀 때 현재 제출 수 이하면 거부한다(SPEC 5절 187행, AC85).
 	public void checkResponseLimit(FormStatus target, Integer newLimit, long submittedCount) {
 		boolean applies = target == FormStatus.OPEN && (status != FormStatus.OPEN || !Objects.equals(responseLimit, newLimit));
 		if (applies && newLimit != null && newLimit <= submittedCount) {
@@ -224,7 +224,7 @@ public class Form {
 		this.status = target;
 	}
 
-	// 새 배포 버전을 기록한다. slug와 AI 요약 고지는 처음 정해지면 바꾸지 않는다(SPEC 5절 158행, 175행).
+	// 새 배포 버전을 기록한다. slug와 AI 요약 고지는 처음 정해지면 바꾸지 않는다(SPEC 5절 168행, 186행).
 	public void recordPublishedVersion(int version, String newSlug, Map<String, Object> notice) {
 		this.definitionVersion = version;
 		if (slug == null) {

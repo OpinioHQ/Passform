@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 비로그인 응답자의 입력 전 저장 안내(SPEC 5절 212행, AC82). `VITE_USE_API=true`에서 공유 링크 라우트로 열고
+ * 비로그인 응답자의 입력 전 저장 안내(SPEC 5절 216행, AC82). `VITE_USE_API=true`에서 공유 링크 라우트로 열고
  * 서버는 fetch 모의로 대신한다.
  */
 import { cleanup, render, screen } from '@testing-library/react';

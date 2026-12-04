@@ -6,6 +6,7 @@ import { statusLabel } from '../builder/messages';
 import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
 import { TrialShareNote, TrialTryLink } from '../trial/TrialShare';
+import { trialLimitMessage } from '../trial/trialLimit';
 import { createdOrders, viewCreated, type CreatedOrder } from '../inbox/createdView';
 import { shownCount, useShowMore } from '../inbox/listTools';
 import type { CreatorFormSummary, StorageUsage } from '../types/api';
@@ -67,15 +68,18 @@ export function CreatedPage({
   const count = shownCount(limit, shown.length);
   const [qrFor, setQrFor] = React.useState<string | null>(null);
   const [copying, setCopying] = React.useState<string | null>(null);
-  const [copyFailed, setCopyFailed] = React.useState<string | null>(null);
+  const [copyFailed, setCopyFailed] = React.useState<{ formId: string; message: string } | null>(
+    null,
+  );
   async function copy(formId: string) {
     if (!onCopy) return;
     setCopying(formId);
     setCopyFailed(null);
     try {
       await onCopy(formId);
-    } catch {
-      setCopyFailed(formId);
+    } catch (error: unknown) {
+      const message = trialLimitMessage(error) ?? '복제하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      setCopyFailed({ formId, message });
     } finally {
       setCopying(null);
     }
@@ -219,9 +223,9 @@ export function CreatedPage({
                   결과 보기 <Icon name="arrow" size={16} />
                 </button>
               </div>
-              {copyFailed === form.form_id && (
+              {copyFailed?.formId === form.form_id && (
                 <p className="error" role="alert">
-                  복제하지 못했어요. 잠시 뒤 다시 시도해 주세요.
+                  {copyFailed.message}
                 </p>
               )}
               {showingQr && <ShareQr load={loadOpenQr} label={name} />}

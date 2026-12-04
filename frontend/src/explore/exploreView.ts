@@ -1,4 +1,6 @@
+import { ApiError } from '../api/client';
 import { versionLabel } from '../pages/ResultsPage';
+import { trialLimitMessage } from '../trial/trialLimit';
 import type {
   AnalyzeClarifyResponse,
   AnalyzeOperation,
@@ -582,9 +584,11 @@ function optionsInOtherQuestions(results: FormResults): Set<string> {
   return shared;
 }
 
-/** 묻기 실패를 쉬운 말로. 오류 코드 원문은 보이지 않는다. */
-export function analyzeErrorMessage(status: number | null): string {
-  switch (status) {
+/** 묻기 실패를 쉬운 말로. 오류 코드 원문은 보이지 않는다. 체험 한도는 본문의 `reason`으로 안내한다. */
+export function analyzeErrorMessage(error: unknown): string {
+  const trialLimit = trialLimitMessage(error);
+  if (trialLimit) return trialLimit;
+  switch (error instanceof ApiError ? error.status : null) {
     case 401:
       return '로그인이 필요해요. 다시 로그인한 뒤 물어봐 주세요.';
     case 403:

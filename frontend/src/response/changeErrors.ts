@@ -1,5 +1,6 @@
 /** 제출 후 수정·취소의 오류 안내(T10 #61, SPEC 5절 205~206행). */
 import { ApiError } from '../api/client';
+import { trialLimitMessage } from '../trial/trialLimit';
 
 /** 제출 전 화면 검사와 서버의 `file_too_large`가 함께 쓰는 문구(문항별 25MB, 한 번에 보내는 파일 100MB). */
 export const FILE_TOO_LARGE_TEXT =
@@ -27,6 +28,8 @@ export function fileErrorText(code: string): string | null {
 }
 
 export function changeErrorText(e: unknown): string {
+  const trialLimit = trialLimitMessage(e);
+  if (trialLimit) return trialLimit;
   if (e instanceof ApiError) {
     const code = (e.detail as { error?: unknown } | null)?.error;
     if (code === 'form_closed') return '폼이 마감되어 수정하거나 취소할 수 없어요.';

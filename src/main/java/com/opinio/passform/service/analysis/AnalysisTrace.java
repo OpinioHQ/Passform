@@ -231,6 +231,14 @@ final class AnalysisTrace {
 		});
 	}
 
+	// 매처가 연결하지 못해 뺀 폼을 부르는 말(SPEC 5절). correction에는 매처에 보낸 조건이 그대로 남는다. match 뒤에만 부른다.
+	void droppedFormNames(List<String> names) {
+		safely("match", () -> {
+			ArrayNode dropped = ((ObjectNode) stages.get("match")).putArray("dropped_form_names");
+			names.forEach(name -> dropped.add(ContactMasker.mask(name)));
+		});
+	}
+
 	void evaluate(EvaluationResult evaluation, long startedNanos) {
 		safely("evaluate", () -> {
 			ObjectNode evaluate = stages.putObject("evaluate");

@@ -43,11 +43,16 @@ import com.opinio.passform.support.TestData;
 
 import tools.jackson.databind.json.JsonMapper;
 
-// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96): 사용자당 10회, 체험 사용자 전체 100회, Asia/Seoul 날짜로 초기화.
+// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96): 사용자당 10회, 체험 사용자 전체 200회, Asia/Seoul 날짜로 초기화.
 // 넘으면 파서(LLM)를 부르지 않고 409 trial_limit_reached(reason analysis)다. 시계는 앞으로 돌릴 수 있는 고정 시계다.
 class TrialAnalysisQuotaTest {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
+
+	// 설정 기본값(application.properties, SPEC 4절)과 같은 값이다.
+	private static final int PER_USER = 10;
+
+	private static final int TOTAL = 200;
 
 	private final Set<UUID> trialUsers = new HashSet<>();
 
@@ -62,7 +67,7 @@ class TrialAnalysisQuotaTest {
 
 	private final MovableClock clock = new MovableClock();
 
-	private final TrialAnalysisQuota quota = new TrialAnalysisQuota(rules, clock);
+	private final TrialAnalysisQuota quota = new TrialAnalysisQuota(rules, clock, PER_USER, TOTAL);
 
 	private final QueryParser parser = mock(QueryParser.class);
 
@@ -116,19 +121,19 @@ class TrialAnalysisQuotaTest {
 		UUID formId = UUID.randomUUID();
 		AnalysisService service = serviceFor(owner, formId);
 
-		for (int i = 0; i < TrialAnalysisQuota.PER_USER; i++) {
+		for (int i = 0; i < PER_USER; i++) {
 			assertThat(service.analyze(ask(owner, formId)).status()).isIn("ok", "clarify");
 		}
 		assertAnalysisLimit(() -> service.analyze(ask(owner, formId)));
 
-		verify(parser, times(TrialAnalysisQuota.PER_USER)).parse(anyString(), nullable(String.class));
+		verify(parser, times(PER_USER)).parse(anyString(), nullable(String.class));
 	}
 
 	@Test
-	void 체험_사용자_전체_101번째_요청은_다른_사용자라도_거절한다() {
-		for (int user = 0; user < TrialAnalysisQuota.TOTAL / TrialAnalysisQuota.PER_USER; user++) {
+	void 체험_사용자_전체_201번째_요청은_다른_사용자라도_거절한다() {
+		for (int user = 0; user < TOTAL / PER_USER; user++) {
 			UUID id = trialUser();
-			for (int i = 0; i < TrialAnalysisQuota.PER_USER; i++) {
+			for (int i = 0; i < PER_USER; i++) {
 				quota.acquire(id);
 			}
 		}
@@ -140,12 +145,42 @@ class TrialAnalysisQuotaTest {
 		verify(parser, never()).parse(anyString(), nullable(String.class));
 	}
 
+	// 검토(PR #207): 전체 한도 경계. 199회까지 쓴 뒤 새 사용자의 200번째는 받고, 또 다른 새 사용자의 201번째는 거절한다.
+	@Test
+	void 체험_사용자_전체_200번째는_받고_201번째는_거절한다() {
+		for (int user = 0; user < TOTAL / PER_USER - 1; user++) {
+			UUID id = trialUser();
+			for (int i = 0; i < PER_USER; i++) {
+				quota.acquire(id);
+			}
+		}
+		UUID almost = trialUser();
+		for (int i = 0; i < PER_USER - 1; i++) {
+			quota.acquire(almost);
+		}
+
+		quota.acquire(trialUser());
+		assertAnalysisLimit(() -> quota.acquire(trialUser()));
+		assertAnalysisLimit(() -> quota.acquire(almost));
+	}
+
+	@Test
+	void 설정한_한도_값을_쓴다() {
+		TrialAnalysisQuota small = new TrialAnalysisQuota(rules, clock, 1, 3);
+		UUID first = trialUser();
+		small.acquire(first);
+		assertAnalysisLimit(() -> small.acquire(first));
+		small.acquire(trialUser());
+		small.acquire(trialUser());
+		assertAnalysisLimit(() -> small.acquire(trialUser()));
+	}
+
 	@Test
 	void 서울_날짜가_바뀌면_다시_센다() {
 		// 2026-11-05T14:59:59Z는 서울 23:59:59다. 1초 뒤 서울 날짜가 바뀐다.
 		clock.advance(Duration.between(TestData.NOW, Instant.parse("2026-11-05T14:59:59Z")));
 		UUID owner = trialUser();
-		for (int i = 0; i < TrialAnalysisQuota.PER_USER; i++) {
+		for (int i = 0; i < PER_USER; i++) {
 			quota.acquire(owner);
 		}
 		assertAnalysisLimit(() -> quota.acquire(owner));
@@ -161,10 +196,10 @@ class TrialAnalysisQuotaTest {
 		UUID formId = UUID.randomUUID();
 		AnalysisService service = serviceFor(owner, formId);
 
-		for (int i = 0; i < TrialAnalysisQuota.PER_USER + 5; i++) {
+		for (int i = 0; i < PER_USER + 5; i++) {
 			service.analyze(ask(owner, formId));
 		}
-		verify(parser, times(TrialAnalysisQuota.PER_USER + 5)).parse(anyString(), nullable(String.class));
+		verify(parser, times(PER_USER + 5)).parse(anyString(), nullable(String.class));
 	}
 
 	@Test
@@ -173,7 +208,7 @@ class TrialAnalysisQuotaTest {
 		UUID formId = UUID.randomUUID();
 		AnalysisService service = serviceFor(owner, formId);
 		Form form = service.requireOwnedForm(owner, formId.toString());
-		for (int i = 0; i < TrialAnalysisQuota.PER_USER; i++) {
+		for (int i = 0; i < PER_USER; i++) {
 			service.selectForExport(form, JSON.readTree("{\"conditions\":[],\"operation\":\"list\"}"));
 		}
 

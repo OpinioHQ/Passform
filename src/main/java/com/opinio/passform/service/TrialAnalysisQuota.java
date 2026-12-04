@@ -7,20 +7,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.opinio.passform.service.analysis.AnalysisQuota;
 
-// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96). 사용자당 PER_USER회, 체험 사용자 전체 합계 TOTAL회다.
+// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96). 사용자당 perUser회, 체험 사용자 전체 합계 total회다.
+// 값은 설정(passform.guest-trial.analysis-per-user-per-day·analysis-total-per-day, 기본 10·200)으로 받는다. 운영에서 바꿀 수 있게 하려고다.
 // 날짜는 Asia/Seoul 기준이고 날짜가 바뀌면 모두 0부터 센다. 시각은 주입한 Clock으로만 읽는다(AGENTS 5절).
 // 서버 메모리에만 센다(서버 한 대 전제, ARCHITECTURE 10절). 재시작하면 그날 기록이 사라진다.
 // 받아들인 요청은 결과(되묻기·오류 포함)와 관계없이 센다. Google 사용자는 세지 않는다.
 @Service
 public class TrialAnalysisQuota implements AnalysisQuota {
-
-	static final int PER_USER = 10;
-
-	static final int TOTAL = 100;
 
 	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
@@ -28,15 +26,23 @@ public class TrialAnalysisQuota implements AnalysisQuota {
 
 	private final Clock clock;
 
+	private final int perUser;
+
+	private final int total;
+
 	private final Map<UUID, Integer> usedByUser = new HashMap<>();
 
 	private LocalDate day;
 
 	private int usedTotal;
 
-	public TrialAnalysisQuota(TrialRules trialRules, Clock clock) {
+	public TrialAnalysisQuota(TrialRules trialRules, Clock clock,
+			@Value("${passform.guest-trial.analysis-per-user-per-day:10}") int perUser,
+			@Value("${passform.guest-trial.analysis-total-per-day:200}") int total) {
 		this.trialRules = trialRules;
 		this.clock = clock;
+		this.perUser = perUser;
+		this.total = total;
 	}
 
 	@Override
@@ -55,7 +61,7 @@ public class TrialAnalysisQuota implements AnalysisQuota {
 			usedByUser.clear();
 		}
 		int used = usedByUser.getOrDefault(userId, 0);
-		if (used >= PER_USER || usedTotal >= TOTAL) {
+		if (used >= perUser || usedTotal >= total) {
 			throw TrialRules.limitReached("analysis");
 		}
 		usedByUser.put(userId, used + 1);

@@ -43,7 +43,7 @@ import com.opinio.passform.support.TestData;
 
 import tools.jackson.databind.json.JsonMapper;
 
-// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96): 사용자당 10회, 체험 사용자 전체 200회, Asia/Seoul 날짜로 초기화.
+// 체험 사용자의 AI 결과 탐색 하루 한도(SPEC 4절, AC96): 사용자당 10회, 체험 사용자 전체 300회, Asia/Seoul 날짜로 초기화.
 // 넘으면 파서(LLM)를 부르지 않고 409 trial_limit_reached(reason analysis)다. 시계는 앞으로 돌릴 수 있는 고정 시계다.
 class TrialAnalysisQuotaTest {
 
@@ -52,7 +52,7 @@ class TrialAnalysisQuotaTest {
 	// 설정 기본값(application.properties, SPEC 4절)과 같은 값이다.
 	private static final int PER_USER = 10;
 
-	private static final int TOTAL = 200;
+	private static final int TOTAL = 300;
 
 	private final Set<UUID> trialUsers = new HashSet<>();
 
@@ -130,7 +130,7 @@ class TrialAnalysisQuotaTest {
 	}
 
 	@Test
-	void 체험_사용자_전체_201번째_요청은_다른_사용자라도_거절한다() {
+	void 체험_사용자_전체_301번째_요청은_다른_사용자라도_거절한다() {
 		for (int user = 0; user < TOTAL / PER_USER; user++) {
 			UUID id = trialUser();
 			for (int i = 0; i < PER_USER; i++) {
@@ -145,9 +145,9 @@ class TrialAnalysisQuotaTest {
 		verify(parser, never()).parse(anyString(), nullable(String.class));
 	}
 
-	// 검토(PR #207): 전체 한도 경계. 199회까지 쓴 뒤 새 사용자의 200번째는 받고, 또 다른 새 사용자의 201번째는 거절한다.
+	// 검토(PR #207): 전체 한도 경계. 299회까지 쓴 뒤 새 사용자의 300번째는 받고, 또 다른 새 사용자의 301번째는 거절한다.
 	@Test
-	void 체험_사용자_전체_200번째는_받고_201번째는_거절한다() {
+	void 체험_사용자_전체_300번째는_받고_301번째는_거절한다() {
 		for (int user = 0; user < TOTAL / PER_USER - 1; user++) {
 			UUID id = trialUser();
 			for (int i = 0; i < PER_USER; i++) {

@@ -30,8 +30,8 @@ import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.GuardContextTest;
 import com.opinio.passform.support.GuardContextTest.MovableClock;
 
-// 로그인 없는 체험 시작의 IP 횟수 제한(SPEC 4절, AC96): 같은 IP마다 1분 5회, 하루 10회. 넘으면 429 too_many_requests.
-// 등록된 필터가 실제 Tomcat에서 도는지는 실제 HTTP로, 하루 창은 필터만 직접 불러(체험 10개를 만들지 않고) 본다.
+// 로그인 없는 체험 시작의 IP 횟수 제한(SPEC 4절, AC96): 같은 IP마다 1분 5회, 하루 20회. 넘으면 429 too_many_requests.
+// 등록된 필터가 실제 Tomcat에서 도는지는 실제 HTTP로, 하루 창은 필터만 직접 불러(체험 20개를 만들지 않고) 본다.
 // TrialApiTest와 같은 문맥이다(같은 속성·시계·모의 메일). 이 문맥에서는 MockMvc csrf()를 쓰지 않는다.
 @TestPropertySource(properties = { "passform.guest-trial.enabled=true", "spring.datasource.hikari.maximum-pool-size=4" })
 @Import(GuardContextTest.Clocks.class)
@@ -136,9 +136,9 @@ class TrialStartRateLimitRealServerTest extends DatabaseTest {
 	}
 
 	@Test
-	void 헤더_없는_요청도_하루_11번째는_429다() throws Exception {
+	void 헤더_없는_요청도_하루_21번째는_429다() throws Exception {
 		int passed = 0;
-		for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < 20; i++) {
 			if (i > 0 && i % 5 == 0) {
 				clock.advance(Duration.ofMinutes(1));
 			}
@@ -146,7 +146,7 @@ class TrialStartRateLimitRealServerTest extends DatabaseTest {
 		}
 		clock.advance(Duration.ofMinutes(1));
 
-		assertThat(passed).isEqualTo(10);
+		assertThat(passed).isEqualTo(20);
 		assertThat(sendWithParameter("10.32.0.1")).isEqualTo(429);
 	}
 
@@ -160,9 +160,9 @@ class TrialStartRateLimitRealServerTest extends DatabaseTest {
 	}
 
 	@Test
-	void 같은_IP의_하루_11번째_체험_시작은_429다() throws Exception {
+	void 같은_IP의_하루_21번째_체험_시작은_429다() throws Exception {
 		int passed = 0;
-		for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < 20; i++) {
 			if (i > 0 && i % 5 == 0) {
 				clock.advance(Duration.ofMinutes(1));
 			}
@@ -170,7 +170,7 @@ class TrialStartRateLimitRealServerTest extends DatabaseTest {
 		}
 		clock.advance(Duration.ofMinutes(1));
 
-		assertThat(passed).isEqualTo(10);
+		assertThat(passed).isEqualTo(20);
 		assertThat(send("10.31.0.1")).isEqualTo(429);
 		assertThat(send("10.31.0.2")).isEqualTo(200);
 	}

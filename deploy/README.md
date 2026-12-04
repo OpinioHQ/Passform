@@ -93,7 +93,7 @@ docker image prune -f   # 이전 빌드가 남긴 이름 없는 이미지를 지
 - 디스크 확인: `df -h /`로 남은 공간을, `docker system df`로 이미지·컨테이너·볼륨이 차지한 양을 본다.
 - 사용 경험 평가 켜기·끄기(테스트 기간 한정): `.env`의 `EXPERIENCE_SURVEY_ENABLED`를 `true` 또는 `false`로 바꾼 뒤 `docker compose up -d app`으로 app만 다시 띄운다. 켠 시각과 끈 시각은 `docs/experience_survey.md`의 기록 칸에 적는다. 켜기 전에 그 문서의 제외 목록을 확정한다.
 
-- 로그인 없는 체험 켜기·끄기(공모전 기간 한정, SPEC 4절): `.env`의 `GUEST_TRIAL_ENABLED`를 `true` 또는 `false`로 바꾼 뒤 `docker compose up -d app`으로 app만 다시 띄운다. 켜면 홈의 "서비스 둘러보기"가 "로그인 없이 체험"으로 바뀐다. 끄면 남은 체험 세션도 바로 쓸 수 없다. 체험 사용자와 그 데이터는 스위치와 관계없이 마지막 요청 24시간 뒤 10분 주기 작업이 지운다. 시작 한도(접속 IP당 1분 5회·하루 10회)와 AI 결과 탐색 한도(체험 사용자당 하루 10회, 전체 하루 200회)는 app 메모리에 있어 다시 띄우면 처음부터 센다. AI 한도는 `.env`의 `GUEST_TRIAL_ANALYSIS_PER_USER`·`GUEST_TRIAL_ANALYSIS_TOTAL`로 바꿀 수 있다(비우면 10·200).
+- 로그인 없는 체험 켜기·끄기(공모전 기간 한정, SPEC 4절): `.env`의 `GUEST_TRIAL_ENABLED`를 `true` 또는 `false`로 바꾼 뒤 `docker compose up -d app`으로 app만 다시 띄운다. 켜면 홈의 "서비스 둘러보기"가 "로그인 없이 체험"으로 바뀐다. 끄면 남은 체험 세션도 바로 쓸 수 없다. 체험 사용자와 그 데이터는 스위치와 관계없이 마지막 요청 24시간 뒤 10분 주기 작업이 지운다. 시작 한도(접속 IP당 1분 5회·하루 10회)와 AI 결과 탐색 한도(체험 사용자당 하루 10회, 전체 하루 200회)는 app 메모리에 있어 다시 띄우면 처음부터 센다. AI 한도는 `.env`의 `GUEST_TRIAL_ANALYSIS_PER_USER`·`GUEST_TRIAL_ANALYSIS_TOTAL`로 바꿀 수 있다(비우면 10·200). 시작 한도는 `GUEST_TRIAL_START_PER_MINUTE`·`GUEST_TRIAL_START_PER_DAY`로 바꾼다(비우면 5·10). 현장에서 같은 와이파이를 써서 시작이 막히면 `.env`의 `GUEST_TRIAL_START_PER_DAY`를 올리고 app만 다시 띄운다.
   - 남은 체험 사용자 수 확인: `docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select count(*) from users where oauth_provider = '"'"'guest'"'"'"'`
 - 세션은 메모리에 있어서 app을 다시 띄우면 모두 다시 로그인한다. 체험 세션도 끝나며, 그 체험 데이터는 마지막 요청 24시간 뒤 지워진다.
 - DB 백업: `mkdir -p ~/passform-backups`를 한 번 하고 `crontab -e`에 아래 한 줄을 넣는다. 서버 시계는 UTC라 한국 시각 03:30이다. 백업은 7일 보관한다.

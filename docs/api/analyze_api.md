@@ -29,7 +29,7 @@ POST /forms/{form_id}/analyze     제작자(로그인 + owner_id)
 | ① 파서 | 자연어 → `RequestContext`, 스키마 재검증, 형식 오류만 1회 재호출 | `gpt-6-luna` | 2 `parse_failed` |
 | ② 되묻기 A | 통계 표현, `operation`, 요약 사용 여부, `match` | 없음 | 3 `missing_operation`, 4 `summary_disabled`, 5 `missing_match` |
 | ③ 매처 | 조건을 버전별 문항·선택지에 연결. `form_question_info.md` | 못 푼 조건만 | |
-| ② 되묻기 B | 연결 결과 검사. 되살린 낱말이 폼을 부르는 말이고 연결이 없으면 먼저 뺀다(SPEC 5절) | 없음 | 6 `unknown_condition`, 7 `ambiguous_match`, 8 `double_negation`, 9 `unsortable_field`, 10 `unsummarizable_field` |
+| ② 되묻기 B | 연결 결과 검사. `{query}` 요약에서 되살린 낱말이 폼을 부르는 말 하나뿐이고 연결이 없으면 조건을 만족할 때 먼저 뺀다(SPEC 5절) | 없음 | 6 `unknown_condition`, 7 `ambiguous_match`, 8 `double_negation`, 9 `unsortable_field`, 10 `unsummarizable_field` |
 | ④ 조건 평가 | `ConditionEvaluator`로 참·거짓·판정 불가 | 없음 | |
 | ⑤ 결과 처리 | 건수, 목록, 정렬, 범위 표시 | 없음 | |
 | ⑥ 요약 | 대상 확정 → 주제 분류 → 개수 집계(코드) → 근거 검색 → 요약문 | 분류·임베딩·요약문 | 되묻기 아님. `summary.status` |

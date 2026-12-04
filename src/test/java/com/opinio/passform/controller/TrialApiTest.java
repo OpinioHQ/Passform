@@ -52,6 +52,7 @@ import com.opinio.passform.repository.ResponseRepository;
 import com.opinio.passform.repository.UserRepository;
 import com.opinio.passform.service.DeadlineReminderService;
 import com.opinio.passform.service.TrialCleanupService;
+import com.opinio.passform.service.TrialPurger;
 import com.opinio.passform.support.DatabaseTest;
 import com.opinio.passform.support.GuardContextTest;
 import com.opinio.passform.support.GuardContextTest.MovableClock;
@@ -117,6 +118,9 @@ class TrialApiTest extends DatabaseTest {
 	private DeadlineReminderService reminders;
 
 	@Autowired
+	private TrialPurger purger;
+
+	@Autowired
 	private JdbcTemplate jdbc;
 
 	private MockMvc mockMvc;
@@ -135,12 +139,18 @@ class TrialApiTest extends DatabaseTest {
 		clock.advance(Duration.ofHours(25));
 		cleanup.run();
 		for (UUID form : realForms) {
+			jdbc.update("delete from experience_ratings where form_id = ?", form);
+			jdbc.update("delete from attachments where form_id = ?", form);
+			jdbc.update("delete from notifications where form_id = ?", form);
 			jdbc.update("delete from saved_forms where form_id = ?", form);
 			jdbc.update("delete from responses where form_id = ?", form);
 			jdbc.update("delete from form_versions where form_id = ?", form);
 			jdbc.update("delete from forms where form_id = ?", form);
 		}
 		for (UUID user : googleUsers) {
+			jdbc.update("delete from profiles where user_id = ?", user);
+			jdbc.update("delete from notifications where user_id = ?", user);
+			jdbc.update("delete from saved_forms where user_id = ?", user);
 			jdbc.update("delete from users where user_id = ?", user);
 		}
 	}
@@ -223,6 +233,28 @@ class TrialApiTest extends DatabaseTest {
 		actions.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.error").value("trial_limit_reached"))
 			.andExpect(jsonPath("$.reason").value(reason));
+	}
+
+	// 지울 대상이 실제로 있는지 보려고 첨부·평가 행을 직접 넣는다. 파일 저장소는 부르지 않게 available은 false로 둔다.
+	private void insertAttachment(UUID formId) {
+		jdbc.update("""
+				insert into attachments (attachment_id, form_id, response_id, question_id, filename, content_type, size_bytes,
+				 s3_key, available, created_at) values (?, ?, null, null, 'a.png', 'image/png', 10, ?, false, ?)
+				""", UUID.randomUUID(), formId, "test/" + UUID.randomUUID(), java.sql.Timestamp.from(clock.instant()));
+	}
+
+	private void insertRating(UUID formId, UUID responseId) {
+		jdbc.update("""
+				insert into experience_ratings (experience_rating_id, response_id, form_id, token_hash, token_issued_at,
+				 rated_at, ease, improvement) values (?, ?, ?, 'hash', ?, ?, 'easy', '좋아요')
+				""", UUID.randomUUID(), responseId, formId, java.sql.Timestamp.from(clock.instant()),
+				java.sql.Timestamp.from(clock.instant()));
+	}
+
+	// 표의 행을 값 그대로 비교할 수 있게 JSON 문자열로 읽는다.
+	private List<String> rows(String table, String column, UUID id) {
+		return jdbc.queryForList("select row_to_json(t)::text from (select * from " + table + " where " + column
+				+ " = ?) t order by 1", String.class, id);
 	}
 
 	// V5가 마지막 요청 시각 칸을 시각 형식(UTC 저장)으로 만들고 비어 있어도 되게 둔다. 기존 사용자 행은 값이 없다.
@@ -515,6 +547,11 @@ class TrialApiTest extends DatabaseTest {
 		List<UUID> trialForms = jdbc.queryForList("select form_id from forms where owner_id in (?, ?)", UUID.class,
 				trial.userId(), hostId);
 		long realResponsesBefore = responses.countSubmittedNotDeleted(realForm);
+		// 첨부·평가 삭제가 실제로 지우는지 보려고 체험 폼에 행을 넣어 둔다.
+		insertAttachment(trial.formId());
+		insertRating(trial.formId(), responses.findSubmittedNotDeletedByFormId(trial.formId()).get(0).getId());
+		assertThat(rows("attachments", "form_id", trial.formId())).hasSize(1);
+		assertThat(rows("experience_ratings", "form_id", trial.formId())).hasSize(1);
 
 		// 23시간 59분 뒤에는 남는다. 그사이 요청이 없었다.
 		clock.advance(Duration.ofHours(23).plusMinutes(59));
@@ -563,6 +600,92 @@ class TrialApiTest extends DatabaseTest {
 		assertThat(users.existsById(trial.userId())).isTrue();
 		// 예시 제작자도 따로 지워지지 않아 미리 채운 내 폼함이 그대로다.
 		mockMvc.perform(get("/me/forms").session(trial.session())).andExpect(jsonPath("$.length()").value(4));
+	}
+
+	@Test
+	void Google_로그인_세션에서는_체험을_시작할_수_없다() throws Exception {
+		UUID google = googleUser();
+		Integer guestsBefore = jdbc.queryForObject("select count(*) from users where oauth_provider = 'guest'",
+				Integer.class);
+
+		mockMvc.perform(post("/trial").with(user(google.toString())).with(csrfToken()))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.error").value("forbidden"));
+
+		assertThat(jdbc.queryForObject("select count(*) from users where oauth_provider = 'guest'", Integer.class))
+			.isEqualTo(guestsBefore);
+		mockMvc.perform(get("/me").with(user(google.toString())))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.user_id").value(google.toString()));
+	}
+
+	@Test
+	void 공개_조회만_해도_활동으로_세어_삭제가_늦춰진다() throws Exception {
+		Trial trial = startTrial();
+
+		clock.advance(Duration.ofHours(20));
+		mockMvc.perform(get("/trial").session(trial.session())).andExpect(jsonPath("$.active").value(true));
+		clock.advance(Duration.ofHours(20));
+		assertThat(cleanup.run()).isZero();
+
+		mockMvc.perform(get("/forms/" + trial.formId()).session(trial.session())).andExpect(status().isOk());
+		clock.advance(Duration.ofHours(20));
+		assertThat(cleanup.run()).isZero();
+		assertThat(users.existsById(trial.userId())).isTrue();
+	}
+
+	@Test
+	void 지워진_체험_사용자의_세션은_체험_중이_아니다() throws Exception {
+		Trial trial = startTrial();
+
+		clock.advance(Duration.ofHours(25));
+		assertThat(cleanup.run()).isEqualTo(1);
+
+		mockMvc.perform(get("/trial").session(trial.session()))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.enabled").value(true))
+			.andExpect(jsonPath("$.active").value(false));
+		mockMvc.perform(get("/forms/" + trial.formId()).session(trial.session())).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void Google_사용자_ID로_삭제를_불러도_아무것도_지우지_않는다() throws Exception {
+		UUID google = googleUser();
+		UUID realForm = realOpenForm(google);
+		submit(realForm, REAL_ANSWERS, user(google.toString())).andExpect(status().isCreated());
+		mockMvc.perform(post("/me/profiles").with(user(google.toString()))
+			.with(csrfToken())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"label\":\"학교\",\"personal_info\":{\"name\":\"김가상\"}}")).andExpect(status().isCreated());
+		UUID responseId = jdbc.queryForObject("select response_id from responses where form_id = ?", UUID.class, realForm);
+		jdbc.update("insert into notifications (notification_id, user_id, form_id, type, read, created_at) values (?, ?, ?, 'deadline', false, ?)",
+				UUID.randomUUID(), google, realForm, java.sql.Timestamp.from(clock.instant()));
+		insertRating(realForm, responseId);
+		insertAttachment(realForm);
+		Map<String, List<String>> before = new java.util.LinkedHashMap<>();
+		before.put("users", rows("users", "user_id", google));
+		before.put("responses", rows("responses", "form_id", realForm));
+		before.put("profiles", rows("profiles", "user_id", google));
+		before.put("saved_forms", rows("saved_forms", "user_id", google));
+		before.put("notifications", rows("notifications", "user_id", google));
+		before.put("experience_ratings", rows("experience_ratings", "form_id", realForm));
+		before.put("attachments", rows("attachments", "form_id", realForm));
+		before.put("forms", rows("forms", "form_id", realForm));
+		assertThat(before.values()).allSatisfy(table -> assertThat(table).hasSize(1));
+		assertThat(before.get("responses").get(0)).contains("\"user_id\":\"" + google + "\"").contains("김가상");
+
+		assertThat(purger.purge(google, clock.instant().plus(Duration.ofDays(365)))).isFalse();
+
+		Map<String, List<String>> after = new java.util.LinkedHashMap<>();
+		after.put("users", rows("users", "user_id", google));
+		after.put("responses", rows("responses", "form_id", realForm));
+		after.put("profiles", rows("profiles", "user_id", google));
+		after.put("saved_forms", rows("saved_forms", "user_id", google));
+		after.put("notifications", rows("notifications", "user_id", google));
+		after.put("experience_ratings", rows("experience_ratings", "form_id", realForm));
+		after.put("attachments", rows("attachments", "form_id", realForm));
+		after.put("forms", rows("forms", "form_id", realForm));
+		assertThat(after).isEqualTo(before);
 	}
 
 }

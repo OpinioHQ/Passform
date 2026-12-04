@@ -41,12 +41,12 @@ public class TrialController {
 		return new TrialStatus(trials.enabled(), currentUser.findTrialUserId().isPresent());
 	}
 
-	// 체험 사용자를 만들고 이 브라우저를 그 사용자로 로그인시킨다. 꺼져 있으면 404다.
-	// 세션 고정을 막으려고 있던 세션은 버리고 새 세션(새 ID)에 보안 문맥을 저장한다. 다른 로그인 세션이었어도 체험 세션으로 바뀐다.
+	// 체험 사용자를 만들고 이 브라우저를 그 사용자로 로그인시킨다. 꺼져 있으면 404, Google 로그인 세션이면 403이다.
+	// 세션 고정을 막으려고 있던 세션은 버리고 새 세션(새 ID)에 보안 문맥을 저장한다. 체험 세션에서 다시 부르면 새 체험 사용자로 바뀐다.
 	@PostMapping("/trial")
 	@ResponseStatus(HttpStatus.CREATED)
 	public TrialStartResponse start(HttpServletRequest request, HttpServletResponse response) {
-		TrialStarted started = trials.start();
+		TrialStarted started = trials.start(currentUser.findGoogleUserId().orElse(null));
 		HttpSession previous = request.getSession(false);
 		if (previous != null) {
 			previous.invalidate();

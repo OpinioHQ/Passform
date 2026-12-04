@@ -73,13 +73,32 @@ public class CurrentUserService {
 		return Optional.of(userId);
 	}
 
-	// 지금 세션이 켜진 체험 세션이면 그 사용자 ID다. DB를 읽지 않는다. 체험 폼을 볼 수 있는지 판정할 때만 쓴다.
+	// 지금 세션이 켜진 체험 세션이고 그 체험 사용자가 남아 있으면 그 사용자 ID다. 공개 조회(체험 폼을 볼 수 있는지, GET /trial)에 쓴다.
+	// 공개 조회만 해도 활동으로 센다(마지막 요청 시각, 5분 억제는 TrialActivity). 지워진 체험 사용자의 세션이면 빈 값이다.
 	public Optional<UUID> findTrialUserId() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (!trialEnabled || authentication == null || !authentication.isAuthenticated() || !isTrial(authentication)) {
 			return Optional.empty();
 		}
-		return Optional.ofNullable(parse(authentication.getName()));
+		UUID userId = parse(authentication.getName());
+		if (userId == null || !users.existsById(userId)) {
+			return Optional.empty();
+		}
+		if (trialActivity != null) {
+			trialActivity.touch(userId);
+		}
+		return Optional.of(userId);
+	}
+
+	// 체험 세션이 아닌 로그인(Google) 세션이고 그 사용자가 남아 있으면 그 사용자 ID다. 체험 시작을 막을 때 쓴다.
+	public Optional<UUID> findGoogleUserId() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication == null || !authentication.isAuthenticated()
+				|| authentication instanceof AnonymousAuthenticationToken || isTrial(authentication)) {
+			return Optional.empty();
+		}
+		UUID userId = parse(authentication.getName());
+		return userId != null && users.existsById(userId) ? Optional.of(userId) : Optional.empty();
 	}
 
 	private static boolean isTrial(Authentication authentication) {

@@ -66,11 +66,15 @@ public class TrialService {
 		return enabled;
 	}
 
-	// 꺼져 있으면 없는 API와 같은 404다.
+	// 꺼져 있으면 없는 API와 같은 404다. Google로 로그인한 세션이면 403이다: 체험 세션으로 바꾸면 그 로그인이 끊기기 때문이다.
+	// googleUserId는 지금 세션의 Google 로그인 사용자이고, 비로그인·체험 세션이면 null이다.
 	@Transactional
-	public TrialStarted start() {
+	public TrialStarted start(UUID googleUserId) {
 		if (!enabled) {
 			throw new DomainException(ErrorCode.NOT_FOUND);
+		}
+		if (googleUserId != null) {
+			throw new DomainException(ErrorCode.FORBIDDEN);
 		}
 		Instant now = clock.instant();
 		UUID userId = users.saveAndFlush(User.guest(UUID.randomUUID().toString(), now)).getId();

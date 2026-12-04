@@ -30,6 +30,7 @@ import type {
   SubmitResponseInput,
   SubmittedResponse,
 } from '../types/api';
+import { isTrialAccount } from '../trial/trialAccount';
 import { paths } from './paths';
 
 const isUnauthorized = (e: unknown) => e instanceof ApiError && e.status === 401;
@@ -125,8 +126,12 @@ export function MyFormsRoute() {
 /**
  * 로그인 사용자에게만 응답 화면의 "내 폼함에 저장"을 보인다. `/me`는 헤더와 같은 결과를 쓴다.
  * 이미 내 폼함에 있으면 `saved`다. 비로그인이거나 확인하지 못하면 `null`이고 버튼을 보이지 않는다.
+ * 체험 계정은 자기 체험용 폼만 내 폼함에 담을 수 있다(SPEC 4절, AC96). 다른 폼에서는 버튼을 보이지 않는다.
  */
-function useInboxEntry(formId: string | undefined): 'saved' | 'unsaved' | null {
+function useInboxEntry(
+  formId: string | undefined,
+  trialForm: boolean | undefined,
+): 'saved' | 'unsaved' | null {
   const [entry, setEntry] = React.useState<'saved' | 'unsaved' | null>(null);
   React.useEffect(() => {
     if (!useLiveApi || formId === undefined) return;
@@ -134,15 +139,16 @@ function useInboxEntry(formId: string | undefined): 'saved' | 'unsaved' | null {
     setEntry(null);
     api
       .me()
-      .then(() => api.savedForms())
+      .then((me) => (isTrialAccount(me) && !trialForm ? null : api.savedForms()))
       .then((forms) => {
-        if (active) setEntry(forms.some((f) => f.form_id === formId) ? 'saved' : 'unsaved');
+        if (active && forms)
+          setEntry(forms.some((f) => f.form_id === formId) ? 'saved' : 'unsaved');
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [formId]);
+  }, [formId, trialForm]);
   return entry;
 }
 
@@ -171,7 +177,7 @@ export function FormResponseRoute() {
   const [failure, setFailure] = React.useState<'closed' | 'not_found' | 'failed' | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [reloads, setReloads] = React.useState(0);
-  const inboxEntry = useInboxEntry(form?.form_id);
+  const inboxEntry = useInboxEntry(form?.form_id, form?.trial);
   React.useEffect(() => {
     if (!useLiveApi) return;
     let active = true;

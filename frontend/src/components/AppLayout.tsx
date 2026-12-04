@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate, useOutletContext } from 'react-router
 import { useLiveApi } from '../api/client';
 import { showsDemoValues } from '../demo/demoRoutes';
 import { paths } from '../routes/paths';
+import { clearTrialNotice, hasTrialNotice } from '../trial/trialAccount';
 import { Header } from './Header';
 import { Button } from './UI';
 
@@ -15,6 +16,15 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [notice, setNotice] = React.useState('');
+  // 체험을 시작한 직후 한 번만 띄운다(SPEC 4절, AC96). 닫거나 다른 화면으로 가면 사라지고 다시 띄우지 않는다.
+  const [trialNotice, setTrialNotice] = React.useState(() => useLiveApi && hasTrialNotice());
+  const firstPath = React.useRef(pathname);
+  React.useEffect(() => {
+    clearTrialNotice();
+  }, []);
+  React.useEffect(() => {
+    if (pathname !== firstPath.current) setTrialNotice(false);
+  }, [pathname]);
   React.useEffect(() => {
     window.scrollTo(0, 0);
     setNotice('');
@@ -33,6 +43,14 @@ export function AppLayout() {
         <div className="demo-ribbon">
           <span className="ribbon-dot" /> 이 화면에는 가상 값이 남아 있습니다{' '}
           <span>— 실제 서버 값과 섞여 보일 수 있습니다.</span>
+        </div>
+      )}
+      {trialNotice && (
+        <div className="top-notice" role="alert">
+          실제 개인정보를 넣지 마세요.
+          <Button variant="ghost" onClick={() => setTrialNotice(false)}>
+            닫기
+          </Button>
         </div>
       )}
       {notice && (

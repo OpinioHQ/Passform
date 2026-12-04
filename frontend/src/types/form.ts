@@ -137,6 +137,8 @@ export interface PublicForm {
     refusal_notice: string;
     ai_summary: AiSummaryNotice | null;
   };
+  /** 체험 사용자가 만든 폼이면 true(SPEC 4절, AC96). 이 필드가 없던 응답은 체험용 폼이 아니다. */
+  trial?: boolean;
 }
 /** `GET /me/created-forms`(SPEC 130행). */
 export interface CreatorFormSummary {

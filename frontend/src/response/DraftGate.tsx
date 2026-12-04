@@ -9,6 +9,7 @@ import { ApiError, api } from '../api/client';
 import { Badge, Button, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
 import { ResponsePage } from '../pages/ResponsePage';
+import { isTrialAccount } from '../trial/trialAccount';
 import type {
   AnswerValue,
   PublicForm,
@@ -78,9 +79,11 @@ const AUTOSAVE_STOPPED = '작성 중인 답을 불러오지 못해 자동 저장
  * 401일 때만 비로그인으로 본다. 그 밖의 실패(서버 오류, 네트워크 오류)는 로그인 여부를 모르므로
  * `null`을 돌려준다. 로그인 사용자의 답이 이 브라우저에 남지 않게 하기 위해서다(AGENTS 3절 1항).
  */
-async function loggedIn(): Promise<string | false | null> {
+async function loggedIn(form: PublicForm): Promise<string | false | null> {
   try {
     const me = await api.me();
+    // 체험 계정이 체험용이 아닌 폼에 답하면 서버는 비로그인 응답으로 받는다(SPEC 4절, AC96). 초안도 이 브라우저에만 둔다.
+    if (isTrialAccount(me) && !form.trial) return false;
     return me.user_id ?? 'account';
   } catch (e) {
     return e instanceof ApiError && e.status === 401 ? false : null;
@@ -152,7 +155,7 @@ export function DraftGate({ form, ...rest }: Props) {
   const [fileKey, setFileKey] = React.useState<string | null>(null);
   React.useEffect(() => {
     let active = true;
-    void loggedIn().then(async (login) => {
+    void loggedIn(form).then(async (login) => {
       const next = await decide(form, login);
       if (!active) return;
       setFileKey(fileKeyOf(login, form.form_id));

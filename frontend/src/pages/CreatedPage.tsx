@@ -5,6 +5,7 @@ import { ShareQr } from '../builder/ShareQr';
 import { statusLabel } from '../builder/messages';
 import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
+import { TrialShareNote, TrialTryLink } from '../trial/TrialShare';
 import { createdOrders, viewCreated, type CreatedOrder } from '../inbox/createdView';
 import { shownCount, useShowMore } from '../inbox/listTools';
 import type { CreatorFormSummary, StorageUsage } from '../types/api';
@@ -185,6 +186,7 @@ export function CreatedPage({
                   )}
                 </p>
               )}
+              {!form.share_url && <TrialShareNote open={label === '배포 중'} />}
               <div className="button-row">
                 <button
                   type="button"
@@ -204,6 +206,9 @@ export function CreatedPage({
                   >
                     {copying === form.form_id ? '복제 중…' : '복제'}
                   </button>
+                )}
+                {!form.share_url && (
+                  <TrialTryLink formId={form.form_id} open={label === '배포 중'} name={name} />
                 )}
                 <button
                   type="button"

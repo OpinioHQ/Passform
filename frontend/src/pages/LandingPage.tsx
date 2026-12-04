@@ -7,12 +7,15 @@ export function LandingPage({
   onCreate,
   onExplore,
   onTour,
+  onTrial,
 }: {
   onStart: () => void;
   onCreate: () => void;
   onExplore: () => void;
   /** "서비스 둘러보기". 없으면 onExplore를 쓴다. */
   onTour?: () => void;
+  /** 있으면 "서비스 둘러보기" 자리를 "로그인 없이 체험"으로 바꾼다(공모전 기간 한정, SPEC 4절, AC96). */
+  onTrial?: () => void;
 }) {
   const features = useRevealOnce<HTMLDivElement>();
   return (
@@ -38,9 +41,15 @@ export function LandingPage({
             <Button onClick={onStart}>
               Passform 시작하기 <Icon name="arrow" size={16} />
             </Button>
-            <Button variant="secondary" onClick={onTour ?? onExplore}>
-              서비스 둘러보기
-            </Button>
+            {onTrial ? (
+              <Button variant="secondary" onClick={onTrial}>
+                로그인 없이 체험
+              </Button>
+            ) : (
+              <Button variant="secondary" onClick={onTour ?? onExplore}>
+                서비스 둘러보기
+              </Button>
+            )}
           </div>
         </div>
         <LazyHeroAnimation />

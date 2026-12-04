@@ -315,6 +315,14 @@ class TrialApiTest extends DatabaseTest {
 		});
 	}
 
+	// 검토(PR #207)와 사람 결정(12/5): 체험 세션만 유휴 24시간이다. 30분 자리를 비워도 체험이 끊기지 않는다.
+	@Test
+	void 체험_세션의_유휴_시간은_24시간이다() throws Exception {
+		Trial trial = startTrial();
+
+		assertThat(trial.session().getMaxInactiveInterval()).isEqualTo((int) Duration.ofHours(24).toSeconds());
+	}
+
 	@Test
 	void 체험_시작은_내_폼함_4개와_제출_내역_3건과_프로필_하나를_미리_채운다() throws Exception {
 		Trial trial = startTrial();

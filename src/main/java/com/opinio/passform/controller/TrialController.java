@@ -1,7 +1,9 @@
 package com.opinio.passform.controller;
 
+import java.time.Duration;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,9 +32,14 @@ public class TrialController {
 
 	private final SecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
-	public TrialController(TrialService trials, CurrentUserService currentUser) {
+	// 체험 세션의 유휴 시간(사람 결정 12/5). 체험 데이터를 지우는 24시간과 맞춘다. Google 로그인 세션과 전역 설정은 그대로다.
+	private final Duration sessionTimeout;
+
+	public TrialController(TrialService trials, CurrentUserService currentUser,
+			@Value("${passform.guest-trial.session-timeout:PT24H}") Duration sessionTimeout) {
 		this.trials = trials;
 		this.currentUser = currentUser;
+		this.sessionTimeout = sessionTimeout;
 	}
 
 	// 화면이 홈 버튼과 체험 중 표시를 정한다. active는 지금 세션이 켜진 체험 세션인지다.
@@ -51,7 +58,7 @@ public class TrialController {
 		if (previous != null) {
 			previous.invalidate();
 		}
-		request.getSession(true);
+		request.getSession(true).setMaxInactiveInterval(Math.toIntExact(sessionTimeout.toSeconds()));
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(CurrentUserService.trialAuthentication(started.userId()));
 		SecurityContextHolder.setContext(context);

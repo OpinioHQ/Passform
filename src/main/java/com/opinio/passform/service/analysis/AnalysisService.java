@@ -127,6 +127,7 @@ public class AnalysisService {
 
 		String query = null;
 		boolean statistics = false;
+		boolean callsFormByName = false;
 		RequestContext context;
 		if (request.hasNonNull("query")) {
 			query = request.get("query").asString();
@@ -161,13 +162,14 @@ public class AnalysisService {
 				steps.put("revive_dropped_conditions", revived);
 				context = liftTargetOption(query, parsed.get(), revived, versions);
 				steps.put("lift_target_option", context);
+				callsFormByName = QueryText.callsWholeResultByFormName(query, parsed.get(), context, versions, titles(candidates));
 			}
 			trace.correction(statistics, parsed.get(), steps, context);
 		}
 		else {
 			context = RequestContextSchema.toContext(request.get("context"));
 		}
-		Evaluated evaluated = evaluate(form, query, statistics, context, candidates, trace);
+		Evaluated evaluated = evaluate(form, query, statistics, context, callsFormByName, candidates, trace);
 		return evaluated.clarify() != null ? evaluated.clarify() : result(evaluated, candidates, trace);
 	}
 
@@ -180,7 +182,7 @@ public class AnalysisService {
 			throw invalidContext();
 		}
 		Candidates candidates = candidates(form);
-		Evaluated evaluated = evaluate(form, null, false, RequestContextSchema.toContext(context), candidates,
+		Evaluated evaluated = evaluate(form, null, false, RequestContextSchema.toContext(context), false, candidates,
 				AnalysisTrace.OFF);
 		if (evaluated.clarify() != null) {
 			return new ExportSelection(evaluated.clarify().clarify(), List.of());
@@ -206,9 +208,19 @@ public class AnalysisService {
 		return new Candidates(submitted, definitions, versions);
 	}
 
+	// 응답이 남은 버전마다의 폼 제목. 제목이 없으면 빈 문자열이다.
+	private static List<String> titles(Candidates candidates) {
+		return candidates.definitions()
+			.values()
+			.stream()
+			.map(definition -> definition.get("title") instanceof String title ? title : "")
+			.toList();
+	}
+
 	// 표 3행부터 조건 평가까지다(analyze_api.md 2절). 되묻기면 clarify만 채워 돌려준다.
+	// callsFormByName: 되살린 조건이 폼을 부르는 말이다({query}에만). 매처가 어느 버전에서도 연결하지 못하면 빼고 전체를 요약한다.
 	private Evaluated evaluate(Form form, String query, boolean statistics, RequestContext requested,
-			Candidates candidates, AnalysisTrace trace) {
+			boolean callsFormByName, Candidates candidates, AnalysisTrace trace) {
 		RequestContext context = requested.withoutUnusedKeys();
 		List<VersionQuestions> versions = candidates.versions();
 		Optional<ClarifyView> clarify = ClarifyRules.beforeMatching(query, context, aiSummaryEnabled(form), statistics,
@@ -225,6 +237,10 @@ public class AnalysisService {
 			.filter(entry -> versionNumbers.contains(entry.formVersion()))
 			.toList();
 		trace.match(matches, versions, matchStarted);
+		if (callsFormByName && matches.isEmpty()) {
+			trace.droppedFormNames(context.conditions());
+			context = context.withRevivedConditions(List.of());
+		}
 
 		List<ResponseRecord> records = candidates.submitted().stream().map(Response::toResponseRecord).toList();
 		Map<Integer, FormDefinition> definitions = new TreeMap<>();

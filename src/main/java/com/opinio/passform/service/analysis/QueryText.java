@@ -92,9 +92,9 @@ final class QueryText {
 
 	private static final Set<String> TITLE_JOINER_WORDS = Set.of("그리고", "또는");
 
-	// 목록 낱말 뒤에 와·과·이랑·랑이 붙은 제목 낱말("특강과", "설명회랑").
+	// 목록 낱말 뒤에 와·과·이랑·랑이 붙어 끝나는 제목 낱말("특강과", "설명회랑", 앞에 다른 말을 붙여 쓴 "진로특강과").
 	private static final Pattern JOINED_FORM_NAME = Pattern
-		.compile("^(" + String.join("|", new java.util.TreeSet<>(TITLED_FORM_NAMES)) + ")(와|과|이랑|랑)$");
+		.compile("^.*(" + String.join("|", new java.util.TreeSet<>(TITLED_FORM_NAMES)) + ")(와|과|이랑|랑)$");
 
 	// 결과 전체를 부르는 말. 폼을 부르는 말 예외는 이 말이 있을 때만 쓴다.
 	private static final Set<String> WHOLE_RESULT = Set.of("결과", "전체", "전부", "모든", "모두");
@@ -240,7 +240,7 @@ final class QueryText {
 	}
 
 	// 제목에 "및"(붙여 쓴 꼴 포함), 쉼표·가운뎃점·빗금·&(전각 포함)가 있거나, "그리고"·"또는"이 낱말로 있거나,
-	// 목록 낱말에 와·과·이랑·랑이 붙은 낱말("특강과")이 있는가. "학과"·"결과"처럼 목록 낱말이 아닌 말은 잡지 않는다.
+	// 목록 낱말에 와·과·이랑·랑이 붙어 끝나는 낱말("특강과", "진로특강과")이 있는가. "학과"·"결과"처럼 목록 낱말이 아닌 말은 잡지 않는다.
 	private static boolean joinsEvents(String title) {
 		return title.contains("및") || TITLE_JOINER.matcher(title).find()
 				|| tokens(title).stream().anyMatch(token -> TITLE_JOINER_WORDS.contains(token) || JOINED_FORM_NAME.matcher(token).matches());

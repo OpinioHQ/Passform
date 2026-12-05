@@ -26,7 +26,7 @@ POST /forms/{form_id}/analyze     제작자(로그인 + owner_id)
 | 단계 | 하는 일 | LLM | 되묻기 사유 |
 |---|---|---|---|
 | 0 | 권한, 범위 표현 판정 | 없음 | 1 `unsupported_scope` |
-| ① 파서 | 자연어 → `RequestContext`, 스키마 재검증, 형식 오류만 1회 재호출 | `gpt-6-luna` | 2 `parse_failed` |
+| ① 파서 | 자연어 → `RequestContext`, 스키마 재검증, 형식 오류만 1회 재호출 | `gpt-6.1-terra` | 2 `parse_failed` |
 | ② 되묻기 A | 통계 표현, `operation`, 요약 사용 여부, `match` | 없음 | 3 `missing_operation`, 4 `summary_disabled`, 5 `missing_match` |
 | ③ 매처 | 조건을 버전별 문항·선택지에 연결. `form_question_info.md` | 못 푼 조건만 | |
 | ② 되묻기 B | 연결 결과 검사 | 없음 | 6 `unknown_condition`, 7 `ambiguous_match`, 8 `double_negation`, 9 `unsortable_field`, 10 `unsummarizable_field` |

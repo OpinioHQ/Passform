@@ -2,6 +2,7 @@ package com.opinio.passform.service.analysis;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -16,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -207,6 +209,22 @@ class FormNameSummaryTest {
 		given(form(TITLE, true, "구분", option, other));
 
 		assertClarify(ask(query), "unknown_condition");
+	}
+
+	// PR #208 리뷰 1: 일반어로만 된 여러 낱말 선택지가 원문에 그대로 있으면 일부 응답을 물은 것이다.
+	@ParameterizedTest
+	@CsvSource({ "행사 모두 제출 결과 전체 요약해줘, 모두 제출", "행사 전체 제출 결과 요약해줘, 전체 제출" })
+	void 일반어로만_된_여러_낱말_선택지가_원문에_있으면_되묻는다(String query, String option) {
+		given(form(TITLE, true, "제출 범위", option, "일부"));
+
+		assertClarify(ask(query), "unknown_condition");
+	}
+
+	@Test
+	void 빈_선택지가_있어도_끝난다() {
+		given(form(TITLE, true, "학년", "", "1학년"));
+
+		assertTimeoutPreemptively(Duration.ofSeconds(10), () -> assertWholeSummary(ask("행사 결과 전체 요약해줘?"), 2));
 	}
 
 	@ParameterizedTest

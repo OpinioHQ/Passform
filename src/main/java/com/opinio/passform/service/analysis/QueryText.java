@@ -192,6 +192,7 @@ final class QueryText {
 	// - 원문에 결과 전체를 부르는 말이 있고, 부정 표현과 사람·의견을 가리키는 말이 없다
 	// - 원문에서 그 낱말을 지우면 이 폼의 선택지와 같은 말이 남지 않고("행사 제출 결과" ↔ 선택지 "제출"), 그 낱말이 선택지·문항
 	//   문구와 겹치지 않는다
+	// - 원문에 선택지 문구가 낱말 경계로 나오지 않는다("행사 모두 제출 결과" ↔ 선택지 "모두 제출")
 	static boolean callsWholeResultByFormName(String query, RequestContext parsed, RequestContext corrected,
 			List<VersionQuestions> versions, List<String> titles) {
 		boolean joinsWithAll = parsed.match() == null || "all".equals(parsed.match());
@@ -207,7 +208,15 @@ final class QueryText {
 		String revived = corrected.conditions().get(0);
 		return Stream.of(revived, FORM_NAME_PARTICLE.matcher(revived).replaceFirst(""))
 			.anyMatch(name -> isFormName(name, titles) && !overlapsFormText(name, versions))
-				&& residualWords(query, List.of(revived), versions).isEmpty();
+				&& residualWords(query, List.of(revived), versions).isEmpty() && !mentionsOption(query, versions);
+	}
+
+	// 원문에 이 폼의 선택지 문구가 낱말 경계로 나오는가. residualWords는 낱말 하나씩 보므로 일반어로만 된 여러 낱말
+	// 선택지("모두 제출")를 놓친다. 빈 선택지는 spans가 끝나지 않으므로 거른다.
+	private static boolean mentionsOption(String query, List<VersionQuestions> versions) {
+		return choiceOptions(versions).stream()
+			.filter(option -> !option.isBlank())
+			.anyMatch(option -> !boundedSpans(query, option).isEmpty());
 	}
 
 	private static boolean isFormName(String word, List<String> titles) {

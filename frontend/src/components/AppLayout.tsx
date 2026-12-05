@@ -3,7 +3,7 @@ import { Outlet, useLocation, useNavigate, useOutletContext } from 'react-router
 import { useLiveApi } from '../api/client';
 import { showsDemoValues } from '../demo/demoRoutes';
 import { paths } from '../routes/paths';
-import { clearTrialNotice, hasTrialNotice } from '../trial/trialAccount';
+import { clearTrialNotice, hasTrialNotice, useTrialAccount } from '../trial/trialAccount';
 import { Header } from './Header';
 import { Button } from './UI';
 
@@ -16,15 +16,14 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [notice, setNotice] = React.useState('');
-  // 체험을 시작한 직후 한 번만 띄운다(SPEC 4절, AC96). 닫거나 다른 화면으로 가면 사라지고 다시 띄우지 않는다.
+  // 체험을 시작하면 "닫기"를 누를 때까지 띄운다(SPEC 4절, AC96). 다른 화면으로 가거나 새로고침해도 남고,
+  // 닫으면 그 탭에서 다시 띄우지 않는다. 체험 계정일 때만 보이므로 체험을 끝내면 함께 사라진다.
+  const trial = useTrialAccount();
   const [trialNotice, setTrialNotice] = React.useState(() => useLiveApi && hasTrialNotice());
-  const firstPath = React.useRef(pathname);
-  React.useEffect(() => {
+  function closeTrialNotice() {
     clearTrialNotice();
-  }, []);
-  React.useEffect(() => {
-    if (pathname !== firstPath.current) setTrialNotice(false);
-  }, [pathname]);
+    setTrialNotice(false);
+  }
   React.useEffect(() => {
     window.scrollTo(0, 0);
     setNotice('');
@@ -45,10 +44,12 @@ export function AppLayout() {
           <span>— 실제 서버 값과 섞여 보일 수 있습니다.</span>
         </div>
       )}
-      {trialNotice && (
+      {trialNotice && trial && (
         <div className="top-notice" role="alert">
-          실제 개인정보를 넣지 마세요.
-          <Button variant="ghost" onClick={() => setTrialNotice(false)}>
+          체험 중이에요. 마지막으로 사용한 뒤 24시간이 지나면 만든 폼과 응답, 프로필 등 체험
+          데이터가 모두 지워져요. 오른쪽 위 ‘체험 중’을 눌러 체험을 끝낼 수 있어요. 실제 개인정보는
+          넣지 마세요.
+          <Button variant="ghost" onClick={closeTrialNotice}>
             닫기
           </Button>
         </div>

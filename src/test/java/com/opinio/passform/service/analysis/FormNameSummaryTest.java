@@ -252,6 +252,35 @@ class FormNameSummaryTest {
 		assertWholeSummary(ask("축제 결과 전체 요약해줘"), 4);
 	}
 
+	// PR #208 리뷰 2: 여러 행사를 묶은 제목에서 그중 하나를 부르면 일부 집단일 수 있다.
+	@Test
+	void 여러_행사를_묶은_제목에서_하나를_부르면_되묻는다() {
+		given(form("진로 특강 및 진학 설명회 만족도 조사", true, "참석 프로그램", "직무 전문가 강연", "입시 안내"));
+		assertClarify(ask("특강 결과 전체 요약해줘"), "unknown_condition");
+
+		matcherLinks("특강", "직무 전문가 강연");
+		AnalyzeView linked = ask("특강 결과 전체 요약해줘");
+		assertThat(linked.context().conditions()).containsExactly("특강");
+		assertThat(linked.result().count()).isEqualTo(1);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "진로 특강, 진학 설명회 만족도 조사", "진로 특강 · 진학 설명회 만족도 조사", "진로 특강 ㆍ 진학 설명회 만족도 조사", "진로 특강 / 진학 설명회 만족도 조사",
+			"진로 특강 & 진학 설명회 만족도 조사" })
+	void 제목에_행사를_묶는_표시가_있으면_행사_이름_예외를_쓰지_않는다(String title) {
+		given(gradeForm(title));
+
+		assertClarify(ask("특강 결과 전체 요약해줘"), "unknown_condition");
+	}
+
+	// 알려진 한계(SPEC 5절): 한 행사 제목에서 선택지가 다른 글자로 하위 집단을 가리키고 매처가 연결하지 못하면 전체를 요약한다.
+	@Test
+	void 선택지가_다른_글자로_하위_집단을_가리키면_지금은_전체를_요약한다() {
+		given(form("봄 축제 만족도 조사", true, "참여 행사", "대동제", "체육대회"));
+
+		assertWholeSummary(ask("축제 결과 전체 요약해줘"), 2);
+	}
+
 	@Test
 	void 일부_버전에서만_연결돼도_조건을_빼지_않는다() {
 		given(true, List.of(form(TITLE, true, "경로", "오프라인 모임", "공지"), gradeForm(TITLE)));

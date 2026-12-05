@@ -86,6 +86,9 @@ final class QueryText {
 	private static final Set<String> TITLED_FORM_NAMES = Set.of("만족도조사", "수요조사", "행사", "특강", "강연", "축제", "세미나", "워크숍", "워크샵",
 			"설명회", "간담회", "박람회", "공모전", "캠프", "이벤트");
 
+	// 여러 행사를 묶은 제목의 표시(쉼표, 가운뎃점 두 꼴, 빗금, &). "및"은 낱말로 따로 본다.
+	private static final Pattern TITLE_JOINER = Pattern.compile("[,·ㆍ/&]");
+
 	// 결과 전체를 부르는 말. 폼을 부르는 말 예외는 이 말이 있을 때만 쓴다.
 	private static final Set<String> WHOLE_RESULT = Set.of("결과", "전체", "전부", "모든", "모두");
 
@@ -188,7 +191,8 @@ final class QueryText {
 	// 참이어도 매처가 어느 버전에서도 연결하지 못했을 때만 그 낱말을 뺀다(AnalysisService). 매처의 0건은 조건이 아니라는
 	// 증거가 아니므로("인문대", "오늘") 낱말을 목록으로 좁힌다. 하나라도 어긋나면 지금처럼 되묻는다(AGENTS 3절 4항).
 	// - 요약이고 파서 출력에 조건·target·topic·sort가 없으며(빈 문자열도 있는 것으로 본다) match가 없거나 all이다
-	// - 되살린 낱말이 하나이고 폼을 부르는 말이다. 행사·조사 이름이면 응답이 남은 모든 버전의 제목에 있다
+	// - 되살린 낱말이 하나이고 폼을 부르는 말이다. 행사·조사 이름이면 응답이 남은 모든 버전의 제목에 있고, 그 제목이
+	//   여러 행사를 묶지 않았다("및", 쉼표·가운뎃점·빗금·& 없음)
 	// - 원문에 결과 전체를 부르는 말이 있고, 부정 표현과 사람·의견을 가리키는 말이 없다
 	// - 원문에서 그 낱말을 지우면 이 폼의 선택지와 같은 말이 남지 않고("행사 제출 결과" ↔ 선택지 "제출"), 그 낱말이 선택지·문항
 	//   문구와 겹치지 않는다
@@ -219,9 +223,15 @@ final class QueryText {
 			.anyMatch(option -> !boundedSpans(query, option).isEmpty());
 	}
 
+	// 행사·조사 이름은 여러 행사를 묶은 제목("진로 특강 및 진학 설명회")이면 그중 하나를 부른 것일 수 있어 쓰지 않는다.
 	private static boolean isFormName(String word, List<String> titles) {
-		return FORM_NAMES.contains(word)
-				|| TITLED_FORM_NAMES.contains(word) && titles.stream().allMatch(title -> titleWords(title).contains(word));
+		return FORM_NAMES.contains(word) || TITLED_FORM_NAMES.contains(word)
+				&& titles.stream().allMatch(title -> titleWords(title).contains(word) && !joinsEvents(title));
+	}
+
+	// 제목에 "및"이 낱말로 있거나 쉼표·가운뎃점·빗금·&가 있는가.
+	private static boolean joinsEvents(String title) {
+		return tokens(title).contains("및") || TITLE_JOINER.matcher(title).find();
 	}
 
 	// 조사를 뗀 꼴까지 vocabulary에 든 낱말이 있는가(isGeneric과 같은 방식).

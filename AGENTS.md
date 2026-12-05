@@ -27,7 +27,7 @@
 - Question 구현 필드: `template_id`(추천 문항 출처), `question_description`(문항 보조 설명, `question_note`와 별개), `character_limit`(단답·장문 최대 글자 수. 온톨로지 `input_format`의 길이 제약을 구현에서 분리한 필드)
 - 분기 규칙: `when.match`(all/any) + `when.conditions[]` → `go_to`(section_id/question_id/submit)
 - 엔티티: Profile(`label`, `personal_info`), Section(`title`, `questions`), SavedForm(`state`: saved/submitted, `has_draft`, `saved_at`(내 폼함에 처음 들어간 시각) — 내 폼함, 온톨로지 `User —save→ Form`의 구현), Notification(`type`: deadline, `created_at`, `read`), QuestionTemplate(추천 문항의 문구·유형·선택지·입력 형식; 추가할 때 `profile_key`는 `null`), ConsentTemplate(`purpose`, `retention`)
-- User 구현 필드: `name`, `email`(소셜 로그인 계정), `deadline_reminder`
+- User 구현 필드: `name`, `email`(소셜 로그인 계정), `deadline_reminder`. `oauth_provider`가 `guest`면 로그인 없는 체험 사용자(숨은 예시 제작자 포함, SPEC 4절 공모전 기간 한정)이고, `last_active_at`(마지막 요청 시각)이 체험 데이터 24시간 삭제 기준이다
 - 분석 응답: `status`(ok/clarify), `matched[].kind`(option/answered/unanswered), `coverage`(판정 불가 범위), `clarify.reason`(unsupported_scope/parse_failed/missing_operation/summary_disabled/missing_match/unknown_condition/ambiguous_match/double_negation/unsortable_field/unsummarizable_field — 이 순서가 우선순위), `summary.status`(ok/no_matches/no_consented_responses/insufficient_evidence/too_many_responses — 되묻기가 아니라 `status: ok` 결과에 붙는다)
 
 혼동 주의

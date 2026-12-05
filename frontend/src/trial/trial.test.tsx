@@ -173,7 +173,7 @@ describe('홈 버튼', () => {
 });
 
 describe('체험 중 머리 줄', () => {
-  it('이름 자리에 체험 중과 삭제 시점을 보이고, 메뉴는 알림 스위치 없이 "체험 끝내기"로 세션을 끝낸다', async () => {
+  it('이름 자리에 체험 중만 보이고 삭제 시점은 보이지 않으며, 메뉴는 알림 스위치 없이 "체험 끝내기"로 세션을 끝낸다', async () => {
     const { calls } = stubApi((method, path) => {
       if (path === '/me') return { status: 200, body: trialMe };
       if (method === 'POST' && path === '/me/logout') return { status: 200 };
@@ -182,7 +182,7 @@ describe('체험 중 머리 줄', () => {
     });
     await openLive('/me/forms');
     expect(await banner().findByText('체험 중')).toBeTruthy();
-    expect(banner().getByText('24시간 뒤 삭제')).toBeTruthy();
+    expect(banner().queryByText('24시간 뒤 삭제')).toBeNull();
     expect(banner().queryByText('체험 사용자')).toBeNull();
 
     fireEvent.click(banner().getByRole('button', { name: /체험 중/ }));
@@ -206,23 +206,85 @@ describe('체험 중 머리 줄', () => {
   });
 });
 
-describe('체험 시작 직후 안내', () => {
-  it('한 번만 띄우고 다시 열면 띄우지 않는다', async () => {
+describe('체험 안내', () => {
+  const NOTICE_KEY = 'passform.trial-notice';
+  const NOTICE_TEXT =
+    '체험 중이에요. 마지막으로 사용한 뒤 24시간이 지나면 만든 폼과 응답, 프로필 등 체험 데이터가 모두 지워져요. 오른쪽 위 ‘체험 중’을 눌러 체험을 끝낼 수 있어요. 실제 개인정보는 넣지 마세요.';
+  const trialNotice = () =>
+    screen.queryAllByRole('alert').find((el) => el.textContent?.includes(NOTICE_TEXT)) ?? null;
+  const nav = () => within(screen.getByRole('navigation', { name: '주 메뉴' }));
+
+  it('닫으면 표시를 지우고 다시 열어도 띄우지 않는다', async () => {
     stubApi((_method, path) => {
       if (path === '/me') return { status: 200, body: trialMe };
       return { status: 200, body: [] };
     });
-    window.sessionStorage.setItem('passform.trial-notice', '1');
+    window.sessionStorage.setItem(NOTICE_KEY, '1');
     await openLive('/creator');
-    expect(screen.getByRole('alert').textContent).toContain('실제 개인정보를 넣지 마세요.');
-    expect(window.sessionStorage.getItem('passform.trial-notice')).toBeNull();
-    fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: '닫기' }));
-    expect(screen.queryByText('실제 개인정보를 넣지 마세요.')).toBeNull();
+    await waitFor(() => expect(trialNotice()).not.toBeNull());
+    expect(window.sessionStorage.getItem(NOTICE_KEY)).toBe('1');
+    fireEvent.click(within(trialNotice()!).getByRole('button', { name: '닫기' }));
+    expect(trialNotice()).toBeNull();
+    expect(window.sessionStorage.getItem(NOTICE_KEY)).toBeNull();
+
+    fireEvent.click(nav().getByRole('link', { name: '내 폼함' }));
+    await banner().findByText('체험 중');
+    expect(trialNotice()).toBeNull();
 
     cleanup();
     await openLive('/creator');
     await banner().findByText('체험 중');
-    expect(screen.queryByText('실제 개인정보를 넣지 마세요.')).toBeNull();
+    expect(trialNotice()).toBeNull();
+  });
+
+  it('닫기 전에는 다른 화면으로 가거나 새로고침해도 남아 있다', async () => {
+    stubApi((_method, path) => {
+      if (path === '/me') return { status: 200, body: trialMe };
+      return { status: 200, body: [] };
+    });
+    window.sessionStorage.setItem(NOTICE_KEY, '1');
+    await openLive('/creator');
+    await waitFor(() => expect(trialNotice()).not.toBeNull());
+
+    fireEvent.click(nav().getByRole('link', { name: '내 폼함' }));
+    expect(trialNotice()).not.toBeNull();
+    fireEvent.click(nav().getByRole('link', { name: '내 프로필' }));
+    expect(trialNotice()).not.toBeNull();
+    expect(window.sessionStorage.getItem(NOTICE_KEY)).toBe('1');
+
+    // 새로고침: 같은 탭 저장소로 앱을 다시 연다.
+    cleanup();
+    await openLive('/me/profile');
+    await waitFor(() => expect(trialNotice()).not.toBeNull());
+  });
+
+  it('체험 끝내기를 누르면 안내가 사라지고 표시를 지운다', async () => {
+    const { calls } = stubApi((method, path) => {
+      if (path === '/me') return { status: 200, body: trialMe };
+      if (method === 'POST' && path === '/me/logout') return { status: 200 };
+      return { status: 200, body: [] };
+    });
+    window.sessionStorage.setItem(NOTICE_KEY, '1');
+    await openLive('/creator');
+    await waitFor(() => expect(trialNotice()).not.toBeNull());
+
+    fireEvent.click(banner().getByRole('button', { name: /체험 중/ }));
+    fireEvent.click(screen.getByRole('button', { name: '체험 끝내기' }));
+    await waitFor(() => expect(calls('POST', '/me/logout')).toHaveLength(1));
+    await banner().findByRole('link', { name: '로그인' });
+    expect(trialNotice()).toBeNull();
+    expect(window.sessionStorage.getItem(NOTICE_KEY)).toBeNull();
+  });
+
+  it('Google 사용자에게는 표시가 남아 있어도 띄우지 않는다', async () => {
+    stubApi((_method, path) => {
+      if (path === '/me') return { status: 200, body: googleMe };
+      return { status: 200, body: [] };
+    });
+    window.sessionStorage.setItem(NOTICE_KEY, '1');
+    await openLive('/creator');
+    await banner().findByText('가상 사용자');
+    expect(trialNotice()).toBeNull();
   });
 });
 

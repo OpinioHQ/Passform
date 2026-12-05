@@ -38,7 +38,8 @@ export function useTrialAccount(): boolean {
   );
 }
 
-// 체험을 시작한 직후 한 번 "실제 개인정보를 넣지 마세요"를 띄운다. 시작은 전체 페이지 이동이라 탭 저장소로 넘긴다.
+// 체험을 시작하면 체험 안내를 "닫기"를 누를 때까지 띄운다. 시작은 전체 페이지 이동이고 새로고침해도 남아야 해서
+// 탭 저장소에 둔다. 닫기와 체험 끝내기(로그아웃) 때 지운다.
 const NOTICE_KEY = 'passform.trial-notice';
 
 export function markTrialNotice() {

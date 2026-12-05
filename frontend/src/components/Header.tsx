@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api, useLiveApi } from '../api/client';
 import { demoUser } from '../demo/screens';
 import { paths } from '../routes/paths';
-import { isTrialAccount, setTrialAccount } from '../trial/trialAccount';
+import { clearTrialNotice, isTrialAccount, setTrialAccount } from '../trial/trialAccount';
 import type { MeResponse } from '../types/api';
 import { DeadlineReminderSwitch } from './DeadlineReminder';
 import { NotificationBell } from './NotificationBell';
@@ -47,7 +47,7 @@ export function Header() {
       active = false;
     };
   }, []);
-  // 체험 계정은 이름 대신 체험 중임과 삭제 시점을 보이고, 로그아웃은 체험 끝내기다(SPEC 4절, AC96).
+  // 체험 계정은 이름 대신 체험 중임을 보이고, 로그아웃은 체험 끝내기다(SPEC 4절, AC96).
   const trial = isTrialAccount(me);
   const onFormScreen = pathname.startsWith('/f/') || pathname.startsWith('/forms/');
   function toggleReminder() {
@@ -64,6 +64,7 @@ export function Header() {
     setLogoutError('');
     try {
       await api.logout();
+      clearTrialNotice();
       setMe(null);
       setTrialAccount(false);
       setAccountOpen(false);
@@ -107,9 +108,7 @@ export function Header() {
               >
                 <span className="avatar">{me.name.slice(0, 1)}</span>
                 {trial ? (
-                  <span className="account-name">
-                    체험 중 <span className="small muted">24시간 뒤 삭제</span>
-                  </span>
+                  <span className="account-name">체험 중</span>
                 ) : (
                   <span className="account-name">{me.name}</span>
                 )}

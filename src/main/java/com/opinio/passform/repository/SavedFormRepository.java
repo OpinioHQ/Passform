@@ -25,6 +25,15 @@ public interface SavedFormRepository extends JpaRepository<SavedForm, SavedFormI
 	@Query("delete from SavedForm s where s.formId = :formId")
 	void deleteByFormId(@Param("formId") UUID formId);
 
+	// 체험 사용자 삭제(SPEC 4절, AC96). 체험 사용자가 만든 폼(삭제한 폼 포함)에 딸린 행을 한 번에 지운다.
+	// 그 사용자의 내 폼함 항목과, 그 사용자가 만든 폼을 저장한 항목을 함께 지운다.
+	@Modifying
+	@Query("""
+			delete from SavedForm s
+			where s.userId = :userId or s.formId in (select f.id from Form f where f.ownerId = :userId)
+			""")
+	int deleteByUserOrFormOwner(@Param("userId") UUID userId);
+
 	// 마감 알림 후보(AC18): 저장했지만 제출하지 않은 항목(has_draft와 무관), 알림을 켠 사용자, open이고 삭제되지 않은 폼,
 	// 마감이 (now, until] 안, 아직 만들지 않은 알림. 서비스가 엔티티 규칙으로 다시 확인한다.
 	@Query("""

@@ -34,10 +34,13 @@
 - 팀 시험용 폼에 들어온 응답 (폼 ID로 뺀다)
 - 관찰 과제 폼에 들어온 응답 (폼 ID로 뺀다)
 - 시드 데이터 폼에 들어온 응답 (폼 ID로 뺀다)
+- 로그인 없는 체험의 체험용 폼에 들어온 응답 (체험 사용자가 만든 폼이라 SQL이 스스로 뺀다)
 
 실제 ID 목록은 저장소에 적지 않고 켜기 전에 사람이 확정한다. 목록은 4절 SQL 앞부분의 값으로만 넣는다.
 
 한계: 팀원이 로그인하지 않고 제출한 응답은 계정으로 가릴 수 없다. 팀원은 시험 제출을 제외 목록의 폼에서만 한다.
+
+체험 세션이 실제 폼(체험용이 아닌 폼)에 낸 제출은 비로그인 제출로 저장되어 구분되지 않으므로 실제 사용으로 센다.
 
 ## 4. 집계 SQL
 
@@ -70,6 +73,9 @@ counted AS (
       AND r.submitted_at >= p.started_at
       AND r.submitted_at < p.ended_at
       AND r.form_id NOT IN (SELECT form_id FROM excluded_forms WHERE form_id IS NOT NULL)
+      -- 체험용 폼(SPEC 4절 로그인 없는 체험)의 예시 응답과 체험 제출은 실제 사용 경험이 아니므로 뺀다.
+      AND r.form_id NOT IN (SELECT f.form_id FROM forms f JOIN users u ON u.user_id = f.owner_id
+                            WHERE u.oauth_provider = 'guest')
       AND (r.user_id IS NULL
            OR r.user_id NOT IN (SELECT user_id FROM excluded_users WHERE user_id IS NOT NULL))
 ),

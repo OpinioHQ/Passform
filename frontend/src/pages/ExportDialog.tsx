@@ -1,6 +1,7 @@
 import React from 'react';
 import { api, ApiError } from '../api/client';
 import { Button, Icon } from '../components/UI';
+import { trialLimitMessage } from '../trial/trialLimit';
 import type { Coverage, ExportFormat, ExportRequest, RequestContext } from '../types/api';
 
 const formats: Array<{ value: ExportFormat; label: string }> = [
@@ -29,6 +30,8 @@ export function saveFile(file: Blob, filename: string) {
 }
 
 function failureMessage(error: unknown): string {
+  const trialLimit = trialLimitMessage(error);
+  if (trialLimit) return trialLimit;
   if (error instanceof ApiError) {
     if (error.status === 401) return '로그인이 필요해요.';
     if (error.status === 403) return '이 폼을 만든 사람만 내보낼 수 있어요.';

@@ -28,6 +28,7 @@ import {
 import { Badge, Button, Heading, Panel } from '../components/UI';
 import { QUESTION_TYPE_LABELS } from '../components/questionTypeLabels';
 import { displayTitle } from '../formTitle';
+import { TrialShare } from '../trial/TrialShare';
 import type {
   ConsentTemplate,
   CreatorFormDefinition,
@@ -304,6 +305,7 @@ export function QuickBuilderPage({
               {showingQr && <ShareQr load={loadQr} label={displayTitle(definition.title.trim())} />}
             </div>
           )}
+          {!shareUrl && <TrialShare formId={formId} open={status === 'open'} />}
           <div className="button-row">
             <Button onClick={onDone}>내가 만든 폼으로</Button>
           </div>

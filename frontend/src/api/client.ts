@@ -41,6 +41,8 @@ import type {
   SubmitFiles,
   SubmitResponseInput,
   SubmittedResponse,
+  TrialStarted,
+  TrialStatus,
 } from '../types/api';
 
 export const useLiveApi = import.meta.env.VITE_USE_API === 'true';
@@ -199,10 +201,24 @@ async function logout(): Promise<void> {
   mePromise = null;
 }
 
+/** 체험을 켤 수 있는지(`GET /trial`). 홈 화면만 부른다. */
+function trialStatus(): Promise<TrialStatus> {
+  return request<TrialStatus>('/trial');
+}
+
+/** 로그인 없는 체험을 시작한다(`POST /trial`). 이 브라우저가 체험 사용자로 바뀌므로 로그인 상태는 다시 묻는다. */
+async function startTrial(): Promise<TrialStarted> {
+  const started = await request<TrialStarted>('/trial', { method: 'POST' });
+  mePromise = null;
+  return started;
+}
+
 /** 실제 API 연결점. 화면이 호출하는 것은 `/me`, 로그아웃, 설정·마감 알림, 프로필, 자동채우기, 내 폼함·저장, 제출 이력, 폼 공개 조회, 응답 초안, 제출, 결과, 응답 상세, 빌더뿐이다. */
 export const api = {
   me,
   logout,
+  trialStatus,
+  startTrial,
   updateSettings,
   notifications: () => request<NotificationView[]>('/me/notifications'),
   readNotification: (notificationId: string) =>

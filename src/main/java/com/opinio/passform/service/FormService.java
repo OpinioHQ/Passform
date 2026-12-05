@@ -65,6 +65,8 @@ public class FormService {
 
 	private final SecureRandom random = new SecureRandom();
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	// 저장 공간 규칙 없이 판정만 시험하는 골든 테스트가 쓴다.
 	public FormService(FormRepository forms, FormVersionRepository versions, ResponseRepository responses,
 			ConsentTemplateRepository consentTemplates, FormSchemaValidator schemaValidator, ShareUrls shareUrls,
@@ -86,10 +88,18 @@ public class FormService {
 		this.storageRules = storageRules;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 판정만 시험하는 골든 테스트에서는 주입되지 않아 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
 	// 새 폼은 항상 draft다(AC38). 형식 검증만 한다(AC56). 첨부는 폼이 생긴 뒤 첨부 API로만 붙는다.
 	@Transactional
 	public CreatedForm create(CreateCommand command) {
 		long usedBefore = storageRules.lockAndMeasure(command.ownerId());
+		// 소유자 행을 잠근 뒤에 세므로 동시에 만들어도 체험 사용자의 폼 수 상한을 넘지 않는다.
+		trialRules.requireFormSlot(command.ownerId());
 		Object body = command.body() instanceof Map<?, ?> ? FormAttachments.keepStoredLists(objectOf(command.body()), null)
 				: command.body();
 		Form saved = saveNewDraft(command.ownerId(), body);
@@ -106,6 +116,7 @@ public class FormService {
 		Form source = forms.findById(parseId(formId)).orElseThrow(FormService::notFound);
 		requireOwner(source, userId);
 		long usedBefore = storageRules.lockAndMeasure(userId);
+		trialRules.requireFormSlot(userId);
 		Form saved = saveNewDraft(userId, deepCopy(source.getWorkingDefinition()));
 		Instant now = clock.instant();
 		Map<String, String> newIds = storageRules.attachCopies(saved.getId(), files, now);
@@ -119,6 +130,7 @@ public class FormService {
 	// 새 폼은 항상 draft다(AC38). 형식 검증만 한다(AC56).
 	private Form saveNewDraft(UUID ownerId, Object body) {
 		ValidatedDefinition definition = schemaValidator.validate(body);
+		trialRules.requireNoResponseFiles(ownerId, definition.definition());
 		Instant now = clock.instant();
 		Form form = new Form(ownerId, definition.definition(), now);
 		form.replaceDefinition(definition.definition(), definition.deadline(), definition.editable(),
@@ -181,6 +193,7 @@ public class FormService {
 		merged.putAll(changes);
 		merged = FormAttachments.keepStoredLists(merged, form.getWorkingDefinition());
 		ValidatedDefinition next = schemaValidator.validate(merged);
+		trialRules.requireNoResponseFiles(form.getOwnerId(), next.definition());
 		Set<String> removedAttachments = new HashSet<>(FormAttachments.allIds(form.getWorkingDefinition()));
 		removedAttachments.removeAll(FormAttachments.allIds(next.definition()));
 
@@ -250,7 +263,9 @@ public class FormService {
 		int version = current == null ? 1 : current + 1;
 		versions.save(new FormVersion(form.getId(), version, new LinkedHashMap<>(next.definition()), now));
 		// 고지는 첫 배포 때 AI 요약을 켠 폼에만 기록한다(SPEC 5절 168행).
-		form.recordPublishedVersion(version, newSlug(), next.aiSummaryEnabled() ? ConsentNotices.aiSummaryNotice() : null);
+		// 체험 사용자의 폼은 공유 링크를 만들지 않는다(SPEC 4절, AC96). 링크가 없으면 QR도 만들 수 없다(not_open).
+		String slug = trialRules.sharesLink(form.getOwnerId()) ? newSlug() : null;
+		form.recordPublishedVersion(version, slug, next.aiSummaryEnabled() ? ConsentNotices.aiSummaryNotice() : null);
 	}
 
 	private Map<String, Object> latestDefinition(Form form) {

@@ -42,6 +42,9 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/f/*", "/forms/*").permitAll()
 				// 폼 설명란·문항 첨부(207·208행). open 폼만 공개이고, 그 밖의 열람 권한은 첨부 API가 판정한다.
 				.requestMatchers(HttpMethod.GET, "/forms/*/attachments/*", "/forms/*/questions/*/attachments/*").permitAll()
+				// 공모전 기간 한정 로그인 없는 체험(SPEC 4절, AC96). 켜짐 여부 조회와 체험 시작. 시작은 CSRF를 그대로 켠다.
+				.requestMatchers(HttpMethod.GET, "/trial").permitAll()
+				.requestMatchers(HttpMethod.POST, "/trial").permitAll()
 				.anyRequest().authenticated())
 			// 로그인 뒤에는 항상 설정한 프런트로 보낸다. 요청 파라미터의 주소로 보내지 않는다.
 			.oauth2Login(login -> login

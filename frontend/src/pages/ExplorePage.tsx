@@ -1,5 +1,4 @@
 import React from 'react';
-import { ApiError } from '../api/client';
 import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import {
   analyzeErrorMessage,
@@ -423,8 +422,7 @@ export function ExplorePage({
       },
       (error: unknown) => {
         if (id !== seq.current) return;
-        const status = error instanceof ApiError ? error.status : null;
-        setTurn({ id, state: 'failed', asked, typed, message: analyzeErrorMessage(status) });
+        setTurn({ id, state: 'failed', asked, typed, message: analyzeErrorMessage(error) });
       },
     );
   }

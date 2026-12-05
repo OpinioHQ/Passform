@@ -1,5 +1,6 @@
 import { ApiError } from '../api/client';
 import type { FormStatus } from '../types/api';
+import { trialLimitMessage } from '../trial/trialLimit';
 
 const BY_CODE: Record<string, string> = {
   consent_template_required: '동의 템플릿을 골라 주세요. 동의 템플릿이 없으면 배포할 수 없어요.',
@@ -31,6 +32,8 @@ export function friendlyError(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {
     return '로그인이 끊겼어요. 다시 로그인한 뒤 시도해 주세요.';
   }
+  const trialLimit = trialLimitMessage(error);
+  if (trialLimit) return trialLimit;
   return BY_CODE[errorCode(error) ?? ''] ?? '요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
 }
 

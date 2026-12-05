@@ -31,6 +31,8 @@ import {
   remainingIsKnown,
 } from '../response/responsePath';
 import { paths } from '../routes/paths';
+import { useTrialAccount } from '../trial/trialAccount';
+import { trialLimitMessage } from '../trial/trialLimit';
 import type {
   AnswerValue,
   AutofillResult,
@@ -266,7 +268,9 @@ function ResponseForm({
     () => (editing?.attachments ?? []).filter((file) => file.available),
     [editing],
   );
-  const acceptsFiles = Boolean(files) || Boolean(editing?.attachments);
+  // 체험 계정은 파일을 올리지 못한다(SPEC 4절, AC96). 서버도 거절한다.
+  const trialAccount = useTrialAccount();
+  const acceptsFiles = (Boolean(files) || Boolean(editing?.attachments)) && !trialAccount;
   const [picked, setPicked] = React.useState<FileToSend[]>([]);
   const [keptIds, setKeptIds] = React.useState<string[]>(() =>
     editableFiles.map((file) => file.attachment_id),
@@ -572,6 +576,7 @@ function ResponseForm({
       else if (code === 'consent_required')
         setConsentError('필수 동의가 필요해요. 동의해야 제출할 수 있어요.');
       else if (answerProblems.includes(code)) showServerProblem(code as AnswerProblem, ids);
+      else if (trialLimitMessage(e)) setFormError(trialLimitMessage(e) as string);
       else if (fileErrorText(code)) setFormError(fileErrorText(code) as string);
       else if (e instanceof ApiError && e.status === 404)
         setFormError('폼을 찾을 수 없어요. 삭제되었을 수 있어요.');
@@ -1014,6 +1019,7 @@ function ResponseForm({
           <Badge tone={preview || editing ? 'amber' : 'blue'}>
             {preview ? '미리보기' : editing ? '제출한 답 수정' : '응답 받는 중'}
           </Badge>
+          {form.trial && <Badge tone="neutral">체험용 폼</Badge>}
           <h2>{displayTitle(form.title)}</h2>
           {form.note.trim() && <p className="form-note">{form.note}</p>}
           <p className="muted">{deadlineText(form.deadline)}</p>
@@ -1158,6 +1164,7 @@ function ResponseForm({
 
 function SaveToInbox({ onSave, saved }: { onSave: () => Promise<void>; saved: boolean }) {
   const [state, setState] = React.useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [failure, setFailure] = React.useState('');
   if (saved && state !== 'saved') return <Badge tone="neutral">저장된 폼</Badge>;
   if (state === 'saved') {
     return (
@@ -1175,7 +1182,10 @@ function SaveToInbox({ onSave, saved }: { onSave: () => Promise<void>; saved: bo
           setState('saving');
           onSave().then(
             () => setState('saved'),
-            () => setState('failed'),
+            (error: unknown) => {
+              setFailure(trialLimitMessage(error) ?? '저장하지 못했어요. 다시 시도해 주세요.');
+              setState('failed');
+            },
           );
         }}
       >
@@ -1183,7 +1193,7 @@ function SaveToInbox({ onSave, saved }: { onSave: () => Promise<void>; saved: bo
       </Button>
       {state === 'failed' && (
         <span className="small muted" role="alert">
-          저장하지 못했어요. 다시 시도해 주세요.
+          {failure}
         </span>
       )}
     </>

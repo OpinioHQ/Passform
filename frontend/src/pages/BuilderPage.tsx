@@ -27,6 +27,8 @@ import { ShareQr } from '../builder/ShareQr';
 import { useCreatorAutosave, useLeaveWarning } from '../builder/creatorAutosave';
 import { Badge, Button, Heading, Icon, Panel } from '../components/UI';
 import { displayTitle } from '../formTitle';
+import { TrialShare } from '../trial/TrialShare';
+import { useTrialAccount } from '../trial/trialAccount';
 import type {
   Attachment,
   ConsentTemplate,
@@ -79,6 +81,8 @@ export function BuilderPage({
   const [showingFlow, setShowingFlow] = React.useState(false);
   const [showingQr, setShowingQr] = React.useState(false);
   const loadQr = React.useCallback(() => api.formQr(formId), [formId]);
+  // 체험 계정은 첨부·응답자 파일을 쓰지 못한다(SPEC 4절, AC96). 서버도 거절한다.
+  const trialAccount = useTrialAccount();
   // 분기 흐름은 저장된 정의로 만든다(SPEC 135행). 문구를 보이려고 같은 때 저장된 정의도 읽는다.
   const loadFlow = React.useCallback(
     () =>
@@ -389,6 +393,9 @@ export function BuilderPage({
           {showingQr && <ShareQr load={loadQr} label={displayTitle(definition.title.trim())} />}
         </Panel>
       )}
+      {!shareUrl && (
+        <TrialShare formId={formId} open={status === 'open'} className="builder-section" />
+      )}
       <fieldset className="builder-fieldset" disabled={busy}>
         <div className="builder-main">
           <Panel className="builder-intro">
@@ -412,14 +419,16 @@ export function BuilderPage({
                 edit((d) => ({ ...d, note }));
               }}
             />
-            <AttachmentEditor
-              formId={formId}
-              questionId={null}
-              label="폼 설명"
-              files={definition.note_attachments}
-              locked={dirty}
-              onChange={(change) => attachmentsChanged(null, change)}
-            />
+            {!trialAccount && (
+              <AttachmentEditor
+                formId={formId}
+                questionId={null}
+                label="폼 설명"
+                files={definition.note_attachments}
+                locked={dirty}
+                onChange={(change) => attachmentsChanged(null, change)}
+              />
+            )}
           </Panel>
           {definition.sections.map((section, sectionIndex) => {
             const sectionId = section.section_id;
@@ -482,16 +491,18 @@ export function BuilderPage({
                       onMove={(delta) => edit((d) => moveQuestion(d, sectionId, questionId, delta))}
                       onDuplicate={() => edit((d) => duplicateQuestion(d, sectionId, questionId))}
                       onRemove={() => edit((d) => removeQuestion(d, sectionId, questionId))}
-                      responseFileToggle
+                      responseFileToggle={!trialAccount}
                       attachments={
-                        <AttachmentEditor
-                          formId={formId}
-                          questionId={questionId}
-                          label={`질문 ${questionsBefore(sectionIndex) + questionIndex + 1}`}
-                          files={question.attachments}
-                          locked={dirty}
-                          onChange={(change) => attachmentsChanged(questionId, change)}
-                        />
+                        !trialAccount && (
+                          <AttachmentEditor
+                            formId={formId}
+                            questionId={questionId}
+                            label={`질문 ${questionsBefore(sectionIndex) + questionIndex + 1}`}
+                            files={question.attachments}
+                            locked={dirty}
+                            onChange={(change) => attachmentsChanged(questionId, change)}
+                          />
+                        )
                       }
                     />
                   );
@@ -519,7 +530,7 @@ export function BuilderPage({
             templates={templates}
             onChange={edit}
             share={
-              shareUrl && (
+              shareUrl ? (
                 // 위쪽 공유 링크와 같은 칸을 하나 더 둔다(사람 결정, #83). 화면 글자는 같고,
                 // 화면 읽기 프로그램이 구분하도록 접근성 이름에 "(폼 설정)"을 붙인다.
                 <div className="builder-share">
@@ -537,6 +548,8 @@ export function BuilderPage({
                   </button>
                   {copyNote && <small className="muted">{copyNote}</small>}
                 </div>
+              ) : (
+                <TrialShare formId={formId} open={status === 'open'} />
               )
             }
           />

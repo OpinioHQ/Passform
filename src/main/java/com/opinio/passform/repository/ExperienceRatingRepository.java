@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,5 +20,10 @@ public interface ExperienceRatingRepository extends JpaRepository<ExperienceRati
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select e from ExperienceRating e where e.responseId = :responseId")
 	Optional<ExperienceRating> findByResponseIdForUpdate(@Param("responseId") UUID responseId);
+
+	// 체험 사용자 삭제(SPEC 4절, AC96). 체험 폼에 남은 평가를 지운다. form_id에는 외래 키가 없어 폼을 지워도 남기 때문이다.
+	@Modifying
+	@Query("delete from ExperienceRating e where e.formId in (select f.id from Form f where f.ownerId = :ownerId)")
+	int deleteByFormOwnerId(@Param("ownerId") UUID ownerId);
 
 }

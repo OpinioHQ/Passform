@@ -11,6 +11,7 @@ import java.util.UUID;
 
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.opinio.passform.domain.attachment.Attachment;
 import com.opinio.passform.domain.attachment.FileTypes;
@@ -34,6 +35,8 @@ public class AttachmentService {
 
 	private final FileCleanup cleanup;
 
+	private TrialRules trialRules = TrialRules.NONE;
+
 	public AttachmentService(AttachmentTransactions transactions, FormService forms, FileStorage storage, FileCleanup cleanup) {
 		this.transactions = transactions;
 		this.forms = forms;
@@ -41,7 +44,15 @@ public class AttachmentService {
 		this.cleanup = cleanup;
 	}
 
+	// 로그인 없는 체험(SPEC 4절, AC96). 주입되지 않는 시험 문맥에서는 NONE이다.
+	@Autowired(required = false)
+	public void setTrialRules(TrialRules trialRules) {
+		this.trialRules = trialRules;
+	}
+
+	// 체험 사용자는 파일을 올릴 수 없다(SPEC 4절, AC96).
 	public UploadedAttachment add(AddCommand command) {
+		trialRules.requireNoUploads(command.userId());
 		UUID formId = FormService.parseId(command.formId());
 		long used = transactions.checkBeforeUpload(command);
 		String filename = FileTypes.cleanFilename(command.filename());

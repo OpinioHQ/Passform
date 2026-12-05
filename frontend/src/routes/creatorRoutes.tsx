@@ -16,6 +16,7 @@ import { ExplorePage } from '../pages/ExplorePage';
 import { QuickBuilderPage } from '../pages/QuickBuilderPage';
 import { ResponseDetailPage } from '../pages/ResponseDetailPage';
 import { ResultsDashboard } from '../pages/ResultsPage';
+import { trialLimitMessage } from '../trial/trialLimit';
 import type { AnalyzeRequest } from '../types/analyze';
 import type {
   ConsentTemplate,
@@ -246,6 +247,8 @@ async function createDraft(): Promise<string> {
 function LiveNewForm({ open = paths.editForm }: { open?: (formId: string) => string }) {
   const navigate = useNavigate();
   const [failed, setFailed] = React.useState(false);
+  // 체험 한도(폼 3개)는 다시 해도 안 되므로 "다시 시도" 대신 안내와 돌아가는 길만 둔다(SPEC 4절, AC96).
+  const [limit, setLimit] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
   // StrictMode가 효과를 두 번 실행해도 초안을 하나만 만든다. ref는 그 사이에 유지된다.
   const started = React.useRef(false);
@@ -267,12 +270,23 @@ function LiveNewForm({ open = paths.editForm }: { open?: (formId: string) => str
         if (!mounted.current) return;
         if (isUnauthorized(error)) {
           navigate(paths.login, { replace: true });
+        } else if (trialLimitMessage(error)) {
+          setLimit(trialLimitMessage(error));
         } else {
           started.current = false;
           setFailed(true);
         }
       });
   }, [attempt, navigate, open]);
+  if (limit) {
+    return (
+      <BuilderMessage text={limit}>
+        <Button variant="secondary" onClick={() => navigate(paths.creator)}>
+          내가 만든 폼으로 돌아가기
+        </Button>
+      </BuilderMessage>
+    );
+  }
   if (!failed) return <BuilderMessage text="새 폼을 준비하는 중이에요." />;
   return (
     <BuilderMessage text="새 폼을 만들지 못했어요.">

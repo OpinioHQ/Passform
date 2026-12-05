@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api, useLiveApi } from '../api/client';
 import { demoUser } from '../demo/screens';
 import { paths } from '../routes/paths';
+import { isTrialAccount, setTrialAccount } from '../trial/trialAccount';
 import type { MeResponse } from '../types/api';
 import { DeadlineReminderSwitch } from './DeadlineReminder';
 import { NotificationBell } from './NotificationBell';
@@ -32,16 +33,22 @@ export function Header() {
     // 401이면 비로그인이다. 그 밖의 실패도 로그인 링크를 보인다.
     api.me().then(
       (account) => {
-        if (active) setMe(account);
+        if (!active) return;
+        setMe(account);
+        setTrialAccount(isTrialAccount(account));
       },
       () => {
-        if (active) setMe(null);
+        if (!active) return;
+        setMe(null);
+        setTrialAccount(false);
       },
     );
     return () => {
       active = false;
     };
   }, []);
+  // 체험 계정은 이름 대신 체험 중임과 삭제 시점을 보이고, 로그아웃은 체험 끝내기다(SPEC 4절, AC96).
+  const trial = isTrialAccount(me);
   const onFormScreen = pathname.startsWith('/f/') || pathname.startsWith('/forms/');
   function toggleReminder() {
     setReminderOpen(!reminderOpen);
@@ -58,6 +65,7 @@ export function Header() {
     try {
       await api.logout();
       setMe(null);
+      setTrialAccount(false);
       setAccountOpen(false);
       navigate(paths.home);
     } catch {
@@ -98,13 +106,20 @@ export function Header() {
                 onClick={toggleAccount}
               >
                 <span className="avatar">{me.name.slice(0, 1)}</span>
-                <span className="account-name">{me.name}</span>
+                {trial ? (
+                  <span className="account-name">
+                    체험 중 <span className="small muted">24시간 뒤 삭제</span>
+                  </span>
+                ) : (
+                  <span className="account-name">{me.name}</span>
+                )}
               </button>
               {accountOpen && (
                 <div className="account-popover account-menu">
-                  <DeadlineReminderSwitch />
+                  {/* 체험 계정에는 메일을 보내지 않아 메일을 약속하는 스위치를 두지 않는다. */}
+                  {!trial && <DeadlineReminderSwitch />}
                   <Button variant="secondary" onClick={() => void logout()} disabled={loggingOut}>
-                    로그아웃
+                    {trial ? '체험 끝내기' : '로그아웃'}
                   </Button>
                   {logoutError && (
                     <p className="error" role="alert">

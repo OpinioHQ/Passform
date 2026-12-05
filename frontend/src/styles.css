@@ -2976,6 +2976,10 @@ textarea::placeholder {
 .panel.builder-share > .builder-field {
   margin-top: 0;
 }
+/* 체험 계정의 폼 설정 칸: 공유 링크 입력칸이 없어 입력칸과 같은 위 간격을 준다(SPEC 4절, AC96). */
+.builder-share.trial-share {
+  margin-top: var(--space-4);
+}
 /* 파일 선택 버튼을 보조 버튼 모양으로 맞춘다. */
 input[type='file'] {
   font-size: 14px;

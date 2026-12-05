@@ -220,6 +220,15 @@ class FormNameSummaryTest {
 		assertClarify(ask(query), "unknown_condition");
 	}
 
+	// PR #208 2차 리뷰 2: 선택지 사이가 공백 여러 칸이나 탭이어도 같은 선택지다.
+	@ParameterizedTest
+	@ValueSource(strings = { "행사 모두  제출 결과 전체 요약해줘", "행사 모두\t제출 결과 전체 요약해줘" })
+	void 선택지_사이_공백이_여러_칸이어도_되묻는다(String query) {
+		given(form(TITLE, true, "제출 범위", "모두 제출", "일부"));
+
+		assertClarify(ask(query), "unknown_condition");
+	}
+
 	@Test
 	void 빈_선택지가_있어도_끝난다() {
 		given(form(TITLE, true, "학년", "", "1학년"));
@@ -271,6 +280,27 @@ class FormNameSummaryTest {
 		given(gradeForm(title));
 
 		assertClarify(ask("특강 결과 전체 요약해줘"), "unknown_condition");
+	}
+
+	// PR #208 2차 리뷰 1: 이음말·붙여 쓴 "및"·전각 기호로 묶은 제목도 여러 행사를 묶은 제목이다.
+	@ParameterizedTest
+	@CsvSource({ "진로 특강과 진학 설명회 만족도 조사, 설명회", "진학 설명회와 진로 특강 만족도 조사, 특강", "진로 특강이랑 진학 설명회 만족도 조사, 설명회",
+			"진학 설명회랑 진로 특강 만족도 조사, 특강", "진로 특강 그리고 진학 설명회 만족도 조사, 설명회", "진로 특강 또는 진학 설명회 만족도 조사, 설명회",
+			"진로 특강및 진학 설명회 만족도 조사, 설명회", "'진로 특강， 진학 설명회 만족도 조사', 설명회", "진로 특강 ／ 진학 설명회 만족도 조사, 설명회",
+			"진로 특강 ＆ 진학 설명회 만족도 조사, 설명회" })
+	void 이음말이나_전각_기호로_묶은_제목에서_하나를_부르면_되묻는다(String title, String word) {
+		given(form(title, true, "참석 프로그램", "직무 전문가 강연", "입시 안내"));
+
+		assertClarify(ask(word + " 결과 전체 요약해줘"), "unknown_condition");
+	}
+
+	// 목록 낱말이 아닌 말에 붙은 "과"("학과", "결과")는 묶음으로 보지 않는다.
+	@ParameterizedTest
+	@ValueSource(strings = { "소프트웨어학과 진로 특강 만족도 조사", "진로 특강 결과 만족도 조사" })
+	void 목록_낱말이_아닌_말의_과는_묶은_제목이_아니다(String title) {
+		given(gradeForm(title));
+
+		assertWholeSummary(ask("특강 결과 전체 요약해줘"), 2);
 	}
 
 	// 알려진 한계(SPEC 5절): 한 행사 제목에서 선택지가 다른 글자로 하위 집단을 가리키고 매처가 연결하지 못하면 전체를 요약한다.

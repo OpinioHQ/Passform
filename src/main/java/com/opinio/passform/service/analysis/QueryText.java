@@ -86,8 +86,15 @@ final class QueryText {
 	private static final Set<String> TITLED_FORM_NAMES = Set.of("만족도조사", "수요조사", "행사", "특강", "강연", "축제", "세미나", "워크숍", "워크샵",
 			"설명회", "간담회", "박람회", "공모전", "캠프", "이벤트");
 
-	// 여러 행사를 묶은 제목의 표시(쉼표, 가운뎃점 두 꼴, 빗금, &). "및"은 낱말로 따로 본다.
-	private static final Pattern TITLE_JOINER = Pattern.compile("[,·ㆍ/&]");
+	// 여러 행사를 묶은 제목의 표시(쉼표, 가운뎃점 두 꼴, 빗금, &, 전각 쉼표·빗금·&). "및"·이음말은 따로 본다.
+	// 하이픈·콜론·괄호 등은 한 행사 제목의 꾸밈("2026 봄 축제 - 만족도 조사")에 더 자주 쓰여 넣지 않는다(SPEC 5절 알려진 한계).
+	private static final Pattern TITLE_JOINER = Pattern.compile("[,·ㆍ/&，／＆]");
+
+	private static final Set<String> TITLE_JOINER_WORDS = Set.of("그리고", "또는");
+
+	// 목록 낱말 뒤에 와·과·이랑·랑이 붙은 제목 낱말("특강과", "설명회랑").
+	private static final Pattern JOINED_FORM_NAME = Pattern
+		.compile("^(" + String.join("|", new java.util.TreeSet<>(TITLED_FORM_NAMES)) + ")(와|과|이랑|랑)$");
 
 	// 결과 전체를 부르는 말. 폼을 부르는 말 예외는 이 말이 있을 때만 쓴다.
 	private static final Set<String> WHOLE_RESULT = Set.of("결과", "전체", "전부", "모든", "모두");
@@ -192,7 +199,7 @@ final class QueryText {
 	// 증거가 아니므로("인문대", "오늘") 낱말을 목록으로 좁힌다. 하나라도 어긋나면 지금처럼 되묻는다(AGENTS 3절 4항).
 	// - 요약이고 파서 출력에 조건·target·topic·sort가 없으며(빈 문자열도 있는 것으로 본다) match가 없거나 all이다
 	// - 되살린 낱말이 하나이고 폼을 부르는 말이다. 행사·조사 이름이면 응답이 남은 모든 버전의 제목에 있고, 그 제목이
-	//   여러 행사를 묶지 않았다("및", 쉼표·가운뎃점·빗금·& 없음)
+	//   여러 행사를 묶지 않았다(joinsEvents)
 	// - 원문에 결과 전체를 부르는 말이 있고, 부정 표현과 사람·의견을 가리키는 말이 없다
 	// - 원문에서 그 낱말을 지우면 이 폼의 선택지와 같은 말이 남지 않고("행사 제출 결과" ↔ 선택지 "제출"), 그 낱말이 선택지·문항
 	//   문구와 겹치지 않는다
@@ -217,10 +224,13 @@ final class QueryText {
 
 	// 원문에 이 폼의 선택지 문구가 낱말 경계로 나오는가. residualWords는 낱말 하나씩 보므로 일반어로만 된 여러 낱말
 	// 선택지("모두 제출")를 놓친다. 빈 선택지는 spans가 끝나지 않으므로 거른다.
+	// 연속 공백("모두  제출", 탭)은 한 칸으로 맞춰 비교한다.
 	private static boolean mentionsOption(String query, List<VersionQuestions> versions) {
+		String text = WHITESPACE.matcher(query).replaceAll(" ");
 		return choiceOptions(versions).stream()
 			.filter(option -> !option.isBlank())
-			.anyMatch(option -> !boundedSpans(query, option).isEmpty());
+			.map(option -> WHITESPACE.matcher(option.strip()).replaceAll(" "))
+			.anyMatch(option -> !boundedSpans(text, option).isEmpty());
 	}
 
 	// 행사·조사 이름은 여러 행사를 묶은 제목("진로 특강 및 진학 설명회")이면 그중 하나를 부른 것일 수 있어 쓰지 않는다.
@@ -229,9 +239,11 @@ final class QueryText {
 				&& titles.stream().allMatch(title -> titleWords(title).contains(word) && !joinsEvents(title));
 	}
 
-	// 제목에 "및"이 낱말로 있거나 쉼표·가운뎃점·빗금·&가 있는가.
+	// 제목에 "및"(붙여 쓴 꼴 포함), 쉼표·가운뎃점·빗금·&(전각 포함)가 있거나, "그리고"·"또는"이 낱말로 있거나,
+	// 목록 낱말에 와·과·이랑·랑이 붙은 낱말("특강과")이 있는가. "학과"·"결과"처럼 목록 낱말이 아닌 말은 잡지 않는다.
 	private static boolean joinsEvents(String title) {
-		return tokens(title).contains("및") || TITLE_JOINER.matcher(title).find();
+		return title.contains("및") || TITLE_JOINER.matcher(title).find()
+				|| tokens(title).stream().anyMatch(token -> TITLE_JOINER_WORDS.contains(token) || JOINED_FORM_NAME.matcher(token).matches());
 	}
 
 	// 조사를 뗀 꼴까지 vocabulary에 든 낱말이 있는가(isGeneric과 같은 방식).

@@ -96,6 +96,7 @@ docker image prune -f   # 이전 빌드가 남긴 이름 없는 이미지를 지
 - 로그인 없는 체험 켜기·끄기(공모전 기간 한정, SPEC 4절): `.env`의 `GUEST_TRIAL_ENABLED`를 `true` 또는 `false`로 바꾼 뒤 `docker compose up -d app`으로 app만 다시 띄운다. 켜면 홈의 "서비스 둘러보기"가 "로그인 없이 체험"으로 바뀐다. 끄면 남은 체험 세션도 바로 쓸 수 없다. 체험 사용자와 그 데이터는 스위치와 관계없이 마지막 요청 24시간 뒤 10분 주기 작업이 지운다. 시작 한도(접속 IP당 1분 5회·하루 20회)와 AI 결과 탐색 한도(체험 사용자당 하루 10회, 전체 하루 300회)는 app 메모리에 있어 다시 띄우면 처음부터 센다. AI 한도는 `.env`의 `GUEST_TRIAL_ANALYSIS_PER_USER`·`GUEST_TRIAL_ANALYSIS_TOTAL`로 바꿀 수 있다(비우면 10·300). 시작 한도는 `GUEST_TRIAL_START_PER_MINUTE`·`GUEST_TRIAL_START_PER_DAY`로 바꾼다(비우면 5·20). 현장에서 같은 와이파이를 써서 시작이 막히면 `.env`의 `GUEST_TRIAL_START_PER_DAY`를 올리고 app만 다시 띄운다.
   - 남은 체험 사용자 수 확인: `docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select count(*) from users where oauth_provider = '"'"'guest'"'"'"'`
 - 세션은 메모리에 있어서 app을 다시 띄우면 모두 다시 로그인한다. 체험 세션도 끝나며, 그 체험 데이터는 마지막 요청 24시간 뒤 지워진다.
+- 로그인 세션 유지 시간: Google 로그인 세션은 요청이 12시간 없거나 로그인한 지 24시간이 지나면 끝난다. 바꿀 때는 `.env`에 `SESSION_IDLE_TIMEOUT`(기본 `12h`)·`SESSION_MAX_AGE`(기본 `24h`)를 넣고 app만 다시 띄운다(그때 모두 다시 로그인한다). 체험 세션은 이 값과 관계없이 유휴 24시간이다.
 - DB 백업: `mkdir -p ~/passform-backups`를 한 번 하고 `crontab -e`에 아래 한 줄을 넣는다. 서버 시계는 UTC라 한국 시각 03:30이다. 백업은 7일 보관한다.
 
   ```

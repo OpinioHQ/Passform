@@ -21,8 +21,8 @@ import com.opinio.passform.repository.UserRepository;
 @Service
 public class CurrentUserService {
 
-	// 체험 세션의 권한 이름(SPEC 4절, AC96). Google 로그인 세션에는 없다.
-	static final String TRIAL_AUTHORITY = "TRIAL";
+	// 체험 세션의 권한 이름(SPEC 4절, AC96). Google 로그인 세션에는 없다. 세션 절대 만료 필터도 이 이름으로 체험 세션을 뺀다.
+	public static final String TRIAL_AUTHORITY = "TRIAL";
 
 	private final UserRepository users;
 

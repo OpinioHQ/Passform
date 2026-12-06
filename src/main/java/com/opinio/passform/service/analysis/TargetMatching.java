@@ -12,6 +12,7 @@ import com.opinio.passform.domain.form.VersionQuestions.Question;
 // 문구가 완전히 같은 문항이 어느 버전에든 있으면 그 문항만 쓴다. 없을 때만 target 안에 낱말 경계로 들어 있는 문항 문구를 찾는다.
 // 포함으로 찾았으면 target에서 문항 문구를 뺀 나머지를 본다: 조사·일반어만 남으면 그 문항이다. 그 밖의 낱말(선택지 포함)이
 // 남으면 문항을 찾지 못한 것으로 본다(unknown_condition). 남은 말을 조건으로 되살리지 않는다.
+// 둘 다 문구를 찾지 못했을 때만 반대 방향(문항 문구 안의 target)을 좁게 본다(withinNote).
 final class TargetMatching {
 
 	private TargetMatching() {
@@ -44,7 +45,7 @@ final class TargetMatching {
 			.flatMap(note -> QueryText.boundedSpans(text, note).stream().map(span -> new QueryText.Found(note, span)))
 			.toList());
 		if (found.isEmpty()) {
-			return Resolution.NONE;
+			return withinNote(text, questions, versions);
 		}
 		Set<String> notes = new LinkedHashSet<>();
 		found.forEach(entry -> notes.add(entry.phrase()));
@@ -56,6 +57,28 @@ final class TargetMatching {
 		StringBuilder rest = new StringBuilder(text);
 		found.forEach(entry -> QueryText.blank(rest, entry.span()));
 		return QueryText.onlyParticlesAndGeneric(rest.toString(), versions) ? new Resolution(Set.copyOf(notes)) : Resolution.NONE;
+	}
+
+	// 완전 일치도, target 안의 문항 문구도 없을 때만 본다: 문항 문구 안에 target이 낱말 경계로 들어 있고, 문구에서 target을 뺀
+	// 나머지가 조사와 요청 말("적어 주세요" 등)뿐이면 그 문항이다("신청 동기" → "신청 동기를 적어 주세요").
+	// 나머지에 일반어도 허용하지 않는다("사항" → "건의 사항"은 "건의"가 남아 찾지 못한 것으로 본다).
+	// target이 조사·일반어뿐이거나 그 폼의 선택지와 같으면 쓰지 않는다. 여러 문항이 걸리면 되묻기 표가 판정한다.
+	private static Resolution withinNote(String text, List<Question> questions, List<VersionQuestions> versions) {
+		if (QueryText.onlyParticlesAndGeneric(text, versions) || QueryText.choiceOptionsOf(versions).contains(text)) {
+			return Resolution.NONE;
+		}
+		Set<String> notes = new LinkedHashSet<>();
+		questions.stream().map(Question::questionNote).filter(note -> !note.isBlank()).distinct().forEach(note -> {
+			for (int[] span : QueryText.boundedSpans(note, text)) {
+				StringBuilder rest = new StringBuilder(note);
+				QueryText.blank(rest, span);
+				if (QueryText.onlyParticlesAndRequestWords(rest.toString())) {
+					notes.add(note);
+					return;
+				}
+			}
+		});
+		return notes.isEmpty() ? Resolution.NONE : new Resolution(Set.copyOf(notes));
 	}
 
 	// target이 "선택지 + 문항 문구"로 된 꼴(파서가 조건을 target에 섞은 꼴)일 때 그 문항 문구와 선택지.

@@ -31,7 +31,7 @@
 <main>
 <h1>Passform 개인정보처리방침</h1>
 <p class="note">법률 자문을 받지 않은 학생 프로젝트의 안내입니다.</p>
-<p>시행일: 2026-12-05</p>
+<p>시행일: 2026-12-06</p>
 
 <h2>1. 누가 운영하나요</h2>
 <ul>
@@ -120,7 +120,7 @@
 <p>Passform은 아래 두 쿠키만 씁니다. 광고·분석 쿠키나 방문 분석 도구는 쓰지 않습니다.</p>
 <div class="table-wrap"><table>
   <tr><th>이름</th><th>목적</th><th>특징</th></tr>
-  <tr><td><code>JSESSIONID</code></td><td>로그인 유지</td><td>api.passform.kr 전용, HTTPS로만 전송, 화면의 스크립트가 읽을 수 없음, 브라우저를 닫으면 지워짐</td></tr>
+  <tr><td><code>JSESSIONID</code></td><td>로그인 유지</td><td>api.passform.kr 전용, HTTPS로만 전송, 화면의 스크립트가 읽을 수 없음, 브라우저를 닫으면 지워짐, 사용하지 않으면 12시간(체험은 24시간) 뒤 만료, Google 로그인은 로그인한 지 24시간 뒤 만료</td></tr>
   <tr><td><code>XSRF-TOKEN</code></td><td>다른 사이트가 내 이름으로 요청을 보내는 것(CSRF) 막기</td><td>passform.kr, HTTPS로만 전송, 브라우저를 닫으면 지워짐</td></tr>
 </table></div>
 <ul>
@@ -148,6 +148,7 @@
   <tr><td>2026-11-29</td><td>AI 결과 탐색 기록의 항목·목적·보유 기간과 열람 범위를 더함</td></tr>
   <tr><td>2026-12-01</td><td>응답 제출 남용 방지를 위해 접속 IP를 서버 메모리에서 1분 단위로 세는 것을 더함</td></tr>
   <tr><td>2026-12-05</td><td>공모전 기간 한정 로그인 없는 체험의 체험 데이터(24시간 뒤 자동 삭제)와 체험 시작 남용 방지용 접속 IP를 더함</td></tr>
+  <tr><td>2026-12-06</td><td>로그인 유지 쿠키(<code>JSESSIONID</code>)의 만료를 사용하지 않으면 12시간(체험은 24시간), Google 로그인은 로그인한 지 24시간 뒤로 적음</td></tr>
 </table></div>
 </main>
 </body>

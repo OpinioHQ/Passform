@@ -19,7 +19,7 @@
 | `src/passform/schemas/form.schema.json` | 폼 정의 | 강의 4 | 저장소에 있음 |
 | `llm/QueryParser`(인터페이스, 구현 `llm/OpenAiQueryParser`) | 자연어 → `RequestContext` 원문 | 강의 3·6 | 구현 |
 | `service/analysis/QueryText`, `service/analysis/ClarifyRules` | 범위·통계·되살리기 원문 규칙(`QueryText`), 되묻기 표(`ClarifyRules`) | 강의 6 | 구현 |
-| `llm/RuleFirstConditionMatcher`(규칙 매칭은 `domain/analysis/LiteralMatcher`), `llm/LlmConditionMatcher` | 규칙 우선, 못 푼 조건만 LLM. 프롬프트는 임시본(`src/response_analysis/prompts/match_conditions.md`). AC21 미달: evals 베이스라인(2026-11-17) 일치 78.3%·오매칭 10.8%(목표 95%·2.5%) | 스파이크 | 구현 |
+| `llm/RuleFirstConditionMatcher`(규칙 매칭은 `domain/analysis/LiteralMatcher`), `llm/LlmConditionMatcher` | 규칙 우선, 못 푼 조건만 LLM. 프롬프트는 임시본(`src/response_analysis/prompts/match_conditions.md`). AC21 미달: 개선 회차 R2(2026-12-04, 커밋 87617ad, 평가셋 38건, 유효 live 3회) 일치 87.5%·85.0%·85.0%(목표 95%), 오매칭 0%·2.5%·2.5%(목표 2.5% 이하). 강의 90 기준점(2026-12-03, ed59326, 3회)은 일치 82.5%·85.0%·87.5%, 오매칭 5.0%·2.5%·0% | 스파이크 | 구현 |
 | `domain/form/ResponsePathCalculator` | 분기 경로. 제출 검증과 판정이 공유 | 강의 4 | 구현 |
 | `service/analysis/AnalysisService` | 순서 고정 흐름. 파서 출력 스키마 재검증, 형식 오류 1회 재호출(`parse`) | 강의 6 | 구현 |
 | `service/analysis/SummaryService`, `llm/ThemeClassifier`, `llm/SummaryWriter` | 요약 | 강의 6 | 구현 |
@@ -64,7 +64,7 @@
 
 - 대상: 일치하고 AI 요약에 동의한 응답의 주관식 답. 답 1개 = 1청크.
 - 저장소: 없음. 요청마다 임베딩한다. 대상이 조건마다 다르고 응답 원문 임베딩을 남기지 않으려는 선택이다.
-- 검색 파라미터: 주제 `top_k 3`, `min_score 0.2` / 의견 `top_k 3`, `min_score 0.35`. 값은 11/05 그대로이고 서버가 `config/rag.yaml`을 그대로 읽는다(`llm/RagConfiguration`). 11/17 evals 베이스라인에서 근거 인용률 100%·의견 검색 재현율 80%로 목표를 충족했다. 주제 분류 정확도 75%(목표 80%) 미달의 원인은 검색값이 아니라 분류 방식이라(`evals/EVAL_DESIGN.md` 5절 오류 G, 백로그 6번) 값을 바꾸지 않았다. `rag.yaml` 주석의 "임시" 정리는 #66에서 한다.
+- 검색 파라미터: 주제 `top_k 3`, `min_score 0.2` / 의견 `top_k 3`, `min_score 0.35`. 값은 11/05 그대로이고 서버가 `config/rag.yaml`을 그대로 읽는다(`llm/RagConfiguration`). 11/17 evals 베이스라인에서 근거 인용률 100%·의견 검색 재현율 80%로 목표를 충족했다(강의 90 기준점 2026-12-03 live 3회에서도 근거 인용률 96.2%·100%·96.2%, 재현율 80%). 11/17 주제 분류 정확도 75%(목표 80%, 기준점 이후 재지 않음) 미달의 원인은 검색값이 아니라 분류 방식이라(`evals/EVAL_DESIGN.md` 5절 오류 G, 백로그 6번) 값을 바꾸지 않았다. `rag.yaml` 주석의 "임시" 정리는 #66에서 한다.
 - **검색에 맡기지 않고 코드로 강제:** 대상 응답, 건수, 주제별 개수와 순서, 동의 제외, 개인정보 문항 제외(AC87, AC88, AC92).
 
 ## 5. 오케스트레이션 — workflow로 충분

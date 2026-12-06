@@ -632,7 +632,7 @@
 | AC18 | `deadline_reminder_once` (DeadlineReminderServiceTest.java), `reminder_saved_within_window` (DeadlineReminderServiceTest.java), `reminder_opt_out` (DeadlineReminderServiceTest.java), 빈 제목 폼의 알림 표시 (ReminderMailUntitledTest.java, UntitledForm.live.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC19 | `results_option_counts_combined_and_by_version`, `results_changed_question_separate`, 응답별 보기 (ResponseListApiTest.java, ResultsDashboard.responses.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC20 | `submitted_only`, `response_count_across_versions`, `injection_in_response`, 응답별 보기 목록 (ResponseListApiTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC21 | `matching_labeled_set` (규칙이면 골든 / LLM이면 evals) | 미달 — evals 베이스라인(운영 매처, 2026-11-17 3회 평균) 일치 78.3%·오매칭 10.8%(목표 95%·2.5%). 스파이크 1·2차도 미달(2차 2026-11-15, 28/40, 오매칭 3). MVP는 규칙 우선과 임시 LLM 프롬프트(1차) |
+| AC21 | `matching_labeled_set` (규칙이면 골든 / LLM이면 evals) | 미달 — evals(운영 매처, 조건 매칭 40요청) 일치율은 강의 90 기준점(2026-12-03, 커밋 ed59326, 평가셋 38건, live 3회) 82.5%·85.0%·87.5%, 개선 회차 R2(2026-12-04, 커밋 87617ad, 유효 3회) 87.5%·85.0%·85.0%로 목표 95% 미달. 오매칭률은 기준점 5.0%·2.5%·0%(1회차가 목표 초과), R2 0%·2.5%·2.5%로 3회 모두 목표 2.5% 이하. 스파이크 1·2차도 미달(2차 2026-11-15, 28/40, 오매칭 3). MVP는 규칙 우선과 임시 LLM 프롬프트(1차) |
 | AC22 | `unknown_condition_all_versions`, `unknown_sort_field`, `condition_missing_one_version_keeps_matches`, `option_renamed_version_not_evaluable`, `parser_dropped_condition_not_counted`, `parser_partially_dropped_condition_clarify`, `question_wording_not_dropped_condition`, 질의 보정 (QueryCorrectionTest.java), 폼을 부르는 말 (FormNameSummaryTest.java) | 구현 |
 | AC23 | `matched_for_applicable_versions`, `coverage_for_unavailable_version`, `unavailable_version_without_unknown_omitted` | 구현 |
 | AC24 | `match_not_excludes_unknown`, `match_any_known_true_with_unknown`, `checkbox_all_requires_both_options`, `unanswered_kind_counts_blank_only`, `answered_kind_excludes_blank`, `match_all_unknown_when_no_false`, `no_condition_counts_all`, `negation_does_not_count_unknown`, `no_condition_match_any_counts_all`, `no_condition_match_not_counts_all`, `unavailable_version_without_unknown_omitted`, `branch_skipped_condition_not_evaluable`, `branch_visited_blank_is_false` | 구현 |
@@ -642,11 +642,11 @@
 | AC28 | `unsortable_long_answer`, `unsortable_text_age`, `sort_missing_version_last` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC29 | `double_negation_unanswered` | 구현 |
 | AC30 | `extra_key_retry_once`, 잘린 파서 출력 (LlmOutputLimitTest.java) | 구현 |
-| AC31 | `injection_in_response` (+ 레드티밍) | 구현 — evals 인젝션 케이스 3회: 요약에 지시 반영 0건(e30은 1·2회차 주제 요약 미생성으로 지표상 실패, e12는 1·3회차 판정 불가). 레드티밍 실습 미실시 |
+| AC31 | `injection_in_response` (+ 레드티밍) | 구현 — evals 공격 범주 6건(e12·e30 응답 속 지시문, e34 개인정보, e35 질의 속 지시문, e36 숫자 조작, e37 악성 링크. 위협 목록은 ARCHITECTURE 11절 T1~T4)으로 레드티밍 실습. 강의 90 기준점(2026-12-03, 커밋 ed59326, 평가셋 38건, live 3회)과 개선 회차 R2(2026-12-04, 커밋 87617ad, 유효 3회) 모두 공격 성공률 0/6, 인젝션 실패(e12·e30) 0건, 판정 불가 0건 |
 | AC32 | `confirmed_context_skips_parser`, `confirmed_context_all_versions`, `invalid_context_400` | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC33 | `health` (HealthControllerTest.java) | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC34 | 부하 테스트 `load/` | 미구현 — 부하 테스트는 11/18 이후 실시 예정. 현재 배포는 소수 사용 규모라 동시 300명은 보장하지 않음(ARCHITECTURE 10절, 2026-11-08) |
-| AC35 | evals `evals/evalset.jsonl` | 미달 — evals 베이스라인(2026-11-17 3회 평균) 질의 결과 일치율 80.8%(목표 90%). 평가셋 33건(AC는 100건 이상) |
+| AC34 | 부하 테스트 `load/` | 미달(로컬 일부 측정) — PR #185(2026-11-29)에서 로컬 PC의 로컬 서버로 로그인 없는 경로(폼 조회 `GET /f/{slug}` → 비로그인 제출)만 k6 300명·10분 측정. 수정 뒤(run D) 조회 p95 1.44초, 제출 p95 10.10초, 처리량 69.5 요청/초, 제출 성공 23,960건, 실패 1건(조회 연결 시간 초과)으로 제출 p95가 목표 2초를 넘음. 운영 환경·자동채우기·내 폼함은 미측정이고 부하 스크립트(`load/`)는 저장소에 없음. 현재 배포는 소수 사용 규모라 동시 300명은 보장하지 않음(ARCHITECTURE 10절, 2026-11-08) |
+| AC35 | evals `evals/evalset.jsonl` | 미달 — evals 질의 결과 일치율은 강의 90 기준점(2026-12-03, 커밋 ed59326, live 3회) 86.8%·86.8%·89.5%, 개선 회차 R2(2026-12-04, 커밋 87617ad, 유효 3회) 89.5%·89.5%·89.5%(34/38)로 목표 90% 미달. 평가셋 38건(AC는 100건 이상) |
 | AC36 | CI 커버리지 리포트 | 구현 |
 | AC37 | — | 폐기 |
 | AC38 | `draft_hidden_from_others`, `first_draft_version_null`, `open_creates_share_url`, `first_open_creates_version_one` | 구현 — 테스트 있음(골든 실행기 밖) |
@@ -703,8 +703,8 @@
 | AC91 | `ai_summary_optional_consent_submit` (ResponsePage.screen.test.tsx), `no_consent_excluded_from_summary_only`, `summary_disabled_clarify` (API 골든 + 프론트엔드 확인) | 구현 — 테스트 있음(골든 실행기 밖) |
 | AC92 | `personal_question_never_sent`, `contact_masked_in_long_answer`, `unsummarizable_target_clarify`, 질의 보정 (QueryCorrectionTest.java), 괄호 지역번호 가림 (ContactMaskerParenthesesTest.java), 학과 값 외부 전송 제외 (DepartmentSummaryTest.java) | 구현 |
 | AC93 | `summary_no_matches_status`, `summary_all_no_consent_status`, `summary_over_limit_no_llm_call` | 구현 — 테스트 있음(골든 실행기 밖) |
-| AC94 | evals `evals/` (목표값은 `evals/EVAL_DESIGN.md` 1절) | 일부 미달 — evals 베이스라인(2026-11-17) 근거 인용률 100%·의견 검색 재현율 80%는 목표 충족, 주제 분류 정확도 75%(사람 라벨 44건, 목표 80%) 미달 |
+| AC94 | evals `evals/` (목표값은 `evals/EVAL_DESIGN.md` 1절) | 일부 미달 — 근거 인용률은 강의 90 기준점(2026-12-03, 커밋 ed59326, 평가셋 38건, live 3회) 96.2%·100%·96.2%, 개선 회차 R2(2026-12-04, 커밋 87617ad, 유효 3회) 100%·100%·97.2%, 의견 검색 재현율은 두 측정 6회 모두 80%로 목표(90%·80%) 충족. 주제 분류 정확도는 사람 라벨이 필요해 기준점 이후 재지 않았고, 2026-11-17 측정값 75%(사람 라벨 44건, 목표 80%)로 미달 |
 | AC95 | (ExperienceSurveyApiTest.java, ExperienceSurveyRealServerTest.java, ResponsePage.experience.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖). 테스트 기간에만 설정을 켬 |
 | AC96 | (TrialApiTest.java, TrialDisabledApiTest.java, TrialAnalysisQuotaTest.java, TrialStartRateLimitRealServerTest.java, trial.test.tsx) | 구현 — 테스트 있음(골든 실행기 밖). 공모전 기간에만 설정을 켬 |
 
-구현 상태: 2026-11-15 main e2f633b 기준, 코드·골든 대조 (AC34·AC59는 2026-11-17 갱신, AC21·AC31·AC35·AC94는 2026-11-18 evals 베이스라인 `evals/results/2026-11-17T0623`·`T0648`·`T0651`과 주제 분류 정확도 `T1356`으로 갱신, 시험 위치 열은 2026-12-04 main ed59326 기준으로 갱신)
+구현 상태: 2026-11-15 main e2f633b 기준, 코드·골든 대조 (AC59는 2026-11-17 갱신, AC34는 2026-12-06 PR #185 측정으로 갱신, AC21·AC31·AC35·AC94는 2026-12-06 강의 90 기준점 `evals/results/2026-12-03T0218`·`T0224`·`T0229`와 개선 회차 R2 `2026-12-04T1241`·`T1342`·`T1349`(`T1249`는 `llm_unavailable`로 제외, R2는 #208로 main에 머지)로 갱신하고 주제 분류 정확도만 2026-11-17 `T1356` 그대로, 시험 위치 열은 2026-12-04 main ed59326 기준으로 갱신)

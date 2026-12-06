@@ -112,3 +112,18 @@ docker image prune -f   # 이전 빌드가 남긴 이름 없는 이미지를 지
   docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --single-transaction' < 백업파일.dump
   docker compose start app
   ```
+
+### 배포 전 확인
+
+- 배포 방식: 백엔드는 서버 1대(EC2, docker compose)라 위 명령으로 사람이 다시 배포한다. 프론트는 `main`에 머지되면 Vercel이 자동으로 배포한다. CI(GitHub Actions)는 PR과 `main`에서 빌드와 시험만 하고 배포하지 않는다(ARCHITECTURE 10절 배포 결정, `.github/workflows/ci.yml`).
+- 그래서 백엔드가 바뀐 PR을 머지한 뒤 서버를 다시 배포하기 전까지는 새 화면과 옛 서버가 어긋날 수 있다.
+- 모델·프롬프트·RAG 설정·판정 규칙을 바꾼 배포는 아래 네 가지를 지킨다. 그 밖의 코드 변경은 1만 확인한다. evals를 돌리는 시점은 `evals/EVAL_DESIGN.md` 4절 "주기"를 따른다.
+  1. 배포할 `main` 커밋의 CI가 성공했다(골든 테스트를 포함한 전체 시험).
+  2. 그 `main` 커밋으로 evals를 live로 돌려 `evals/results/history.csv`에 남겼고, 절대 규칙 지표(근거 없는 숫자, 개인정보 외부 전송, 인젝션 실패, 근거 범위 위반)가 0건이다.
+  3. 이미 목표를 달성한 지표가 직전 배포 때의 측정보다 `evals/EVAL_DESIGN.md` 6절의 허용 오차를 넘게 떨어지면 배포를 보류한다.
+     - `evals/EVAL_DESIGN.md` 6절에 허용 오차가 없는 지표(근거 인용률 등)는 직전보다 떨어지면 사람이 원인을 보고 배포 여부를 정해 4번처럼 기록한다.
+  4. 보류를 풀고 배포할 때는 사람이 근거를 PR이나 아래 기록에 남긴다.
+- 기록
+  - 2026-11-26 파서·매처 모델 상향(#173): live 3회(`2026-11-26T0508`·`T0513`·`T0518`) 뒤 다시 배포.
+  - 2026-12-04 개선 회차 R2(#208): 기준점과 같은 환경에서 live 3회(`2026-12-04T1241`·`T1342`·`T1349`. `T1249`는 `llm_unavailable`로 제외).
+- 배포 뒤 확인은 이 절 맨 위의 `docker compose logs`와 5절의 `/health`로 한다.

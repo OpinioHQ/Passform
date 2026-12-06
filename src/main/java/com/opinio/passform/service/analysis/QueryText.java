@@ -63,6 +63,15 @@ final class QueryText {
 	private static final Set<String> FILLERS = Set.of("가장", "제일", "많이", "자주", "나온", "뭐야", "뭐지", "어때", "지금까지", "현재까지",
 			"들어왔어", "받았어", "모였어");
 
+	// 문항 문구 끝의 요청 말(TargetMatching.withinNote). 문구에서 target을 뺀 나머지가 이것과 조사뿐이면 그 문항으로 본다.
+	// 붙여 쓴 꼴("적어주세요")은 REQUEST_VERBS + REQUEST_ENDINGS로 본다.
+	private static final Set<String> REQUEST_VERBS = Set.of("적어", "써", "작성해", "입력해", "알려", "말해", "남겨", "기재해");
+
+	private static final List<String> REQUEST_ENDINGS = List.of("주세요", "주십시오");
+
+	private static final Set<String> REQUEST_WORDS = Set.of("적어", "써", "작성해", "입력해", "알려", "말해", "남겨", "기재해", "주세요",
+			"주십시오", "작성하세요", "있다면", "자유롭게", "간단히", "간단하게", "구체적으로", "짧게", "무엇인가요", "무엇입니까");
+
 	// #139 정렬 표현의 모양. sort가 있을 때만 쓴다. 조사는 낱말 끝에 붙을 때만 허용한다.
 	private static final String SORT_PARTICLES = "(으로|로|대로|이|가|은|는|을|를|의|에)?";
 
@@ -505,6 +514,23 @@ final class QueryText {
 		Set<String> options = choiceOptions(versions);
 		return tokens(rest).stream()
 			.allMatch(word -> OPTION_PARTICLES.contains(word) || isGeneric(word) && !isOptionWord(word, options));
+	}
+
+	// 문항 문구에서 target을 뺀 나머지가 조사와 요청 말뿐인가(TargetMatching.withinNote). 일반어는 허용하지 않는다.
+	static boolean onlyParticlesAndRequestWords(String rest) {
+		return tokens(rest).stream().allMatch(word -> OPTION_PARTICLES.contains(word) || isRequestWord(word));
+	}
+
+	private static boolean isRequestWord(String word) {
+		if (REQUEST_WORDS.contains(word)) {
+			return true;
+		}
+		for (String ending : REQUEST_ENDINGS) {
+			if (word.endsWith(ending) && REQUEST_VERBS.contains(word.substring(0, word.length() - ending.length()))) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// 조사를 뗀 꼴까지 선택지와 같은 낱말인가.

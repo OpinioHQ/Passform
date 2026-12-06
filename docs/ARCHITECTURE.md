@@ -164,7 +164,7 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 
 - **결정(2026-11-05, 사용자):** 도메인 하나를 사서 프론트는 `app.<도메인>`(Vercel, 루트 `frontend/`), 백엔드는 `api.<도메인>`(AWS)로 둔다. 소셜 로그인은 Google이다.
 - 이유: 도메인이 아예 다르면 세션 쿠키가 제3자 쿠키가 되어 Safari 등에서 로그인이 깨질 수 있다. Vercel 프록시는 요청이 120초로 제한되고, 업로드 본문 한도와 `vercel.app` 승인 가능 여부를 확인하지 못했다. 백엔드 HTTPS에 어차피 도메인이 필요하다.
-- 세션 쿠키는 `Secure`, `SameSite=Lax`. CORS는 `app.<도메인>` 출처만 허용하고 자격 증명을 허용한다. CSRF는 켜 두고, 로그인 없는 응답 제출(SPEC 199행)까지 확인한다.
+- 세션 쿠키는 `Secure`, `SameSite=Lax`이고 브라우저를 닫으면 지워진다. **결정(2026-12-06, 사용자, #211):** Google 로그인 세션은 요청이 12시간 없거나(`server.servlet.session.timeout`, `SESSION_IDLE_TIMEOUT`) 로그인한 지 24시간이 지나면(`passform.session.max-age`, `SESSION_MAX_AGE`) 끝난다. 절대 만료는 Spring Security보다 앞의 `SessionMaxAgeFilter`가 서버 메모리 세션에 둔 로그인 시각 속성(주입한 `Clock` 기준)으로 판정하고, 지난 세션은 다음 요청에서 끝내 비로그인으로 처리한다. 체험 세션은 제외한다(유휴 24시간, SPEC 4절). 세션은 서버 메모리에 있어 재배포하면 로그아웃되는 것은 그대로다. CORS는 `app.<도메인>` 출처만 허용하고 자격 증명을 허용한다. CSRF는 켜 두고, 로그인 없는 응답 제출(SPEC 199행)까지 확인한다.
 - Google 콜백은 `https://api.<도메인>/login/oauth2/code/google`, 권한은 `openid`, `email`, `profile`만 쓴다. 등록하지 않은 Google 계정으로 로그인되는지 직접 확인한다.
 - **결정(2026-11-08, 사용자):** 도메인은 `passform.kr`이다. 프론트 `https://app.passform.kr`, 백엔드 `https://api.passform.kr`.
 - **결정(2026-11-08, 사용자):** EC2 1대(서울, Ubuntu 24.04, t3.small)에 docker compose로 백엔드, Postgres, Caddy(자동 HTTPS)를 둔다. DB 포트는 밖에 열지 않는다. DB는 하루 1회 백업한다. 동료 소수가 일주일 쓰는 규모를 가정했고, 동시 300명(AC34)은 보장하지 못한다. 설정은 `deploy/`, 절차는 `deploy/README.md`.

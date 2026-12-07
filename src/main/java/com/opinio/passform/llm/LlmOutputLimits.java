@@ -13,6 +13,10 @@ final class LlmOutputLimits {
 	// 50건 묶음 × 한 건 약 25토큰({"key":"a49","label":15자}) ≈ 1,260토큰 → 4.8배.
 	static final int CLASSIFY_THEMES = 6_000;
 
+	// 주제 목록만 돌려받는다. 요청대로면 5개 × 15자 ≈ 100토큰. 넘침(관찰 최대 6개)과 이름 상한 30자를 잡아도
+	// 6개 × 30자 + 괄호·따옴표 ≈ 200토큰 → 5배(개선 회차 R4, 2026-12-08).
+	static final int SELECT_THEMES = 1_000;
+
 	// 한국어 1~2문장(약 200자) ≈ 210토큰 → 4.8배. summarize_theme·summarize_topic 공통.
 	static final int SUMMARIZE = 1_000;
 

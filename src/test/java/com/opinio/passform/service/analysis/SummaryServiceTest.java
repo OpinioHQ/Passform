@@ -24,6 +24,8 @@ import java.util.UUID;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.networknt.schema.Error;
@@ -535,6 +537,16 @@ class SummaryServiceTest {
 		assertThat(llm.classifications()).isEmpty();
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "", "{}", "{\"themes\":null}", "{\"themes\":\"가\"}", "[]", "{\"themes\":[1]}" })
+	void 주제_목록_출력이_규칙_밖이면_503이다(String output) {
+		llm.selectOutputOverride = output;
+		Fixture fixture = sixAnswers();
+
+		assertUnavailable(fixture, MOTIVE_TARGET);
+		assertThat(llm.classifications()).isEmpty();
+	}
+
 	@Test
 	void 주제_이름이_30자를_넘으면_503이다() {
 		llm.selectOutputOverride = "{\"themes\":[\"" + "가".repeat(31) + "\"]}";
@@ -598,6 +610,7 @@ class SummaryServiceTest {
 
 	@Test
 	void 라벨이_빈_분류_응답은_503이다() {
+		llm.selectOutputOverride = "{\"themes\":[\"주제\"]}";
 		llm.labeler = text -> "  ";
 
 		assertUnavailable(motiveForm().response(1, true, answers("q3", "답")), MOTIVE_TARGET);

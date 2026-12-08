@@ -60,7 +60,7 @@ public class ThemeClassifier {
 
 	// answers는 호출한 쪽의 ID → 가린 답이다. 보낸 ID마다 라벨 하나를 돌려준다.
 	// 사람이 정한 것(2026-11-08): 라벨이 빠지거나 비면 재시도 없이 503이다.
-	// 사람이 정한 것(2026-12-08): 주제 이름이 잘못됐거나 목록 밖 라벨이 오면 재시도 없이 503이다.
+	// 사람이 정한 것(2026-12-08): 주제 목록 출력의 꼴이 틀리거나(themes가 문자열 배열이 아님) 주제 이름이 잘못됐거나 목록 밖 라벨이 오면 재시도 없이 503이다.
 	public Map<String, String> classify(String questionNote, Map<String, String> answers) {
 		List<String> ids = new ArrayList<>(answers.keySet());
 		List<String> themes = selectThemes(questionNote, ids, answers);
@@ -98,16 +98,24 @@ public class ThemeClassifier {
 		String output = client.respond(new LlmRequest("select_themes", MODEL, selectPrompt,
 				input(questionNote, null, null, items), "theme_list", themesSchema(), 0.0,
 				LlmOutputLimits.SELECT_THEMES));
-		JsonNode raw;
+		JsonNode root;
 		try {
-			raw = JSON.readTree(output).path("themes");
+			root = JSON.readTree(output);
 		}
 		catch (JacksonException e) {
 			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
 		}
+		// 빈 출력(모델 거절)·themes 누락·null·배열 아님은 "주제 없음"이 아니라 장애다. 검증된 빈 배열만 전부 기타로 간다.
+		JsonNode raw = root == null || !root.isObject() ? null : root.get("themes");
+		if (raw == null || !raw.isArray()) {
+			throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
+		}
 		Set<String> themes = new LinkedHashSet<>();
 		for (JsonNode node : raw) {
-			String theme = node.asString("").strip();
+			if (!node.isString()) {
+				throw new DomainException(ErrorCode.LLM_UNAVAILABLE);
+			}
+			String theme = node.asString().strip();
 			if (ThemeTally.OTHER.equals(theme)) {
 				continue;
 			}

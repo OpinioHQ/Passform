@@ -14,6 +14,7 @@ public final class LlmModels {
 		Map<String, String> models = new LinkedHashMap<>();
 		models.put("parse_query", OpenAiQueryParser.MODEL);
 		models.put("match_conditions", LlmConditionMatcher.MODEL);
+		models.put("select_themes", ThemeClassifier.MODEL);
 		models.put("classify_themes", ThemeClassifier.MODEL);
 		models.put("summarize", SummaryWriter.MODEL);
 		models.put("embedding", OpenAiClient.EMBEDDING_MODEL);

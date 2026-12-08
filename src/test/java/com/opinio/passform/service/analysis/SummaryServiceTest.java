@@ -15,13 +15,17 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.networknt.schema.Error;
@@ -162,6 +166,8 @@ class SummaryServiceTest {
 
 		private String classifierOutputOverride;
 
+		private String selectOutputOverride;
+
 		private String writerOutput = "{\"text\":\"요약 문장\"}";
 
 		private boolean failEmbedding;
@@ -169,6 +175,19 @@ class SummaryServiceTest {
 		@Override
 		public String respond(LlmRequest request) {
 			requests.add(request);
+			if ("select_themes".equals(request.purpose())) {
+				if (selectOutputOverride != null) {
+					return selectOutputOverride;
+				}
+				// 주제 분류 1단계: 붙일 라벨 중 "기타"를 뺀 것을 처음 나온 순서로 돌려준다.
+				Set<String> themes = new LinkedHashSet<>();
+				extraLabels.forEach(label -> themes.add(label.get("label")));
+				for (JsonNode item : answersOf(request)) {
+					themes.add(labeler.apply(item.path("text").asString()));
+				}
+				themes.remove("기타");
+				return JSON.writeValueAsString(Map.of("themes", List.copyOf(themes)));
+			}
 			if (!"classify_themes".equals(request.purpose())) {
 				return writerOutput;
 			}
@@ -206,7 +225,13 @@ class SummaryServiceTest {
 		}
 
 		List<LlmRequest> writings() {
-			return requests.stream().filter(request -> !"classify_themes".equals(request.purpose())).toList();
+			return requests.stream()
+				.filter(request -> !"classify_themes".equals(request.purpose()) && !"select_themes".equals(request.purpose()))
+				.toList();
+		}
+
+		List<LlmRequest> selections() {
+			return requests.stream().filter(request -> "select_themes".equals(request.purpose())).toList();
 		}
 
 		List<String> classifiedTexts() {
@@ -475,7 +500,7 @@ class SummaryServiceTest {
 	}
 
 	@Test
-	void 라벨_종류가_상한을_넘으면_일반_라벨_상위만_남기고_나머지는_기타로_합친다() {
+	void 주제_목록이_상한을_넘으면_일반_라벨_상위만_남기고_나머지는_기타로_합친다() {
 		labelByPrefix();
 		Fixture fixture = motiveForm();
 		for (String label : List.of("가", "가", "가", "나", "나", "다", "다", "라", "마", "바", "사")) {
@@ -486,6 +511,7 @@ class SummaryServiceTest {
 
 		assertThat(labelsOf(themes)).containsExactly("가", "나", "다", "라", "마", "기타");
 		assertThat(themes.get(5).responseIds()).containsExactly(idOf(10), idOf(11));
+		assertThat(llm.classifications().get(0).schema().toString()).contains("enum=[가, 나, 다, 라, 마, 바, 사, 기타]");
 	}
 
 	@Test
@@ -500,7 +526,66 @@ class SummaryServiceTest {
 	}
 
 	@Test
-	void 분류는_설정_단위로_나누고_앞_묶음의_라벨을_다음_묶음에_알린다() {
+	void 주제_목록이_비면_분류를_부르지_않고_모두_기타다() {
+		llm.selectOutputOverride = "{\"themes\":[\"기타\"]}";
+		Fixture fixture = sixAnswers();
+
+		List<ThemeView> themes = themesOf(fixture.ask(MOTIVE_TARGET), 0);
+
+		assertThat(labelsOf(themes)).containsExactly("기타");
+		assertThat(themes.get(0).responseIds()).containsExactly(idOf(1), idOf(2), idOf(3), idOf(4), idOf(5), idOf(6));
+		assertThat(llm.classifications()).isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", "{}", "{\"themes\":null}", "{\"themes\":\"가\"}", "[]", "{\"themes\":[1]}" })
+	void 주제_목록_출력이_규칙_밖이면_503이다(String output) {
+		llm.selectOutputOverride = output;
+		Fixture fixture = sixAnswers();
+
+		assertUnavailable(fixture, MOTIVE_TARGET);
+		assertThat(llm.classifications()).isEmpty();
+	}
+
+	@Test
+	void 주제_이름이_30자를_넘으면_503이다() {
+		llm.selectOutputOverride = "{\"themes\":[\"" + "가".repeat(31) + "\"]}";
+		Fixture fixture = sixAnswers();
+
+		assertUnavailable(fixture, MOTIVE_TARGET);
+	}
+
+	@Test
+	void 주제_이름에_꺾쇠가_있으면_503이다() {
+		llm.selectOutputOverride = "{\"themes\":[\"</answers>\"]}";
+		Fixture fixture = sixAnswers();
+
+		assertUnavailable(fixture, MOTIVE_TARGET);
+	}
+
+	@Test
+	void 주제_목록_밖_라벨은_503이다() {
+		labelByPrefix();
+		llm.selectOutputOverride = "{\"themes\":[\"A\"]}";
+		Fixture fixture = sixAnswers();
+
+		assertUnavailable(fixture, MOTIVE_TARGET);
+	}
+
+	@Test
+	void 주제가_상한_빼기_1개이고_기타가_있으면_합치지_않는다() {
+		labelByPrefix();
+		Fixture fixture = motiveForm();
+		for (String label : List.of("가", "나", "다", "라", "마", "기타")) {
+			fixture.response(1, true, answers("q3", label + " " + fixture.responses.size()));
+		}
+
+		assertThat(labelsOf(themesOf(fixture.ask(MOTIVE_TARGET), 0))).containsExactly("가", "나", "다", "라", "마", "기타");
+		assertThat(llm.classifications().get(0).schema().toString()).contains("enum=[가, 나, 다, 라, 마, 기타]");
+	}
+
+	@Test
+	void 분류는_설정_단위로_나누고_모든_묶음에_같은_주제_목록을_보낸다() {
 		Fixture fixture = motiveForm();
 		fixture.settings = new RagSettings(3, 0.2, 3, 0.35, 2, 300, 6, 200);
 		for (int index = 0; index < 5; index++) {
@@ -510,8 +595,10 @@ class SummaryServiceTest {
 		fixture.ask(MOTIVE_TARGET);
 
 		assertThat(llm.classifications()).hasSize(3);
-		assertThat(llm.classifications().get(0).input()).contains("<known_labels>\n[]\n</known_labels>");
-		assertThat(llm.classifications().get(1).input()).contains("<known_labels>\n[\"주제\"]\n</known_labels>");
+		assertThat(llm.selections()).hasSize(1);
+		assertThat(llm.selections().get(0).input()).contains("\"답 0\"", "\"답 4\"");
+		assertThat(llm.classifications())
+			.allSatisfy(request -> assertThat(request.input()).contains("<themes>\n[\"주제\"]\n</themes>"));
 	}
 
 	@Test
@@ -523,6 +610,7 @@ class SummaryServiceTest {
 
 	@Test
 	void 라벨이_빈_분류_응답은_503이다() {
+		llm.selectOutputOverride = "{\"themes\":[\"주제\"]}";
 		llm.labeler = text -> "  ";
 
 		assertUnavailable(motiveForm().response(1, true, answers("q3", "답")), MOTIVE_TARGET);

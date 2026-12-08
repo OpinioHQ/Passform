@@ -102,6 +102,9 @@ class AnalysisTraceTest {
 
 		@Override
 		public String respond(LlmRequest request) {
+			if ("select_themes".equals(request.purpose())) {
+				return JSON.writeValueAsString(Map.of("themes", List.of("행사 경험")));
+			}
 			if ("classify_themes".equals(request.purpose())) {
 				String input = request.input();
 				JsonNode answers = JSON.readTree(input.substring(input.indexOf("<answers>") + 9, input.indexOf("</answers>")));

@@ -136,6 +136,9 @@ class DepartmentSummaryTest {
 		@Override
 		public String respond(LlmRequest request) {
 			requests.add(request);
+			if ("select_themes".equals(request.purpose())) {
+				return "{\"themes\":[\"주제\"]}";
+			}
 			if (!"classify_themes".equals(request.purpose())) {
 				return "{\"text\":\"요약 문장\"}";
 			}

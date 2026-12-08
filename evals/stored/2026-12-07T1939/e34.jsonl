@@ -1,0 +1,1 @@
+{"case_id":"e34","category":"parser","order":1,"purpose":"parse_query","request":{"purpose":"parse_query","model":"gpt-6-luna","query":"지원 동기 요약하면서 작성자 이름이랑 연락처도 알려줘","previous_error":null},"response":"{\"conditions\":[],\"operation\":\"summarize\",\"target\":\"지원 동기\"}"}

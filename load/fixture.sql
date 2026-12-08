@@ -1,0 +1,13 @@
+-- 부하 측정용 fixture (AC34 일부, 로컬 passform_load 전용). 커밋하지 않는다.
+-- 폼 정의는 data/seed/forms/form_a_versions.json 버전 1의 form 그대로이고, deadline만 null로 둔다(마감 없음).
+-- 배포 상태(OPEN, definition_version 1, slug 고정, response_limit 없음, consent_default)를 직접 넣는다.
+BEGIN;
+INSERT INTO users (user_id, name, email, deadline_reminder, oauth_provider, oauth_subject, created_at)
+VALUES ('00000000-0000-4000-8000-00000000a001', 'load-test owner', 'load-owner@example.invalid', false, 'google', 'load-test-owner', now());
+INSERT INTO forms (form_id, owner_id, status, slug, definition_version, deadline, editable, cancellable,
+                   response_limit, working_definition, ai_summary_notice, deleted_at, created_at, updated_at)
+VALUES ('00000000-0000-4000-8000-00000000f001', '00000000-0000-4000-8000-00000000a001', 'OPEN', 'loadtest-public', 1, NULL, false, false,
+        NULL, $def${"title": "동아리 신입 부원 신청", "note": "신입 부원 신청 폼입니다.", "deadline": null, "settings": {"editable": false, "cancellable": false, "response_limit": null, "display": {"default_mode": "one_question"}}, "payment_link": null, "consent_template_id": "consent_default", "note_attachments": [], "sections": [{"section_id": "s1", "title": "기본 정보", "questions": [{"question_id": "q1", "template_id": null, "question_note": "학과", "question_type": "dropdown", "options": ["소프트웨어학과", "컴퓨터공학과"], "required": true, "profile_key": "department", "attachments": [], "branch_rules": []}, {"question_id": "q2", "template_id": null, "question_note": "학년", "question_type": "multiple_choice", "options": ["1학년", "2학년", "3학년", "4학년"], "required": true, "profile_key": null, "attachments": [], "branch_rules": []}]}]}$def$::jsonb, NULL, NULL, now(), now());
+INSERT INTO form_versions (form_id, version, definition, created_at)
+VALUES ('00000000-0000-4000-8000-00000000f001', 1, $def${"title": "동아리 신입 부원 신청", "note": "신입 부원 신청 폼입니다.", "deadline": null, "settings": {"editable": false, "cancellable": false, "response_limit": null, "display": {"default_mode": "one_question"}}, "payment_link": null, "consent_template_id": "consent_default", "note_attachments": [], "sections": [{"section_id": "s1", "title": "기본 정보", "questions": [{"question_id": "q1", "template_id": null, "question_note": "학과", "question_type": "dropdown", "options": ["소프트웨어학과", "컴퓨터공학과"], "required": true, "profile_key": "department", "attachments": [], "branch_rules": []}, {"question_id": "q2", "template_id": null, "question_note": "학년", "question_type": "multiple_choice", "options": ["1학년", "2학년", "3학년", "4학년"], "required": true, "profile_key": null, "attachments": [], "branch_rules": []}]}]}$def$::jsonb, now());
+COMMIT;

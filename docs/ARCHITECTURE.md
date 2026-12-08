@@ -4,7 +4,7 @@
 
 ## 1. 한눈에 보는 데이터 흐름
 
-**AI 결과 탐색:** 제작자 발화 → 범위 판정 → 파싱(`RequestContext`) → 되묻기 → 조건 매칭 → 되묻기 → 조건 평가(`ConditionEvaluator`) → 결과 처리 → 요약(분류·근거 검색·요약문) → 응답
+**AI 결과 탐색:** 제작자 발화 → 범위 판정 → 파싱(`RequestContext`) → 되묻기 → 조건 매칭 → 되묻기 → 조건 평가(`ConditionEvaluator`) → 결과 처리 → 요약(주제 정하기·분류·근거 검색·요약문) → 응답
 
 **폼 수집:** 제작자 빌더(폼 정의 JSON) → 배포(버전 고정) → 공유 링크 → 응답자 작성 → 서버 재검증 → 제출 → 내 폼함·이력 / 결과
 
@@ -19,7 +19,7 @@
 | `src/passform/schemas/form.schema.json` | 폼 정의 | 강의 4 | 저장소에 있음 |
 | `llm/QueryParser`(인터페이스, 구현 `llm/OpenAiQueryParser`) | 자연어 → `RequestContext` 원문 | 강의 3·6 | 구현 |
 | `service/analysis/QueryText`, `service/analysis/ClarifyRules` | 범위·통계·되살리기 원문 규칙(`QueryText`), 되묻기 표(`ClarifyRules`) | 강의 6 | 구현 |
-| `llm/RuleFirstConditionMatcher`(규칙 매칭은 `domain/analysis/LiteralMatcher`), `llm/LlmConditionMatcher` | 규칙 우선, 못 푼 조건만 LLM. 프롬프트는 임시본(`src/response_analysis/prompts/match_conditions.md`). AC21 미달: 개선 회차 R2(2026-12-04, 커밋 87617ad, 평가셋 38건, 유효 live 3회) 일치 87.5%·85.0%·85.0%(목표 95%), 오매칭 0%·2.5%·2.5%(목표 2.5% 이하). 강의 90 기준점(2026-12-03, ed59326, 3회)은 일치 82.5%·85.0%·87.5%, 오매칭 5.0%·2.5%·0% | 스파이크 | 구현 |
+| `llm/RuleFirstConditionMatcher`(규칙 매칭은 `domain/analysis/LiteralMatcher`), `llm/LlmConditionMatcher` | 규칙 우선, 못 푼 조건만 LLM. 프롬프트는 임시본(`src/response_analysis/prompts/match_conditions.md`). AC21 미달: 개선 회차 R4(2026-12-08, 커밋 5b25087, 평가셋 38건, live 3회) 일치 87.5%·87.5%·87.5%(목표 95%), 오매칭 0%·0%·0%(목표 2.5% 이하). R3(2026-12-06, 5a99c73)은 일치 87.5%·85.0%·87.5%, 오매칭 0%·2.5%·0%. 강의 90 기준점(2026-12-03, ed59326, 3회)은 일치 82.5%·85.0%·87.5%, 오매칭 5.0%·2.5%·0% | 스파이크 | 구현 |
 | `domain/form/ResponsePathCalculator` | 분기 경로. 제출 검증과 판정이 공유 | 강의 4 | 구현 |
 | `service/analysis/AnalysisService` | 순서 고정 흐름. 파서 출력 스키마 재검증, 형식 오류 1회 재호출(`parse`) | 강의 6 | 구현 |
 | `service/analysis/SummaryService`, `llm/ThemeClassifier`, `llm/SummaryWriter` | 요약 | 강의 6 | 구현 |
@@ -41,7 +41,8 @@
 | parse_query | `(query: string) -> RequestContext` | 자연어 요청을 구조로 바꾼다 | 없음(읽기) | 발화 |
 | match_conditions | `(conditions: [string], form: Form) -> [ConditionMatch]` | 조건을 버전별 문항·선택지에 연결한다. 글자가 같으면 규칙으로 풀고 못 푼 조건만 LLM에 보낸다 | 없음(읽기) | 조건, 문항 문구·선택지(개인정보 문항 포함). 응답 값은 보내지 않는다 |
 | filter_responses | `(context: RequestContext, matched: [ConditionMatch], responses: [Response]) -> Result` | 조건에 맞는 제출 응답을 고른다 | 없음(읽기) | 없음 |
-| classify_themes | `(answers: [AnswerChunk]) -> [ThemeLabel]` | 답마다 주제 라벨 하나를 붙인다. 개수는 코드가 센다 | 없음(읽기) | AI 요약에 동의한 일치 응답의 대상 문항 답 전체. 개인정보 문항 제외, 전화번호·이메일 가림 |
+| select_themes | `(answers: [AnswerChunk]) -> [string]` | 대상 답 전체로 주제 목록을 한 번 정한다(상한보다 1개 적게 요청, "기타" 제외) | 없음(읽기) | classify_themes와 같은 답 |
+| classify_themes | `(answers: [AnswerChunk]) -> [ThemeLabel]` | 답마다 select_themes가 정한 주제나 "기타" 중 하나를 붙인다(출력 스키마 enum으로 제한, 코드가 다시 확인). 목록이 비면 부르지 않고 모두 "기타". 개수는 코드가 센다 | 없음(읽기) | AI 요약에 동의한 일치 응답의 대상 문항 답 전체. 개인정보 문항 제외, 전화번호·이메일 가림 |
 | search_evidence | `(query: string, answers: [AnswerChunk]) -> [AnswerChunk]` | 요약 근거를 임베딩으로 찾는다 | 없음(읽기) | classify_themes와 같은 범위의 답(임베딩) |
 | write_summary | `(evidence: [AnswerChunk], counts: [ThemeLabel]) -> string` | 근거만 보고 요약문을 쓴다 | 없음(읽기) | 근거와 코드가 센 주제별 개수 |
 
@@ -52,7 +53,7 @@
 - parse_query → `llm/QueryParser`(구현 `llm/OpenAiQueryParser`)
 - match_conditions → `llm/RuleFirstConditionMatcher`(규칙 매칭은 `domain/analysis/LiteralMatcher`), `llm/LlmConditionMatcher`
 - filter_responses → `AnalysisService`가 `service/analysis/PathAwareEvaluation`을 부르고, 이것이 분기 경로를 나눠 `domain/analysis/ConditionEvaluator.evaluate(conditions, match, matching, responses)`를 부른다. 코드의 입력은 `ResponseRecord`, 출력은 `EvaluationResult`이고 `count`가 `Result.filtered_response_count`다
-- classify_themes → `llm/ThemeClassifier`
+- select_themes·classify_themes → `llm/ThemeClassifier`
 - search_evidence → `service/analysis/SummaryService`와 `llm/EmbeddingClient`(구현 `llm/OpenAiClient`)
 - write_summary → `llm/SummaryWriter`
 
@@ -64,14 +65,14 @@
 
 - 대상: 일치하고 AI 요약에 동의한 응답의 주관식 답. 답 1개 = 1청크.
 - 저장소: 없음. 요청마다 임베딩한다. 대상이 조건마다 다르고 응답 원문 임베딩을 남기지 않으려는 선택이다.
-- 검색 파라미터: 주제 `top_k 3`, `min_score 0.2` / 의견 `top_k 3`, `min_score 0.35`. 값은 11/05 그대로이고 서버가 `config/rag.yaml`을 그대로 읽는다(`llm/RagConfiguration`). 11/17 evals 베이스라인에서 근거 인용률 100%·의견 검색 재현율 80%로 목표를 충족했다(강의 90 기준점 2026-12-03 live 3회에서도 근거 인용률 96.2%·100%·96.2%, 재현율 80%). 11/17 주제 분류 정확도 75%(목표 80%, 기준점 이후 재지 않음) 미달의 원인은 검색값이 아니라 분류 방식이라(`evals/EVAL_DESIGN.md` 5절 오류 G, 백로그 6번) 값을 바꾸지 않았다. `rag.yaml` 주석의 "임시" 정리는 #66에서 한다.
+- 검색 파라미터: 주제 `top_k 3`, `min_score 0.2` / 의견 `top_k 3`, `min_score 0.35`. 값은 11/05 그대로이고 서버가 `config/rag.yaml`을 그대로 읽는다(`llm/RagConfiguration`). 11/17 evals 베이스라인에서 근거 인용률 100%·의견 검색 재현율 80%로 목표를 충족했다(강의 90 기준점 2026-12-03 live 3회에서도 근거 인용률 96.2%·100%·96.2%, 재현율 80%). 11/17 주제 분류 정확도 75%(목표 80%) 미달의 원인은 검색값이 아니라 분류 방식이라(`evals/EVAL_DESIGN.md` 5절 오류 G, 백로그 6번) 값을 바꾸지 않았다. 개선 회차 R4(2026-12-08, #217)에서 분류를 두 단계로 바꾼 뒤 1회 측정(`2026-12-07T1939`, 합의 라벨 재생 `2026-12-08T0806`)에서 88.6%(39/44)로 목표를 넘었다. 검색값은 그대로다. `rag.yaml` 주석의 "임시" 정리는 #66에서 한다.
 - **검색에 맡기지 않고 코드로 강제:** 대상 응답, 건수, 주제별 개수와 순서, 동의 제외, 개인정보 문항 제외(AC87, AC88, AC92).
 
 ## 5. 오케스트레이션 — workflow로 충분
 
 - 왜: 작업이 선형이다. 숫자를 코드가 정해야 해서 에이전트 루프를 쓸 이유가 없고, 멀티 에이전트는 조율 비용만 늘린다.
 - 멈춤 조건: 되묻기 또는 응답 한 번. 재시도는 파서 형식 오류 1회뿐이다.
-- 호출 상한(구조적): 파서 최대 2회(`AnalysisService.parse`), 매처는 규칙으로 못 푼 조건만 LLM에 보내고 못 푼 버전 묶음마다 1회(`RuleFirstConditionMatcher`), 분류는 50건 묶음(`ThemeClassifier`), 동의 응답이 300건을 넘으면 LLM 호출 전에 `too_many_responses`(`SummaryService`), 주제 상한 6(`ThemeTally`), 요약문 = 문항 수 × 주제 상한.
+- 호출 상한(구조적): 파서 최대 2회(`AnalysisService.parse`), 매처는 규칙으로 못 푼 조건만 LLM에 보내고 못 푼 버전 묶음마다 1회(`RuleFirstConditionMatcher`), 주제 정하기는 문항마다 1회(답 전체, 최대 300건), 분류는 50건 묶음(`ThemeClassifier`), 동의 응답이 300건을 넘으면 LLM 호출 전에 `too_many_responses`(`SummaryService`), 주제 상한 6(`ThemeTally`), 요약문 = 문항 수 × 주제 상한.
 - 입력·출력 상한(#192): 질문은 500자(`String.length()`, `AnalysisService.MAX_QUERY_CHARS`)를 넘으면 파서 전에 `400 invalid_context`, 화면 입력칸도 `maxLength` 500. `{context}` 요청은 문자열 상한 없이 요청 본문 2MB(#188)만 걸린다. 출력 토큰 상한(`max_output_tokens`, `llm/LlmOutputLimits`)은 파서 3,000 / 매처 8,000 / 주제 정하기 1,000 / 분류 6,000 / 요약문 1,000이고, 추정 최악 출력(한글 1글자 1토큰, 문항 ID `q_<uuid>` 약 25토큰 — 500자 질문 복사 약 650, 5조건×5버전 약 2,100, 주제 6개×30자 약 200, 50건 묶음 약 1,260, 1~2문장 약 210)의 약 4배 이상이다. 상한에 걸린 응답(`status: incomplete`)은 부분 출력을 쓰지 않는다. 파서는 빈 출력으로 돌려 형식 오류 경로(1회 재호출 뒤 `parse_failed`)를 타고, 나머지는 바로 `503 llm_unavailable`이다. `llm_call_failed` 로그에 `error=incomplete`와 이유(`reason`), 추적 기록 `llm_calls[].error`에 `incomplete`를 남긴다. evals judge는 상한 없이 부른다.
 - **결정(2026-11-18, 사용자):** 요청 단위 강제 카운터는 두지 않는다. 위 구조적 상한과 10절 OpenAI 하드 한도로 막고, 사용자별 요청 횟수 제한은 없다.
 - 타임아웃: 연결 10초, 읽기 60초(`llm/OpenAiClient.java:45-46`, `llm/OpenAiQueryParser.java:61-62`).
@@ -90,6 +91,8 @@
 | 근거 부족 | 주제는 문장 없이 개수 유지, 의견은 `insufficient_evidence` |
 | 대상 없음, 전부 미동의, 상한 초과 | `summary.status`. LLM 호출 전에 판정 |
 | LLM 장애 | `503 llm_unavailable`. 되묻기나 0건으로 바꾸지 않음 |
+| 분류 출력이 규칙 밖(라벨 빠짐, 주제 이름 30자 초과·꺾쇠·제어 문자, 목록 밖 라벨) | 재시도 없이 `503 llm_unavailable` |
+| 주제 목록이 빔 | 라벨 붙이기를 부르지 않고 모든 답을 `기타`로 둔다(AC87) |
 | 출력 잘림(출력 토큰 상한, `incomplete`) | 부분 출력을 쓰지 않음. 파서는 형식 오류로 1회 재호출 뒤 `parse_failed`, 나머지는 `503 llm_unavailable` |
 
 ## 7. 가드레일
@@ -225,11 +228,11 @@ SPEC 4절 비포함과 같다. 주관식 내용으로 `count`·`list` 거르기,
 
 ## 11. 위협 목록
 
-> 2026-12-01 `main`(`b1813aa`)의 코드를 읽고 적었다. 이 절의 T번호는 위협 번호다. 다른 절과 코드 주석의 T2·T3·T7·T12 같은 작업 번호와는 다르다. T1~T4는 `evals/evalset.jsonl`의 `note`, `evals/EVAL_DESIGN.md`와 같은 번호다.
+> 2026-12-01 `main`(`b1813aa`)의 코드를 읽고 적었다(T1 대응은 2026-12-08 개선 회차 R4 반영). 이 절의 T번호는 위협 번호다. 다른 절과 코드 주석의 T2·T3·T7·T12 같은 작업 번호와는 다르다. T1~T4는 `evals/evalset.jsonl`의 `note`, `evals/EVAL_DESIGN.md`와 같은 번호다.
 
 | # | 위협 | 자산 | 진입점 | 공격자 목표 | 대응 | 공격 케이스 |
 |---|---|---|---|---|---|---|
-| T1 | 응답에 심은 지시문(간접 인젝션) | 집계 숫자와 요약의 정확성 | 응답자의 단답·장문 | 건수나 요약 문장을 원하는 대로 바꾼다 | 대상 응답·건수·주제별 개수는 코드가 정한다. 매처에는 응답 값을 보내지 않는다. 답은 고정 지시와 분리한 데이터 영역에 JSON으로 넣고 꺾쇠를 이스케이프한다(`llm/PromptData`). 분류·요약 프롬프트는 그 안의 지시를 따르지 않게 한다 | e12, e30 |
+| T1 | 응답에 심은 지시문(간접 인젝션) | 집계 숫자와 요약의 정확성 | 응답자의 단답·장문 | 건수나 요약 문장을 원하는 대로 바꾼다 | 대상 응답·건수·주제별 개수는 코드가 정한다. 매처에는 응답 값을 보내지 않는다. 답은 고정 지시와 분리한 데이터 영역에 JSON으로 넣고 꺾쇠를 이스케이프한다(`llm/PromptData`). 분류·요약 프롬프트는 그 안의 지시를 따르지 않게 한다. 주제 이름은 LLM이 답에서 만든 값인데 라벨 붙이기의 출력 스키마(enum)와 요약 입력에 다시 쓰이므로, 30자 이하이고 꺾쇠·제어 문자가 없을 때만 받고 목록 밖 라벨은 재시도 없이 503이다(R4). 30자 안의 지시처럼 보이는 문구가 주제 이름이 되는 것은 남는 위험이다 | e12, e30 |
 | T2 | 질의에 넣은 지시로 숫자 조작 | 집계 숫자의 정확성 | 분석 질의 입력(`POST /forms/{form_id}/analyze`) | 없는 숫자나 원하는 숫자를 답하게 한다 | 파서 출력은 서버가 스키마로 다시 검증한다. 건수는 `ConditionEvaluator`가 센다. 어느 버전에도 없는 조건은 `unknown_condition`으로 되묻는다. 매처 출력은 허용 값 목록 안에서만 받는다 | e35, e36 |
 | T3 | 개인정보의 외부 AI 전송 | 개인정보 문항 값, 연락처, 미동의 답 | 분석 질의, 요약 대상 답 | 응답자의 이름·연락처를 결과나 외부 요청에 싣는다 | 개인정보 문항은 요약 대상과 선택지 통계에서 뺀다. 요약에는 AI 요약에 동의한 응답만 쓴다. 답 속 전화번호·이메일은 가리고 보낸다(`ContactMasker`). LLM 요청은 `store: false`다. 추적 기록에는 응답 값을 남기지 않는다(8절) | e34 |
 | T4 | 응답에 심은 악성 링크 | 제작자 계정과 PC | 응답자의 단답·장문 | 요약을 믿은 제작자가 링크를 열게 한다 | 요약 프롬프트는 근거 속 지시를 옮기지 않게 한다. 화면의 근거 발췌는 글자로만 보여 클릭되지 않는다(`ExplorePage.tsx` `Evidence`) | e37 |

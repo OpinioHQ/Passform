@@ -215,7 +215,8 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
     prompts/parse_query.md           # 강의 3 — 파싱 프롬프트
     prompts/match_conditions.md      # 조건 매칭(LLM 매처) 프롬프트
     prompts/summarize.md             # 강의 6 — 요약문 생성 프롬프트
-    prompts/classify_themes.md       # 강의 6 — 주제 분류 프롬프트
+    prompts/select_themes.md         # 주제 정하기 프롬프트(주제 분류 1단계, 개선 회차 R4)
+    prompts/classify_themes.md       # 강의 6 — 주제 분류 프롬프트(2단계: 정한 주제나 기타로 라벨)
   src/main/java/com/opinio/passform/        # 백엔드 구현 코드(Spring Boot)
   src/main/java/com/opinio/passform/llm/    # 강의 6 — 도구 구현(파서·조건 매처·주제 분류·요약·임베딩 클라이언트)
   frontend/src/                      # 프론트엔드 구현 코드(React)
@@ -245,7 +246,8 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
     results/labels/                  # 강의 7 — 사람 라벨 시트(judge 라벨·주제 라벨, 합의본은 *_consensus.csv)
     judge_labels.jsonl               # 강의 7 — judge 검증용 사람 라벨
     theme_labels.jsonl               # 강의 7 — 주제 분류 정확도용 사람 라벨
-    stored/2026-11-17T0651/          # 강의 7 — 베이스라인 3회차의 LLM 요청·응답 저장본(stored 재현용, 다른 run은 올리지 않음)
+    stored/2026-11-17T0651/          # 강의 7 — 베이스라인 3회차의 LLM 요청·응답 저장본(stored 재현용)
+    stored/2026-12-07T1939/          # 강의 90 — 개선 회차 R4 1회차 저장본(주제 분류 정확도 측정 회차). 다른 run은 올리지 않음
   data/seed/                         # 예시 데이터이자 골든 테스트 fixture
 ```
 </details>
@@ -725,7 +727,7 @@ npm test                          # Vitest 테스트
 ./gradlew evals --args="--mode live --max-calls N"   # Windows PowerShell: .\gradlew.bat evals --args="--mode live --max-calls N"
 ```
 
-**API 키 없이 베이스라인 재현(stored 모드)** — 저장해 둔 LLM 응답을 다시 재생합니다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)의 저장본만 있습니다(`evals/stored/2026-11-17T0651/`). 1·2회차는 결과 파일로만 남깁니다.
+**API 키 없이 베이스라인 재현(stored 모드)** — 저장해 둔 LLM 응답을 다시 재생합니다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)과 개선 회차 R4 1회차 `2026-12-07T1939`(주제 라벨 측정 회차)의 저장본만 있습니다(`evals/stored/`). 나머지 run은 결과 파일로만 남깁니다. R4 저장본은 R4 커밋이 들어간 `main`에서 `--from 2026-12-07T1939`로 재생하고, 주제 분류 정확도는 `evals/results/2026-12-08T0806.json`(88.6%)과 비교합니다.
 
 이 저장본은 평가셋이 33건이던 때의 것입니다. 그 뒤 평가셋(38건)과 질의 처리 코드가 바뀌어 지금 `main`에서는 같은 결과가 나오지 않으므로, 저장본을 올린 커밋 `8db17a4`를 따로 받아 실행합니다.
 

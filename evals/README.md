@@ -16,8 +16,8 @@
 - `OPENAI_API_KEY`는 OS 환경변수로만 읽는다. live는 `--max-calls`(사람이 승인한 수)가 필수이고, 닿기 전에 멈춘다.
 - 베이스라인은 머지된 `main` 커밋에서 돌린다. 작업 트리에 바뀐 파일이 있으면 결과의 `commit`이 `-dirty`로 남는다.
 - 강의 90 기준점(`2026-12-03T0218`·`T0224`·`T0229`)은 Windows `core.autocrlf=true`(CRLF 체크아웃)에서 쟀다. 개선 회차도 같은 환경에서 잰다. LF 체크아웃에서는 내용이 같아도 `dataset_sha256`이 `ea3d6e6e4c6c`에서 `1586df0f6026`으로 바뀌고 프롬프트 줄바꿈도 달라져 비교할 수 없다.
-- live 응답은 `evals/stored/<run_id>/`에 저장된다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)만 올리고, 나머지 run은 올리지 않는다(`.gitignore`). 그 run들은 결과 파일(`results/<run_id>.json`)로만 남는다.
-- API 키 없이 재현하려면 `./gradlew evals --args="--mode stored --from 2026-11-17T0651"`을 실행한다.
+- live 응답은 `evals/stored/<run_id>/`에 저장된다. 저장소에는 베이스라인 3회차 `2026-11-17T0651`(judge·주제 라벨 기준 회차)과 개선 회차 R4 1회차 `2026-12-07T1939`(주제 라벨 측정 회차)만 올리고, 나머지 run은 올리지 않는다(`.gitignore`). 그 run들은 결과 파일(`results/<run_id>.json`)로만 남는다.
+- API 키 없이 재현하려면 `./gradlew evals --args="--mode stored --from <run_id>"`을 실행한다. `2026-11-17T0651`은 저장본을 올린 커밋 `8db17a4`에서 돌린다(그 뒤 평가셋과 코드가 바뀌었고, R4부터는 주제 정하기 호출이 더해져 지금 `main`에서는 재생되지 않는다. 루트 README의 evals 절). `2026-12-07T1939`는 R4 커밋이 들어간 `main`에서 돌리고 주제 분류 정확도는 `results/2026-12-08T0806.json`과 비교한다.
   - 비교 기준: 케이스별 출력·호출은 `results/2026-11-17T0651.json`, 주제 분류 정확도를 포함한 현재 지표 값은 사람 라벨을 반영한 `results/2026-11-17T1356.json`과 비교한다(`T0651`에서는 주제 분류 정확도가 `not_measured`). `requests_changed`가 0이고 `met_status`가 `evaluated`면 재현된 것이다.
   - 확인한 환경: Windows, Git 기본 설정 `core.autocrlf=true`(프롬프트를 CRLF로 체크아웃). 저장된 요청의 `instructions` 99개가 CRLF를 포함하고, `PromptData`·`Judge`는 줄바꿈을 정규화하지 않으며, 러너는 요청을 문자열까지 정확히 비교한다.
   - 제한: macOS·Linux나 `core.autocrlf=false` 등 LF 체크아웃에서는 내용 변경 없이도 `requests_changed`가 99가 되고 `hold:not_comparable`(모든 `met`이 null)로 표시된다. 지표 값은 같게 나온다(프롬프트를 LF로 바꿔 실행해 확인). 러너의 줄바꿈 정규화는 사람 승인 뒤의 후속 작업이다.
@@ -60,3 +60,5 @@
 1. 한 줄이 답 하나다. `theme_list`(그 run에서 나온 주제 목록) 중 하나를 `human_label`에 적는다. 어디에도 맞지 않으면 `기타`다.
 2. `--import-labels`로 옮기면 `theme_labels.jsonl`에 `{"run_id","case_id","response_id","question_id","label"}` 줄이 붙는다.
 3. 주제 이름은 run마다 LLM이 새로 만들기 때문에, 러너는 같은 run(stored로 다시 돌린 run 포함)의 분류기 출력과만 비교한다. 다른 run에서는 주제 분류 정확도가 `not_measured`로 남는다.
+4. 라벨 대상은 2026-11-17과 같은 답 44건(e21 3건, e23 5건, e30 19건, e31 17건)이다. 시트 전체(요약 대상 답 전부)에서 이 44줄만 뽑은 시트를 `<run_id>_theme_labels_44.csv`로, 두 사람이 따로 매긴 뒤 합의한 시트를 `<run_id>_theme_labels_consensus.csv`로 둔다.
+5. 측정 회차마다 한 회만 라벨한다. 2026-11-17은 judge 라벨과 같은 3회차 `T0651`을, 개선 회차 R4는 정확도를 보기 전에 정한 1회차 `2026-12-07T1939`를 라벨했다. 나머지 회차는 `not_measured`로 남는다.

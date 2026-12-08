@@ -134,10 +134,12 @@ class LlmOutputLimitTest {
 
 	@Test
 	void 분류_요청에는_classify_themes_상한_6000을_보낸다() {
-		replyText("{\"labels\":[{\"key\":\"a0\",\"label\":\"비용\"}]}");
+		// 두 단계가 같은 응답을 받는다. 1단계는 themes만, 2단계는 labels만 읽는다.
+		replyText("{\"themes\":[\"비용\"],\"labels\":[{\"key\":\"a0\",\"label\":\"비용\"}]}");
 
 		new ThemeClassifier(client(), RagConfiguration.load()).classify("지원 동기", Map.of("r1", "비용이 부담된다"));
 
+		assertThat(JSON.readTree(bodies.get(0)).path("max_output_tokens").asInt()).isEqualTo(1_000);
 		assertThat(lastMaxOutputTokens()).isEqualTo(6_000);
 	}
 

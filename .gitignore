@@ -43,6 +43,7 @@ logs/*
 !logs/trace.jsonl
 
 ### evals ###
-# LLM 요청·응답 저장본(evals 러너 stored 모드). 베이스라인 3회차(judge·주제 라벨 기준 회차)만 올리고 나머지는 따로 공유한다.
+# LLM 요청·응답 저장본(evals 러너 stored 모드). 베이스라인 3회차(judge·주제 라벨 기준 회차)와 R4 1회차(주제 라벨 측정 회차)만 올리고 나머지는 따로 공유한다.
 evals/stored/*
 !evals/stored/2026-11-17T0651/
+!evals/stored/2026-12-07T1939/

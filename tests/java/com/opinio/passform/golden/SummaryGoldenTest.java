@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -293,12 +294,31 @@ class SummaryGoldenTest {
 		@Override
 		public String respond(LlmRequest request) {
 			requestBodies.add(request.toString());
+			if ("select_themes".equals(request.purpose())) {
+				return selectThemes(request.input());
+			}
 			if ("classify_themes".equals(request.purpose())) {
 				classifyCalls++;
 				return classify(request.input());
 			}
 			writeCalls++;
 			return JSON.writeValueAsString(Map.of("text", "요약 문장"));
+		}
+
+		// 주제 분류 1단계: 요청의 답에 붙일 labels 값 중 "기타"를 뺀 것을 처음 나온 순서로 주제 목록으로 돌려준다.
+		private String selectThemes(String input) {
+			String block = input.substring(input.indexOf("<answers>") + "<answers>".length(), input.indexOf("</answers>"));
+			Set<String> themes = new LinkedHashSet<>();
+			for (JsonNode item : JSON.readTree(block)) {
+				String answerKey = answerKeyByMaskedText.get(item.path("text").asString());
+				if (answerKey == null || !labels.containsKey(answerKey)) {
+					throw new AssertionError("모의 분류기: labels에 없는 답을 요청받았다: " + answerKey);
+				}
+				if (!"기타".equals(labels.get(answerKey))) {
+					themes.add(labels.get(answerKey));
+				}
+			}
+			return JSON.writeValueAsString(Map.of("themes", List.copyOf(themes)));
 		}
 
 		// 요청 본문의 <answers>에 있는 답에만 라벨을 준다.

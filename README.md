@@ -208,6 +208,8 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
     spikes/<가설>.md                 # 강의 4 — 기술 타당성 스파이크
     ARCHITECTURE.md                  # 강의 6 — 아키텍처 설계서
     prompts/delegation_<기능>.md     # 강의 5 — 기능별 위임 프롬프트와 검증 루프 기록(첫 위임: condition_evaluator)
+    success_results.md               # PROBLEM 5절 성공 지표 결과(최종 평가 집계)
+    observation_tasks.md             # PROBLEM 5절 관찰 과업 진행안과 기록
   src/passform/schemas/form.schema.json     # 폼 정의 스키마(SPEC 3절의 정본)
   src/response_analysis/
     schemas/request_context.schema.json     # 강의 3 — 출력 스키마
@@ -249,6 +251,7 @@ Passform은 팀원의 경험에서 시작했습니다. 동아리 신청서와 �
     stored/2026-11-17T0651/          # 강의 7 — 베이스라인 3회차의 LLM 요청·응답 저장본(stored 재현용)
     stored/2026-12-07T1939/          # 강의 90 — 개선 회차 R4 1회차 저장본(주제 분류 정확도 측정 회차). 다른 run은 올리지 않음
   data/seed/                         # 예시 데이터이자 골든 테스트 fixture
+  load/                              # AC34 부하 시험 스크립트와 측정 요약
 ```
 </details>
 
@@ -272,6 +275,7 @@ ex) feat: 예약 Dto 수정 (#31)
 - 커밋 메시지는 **한글로** 작성 (50자 이내)
 - 파일명, 디렉토리명은 **커밋 메시지에 작성 금지**
 - `:` 뒤에만 스페이스 있음 → `feat: 메시지`
+- 예외 — 강의 90 개선 회차 커밋: 제목을 `R<번호> | 대상: <케이스 id> | 가설: <한 문장>`으로 쓰고 evals 러너 `--change`에 같은 문자열을 넣는다(태그·이슈 번호·50자 제한 예외). 기각한 회차는 `git revert <수정 커밋>`으로 되돌리고 되돌림 커밋 본문에 판정 근거를 적는다.
 </details>
 
 <details>
@@ -811,6 +815,9 @@ TRACE_PSEUDONYM_KEY=로컬용-임의의-긴-문자열
 | 위협 목록 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 11절 |
 | 골든 테스트 | 케이스 `tests/harness/golden_cases.yaml`, 실행기 `tests/java/com/opinio/passform/golden/` |
 | 수용 기준(AC)과 시험 위치 | [docs/SPEC.md](docs/SPEC.md) 6절 끝의 표 |
+| 부하 시험(AC34) | [load/](load/) — README, 스크립트, 측정 요약 |
+| 성공 지표 결과 | [docs/success_results.md](docs/success_results.md) |
+| 관찰 과업 | [docs/observation_tasks.md](docs/observation_tasks.md) |
 
 </details>
 

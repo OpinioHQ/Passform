@@ -994,11 +994,13 @@ textarea::placeholder {
   font-size: 12px;
   margin-top: 3px;
 }
+/* 옆 글자가 길어도 줄어들지 않게 해 원 모양을 유지한다. */
 .success-icon {
   background: var(--color-success);
   border-radius: 50%;
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   color: var(--color-canvas);
   display: flex;
   align-items: center;

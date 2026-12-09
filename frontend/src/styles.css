@@ -2015,7 +2015,7 @@ textarea::placeholder {
   .demo-ribbon span:last-child {
     display: none;
   }
-  /* 내 폼함 카드: 여백은 모든 카드가 .panel 기본값(24px)을 쓰고, 버튼 너비를 고정해 제목 칸 너비를 카드마다 맞춘다. */
+  /* 내 폼함 카드: 여백은 모든 카드가 .panel 기본값(24px)을 쓰고, 버튼은 글자 너비에 맞추고 줄어들거나 줄바꿈되지 않게 한다. */
   .form-line {
     align-items: flex-start;
   }
@@ -2031,7 +2031,7 @@ textarea::placeholder {
   }
   .form-line .btn {
     flex-shrink: 0;
-    min-width: 108px;
+    white-space: nowrap;
     font-size: 12px;
     padding: 0 10px;
   }

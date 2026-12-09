@@ -34,7 +34,7 @@ export function LandingPage({
           <p className="landing-rise landing-rise-3">
             받은 폼은 놓치지 않고, 만든 폼은 더 명료하게.
             <br />
-            작성부터 제출, 응답 탐색까지 <span className="landing-brand">Passform</span>에서
+            작성부터 제출, 탐색까지 <span className="landing-brand">Passform</span>에서
             이어가세요.
           </p>
           <div className="button-row landing-rise landing-rise-4">

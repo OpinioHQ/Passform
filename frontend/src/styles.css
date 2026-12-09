@@ -2015,16 +2015,23 @@ textarea::placeholder {
   .demo-ribbon span:last-child {
     display: none;
   }
-  .saved-form.resume {
-    padding: 18px;
-  }
+  /* 내 폼함 카드: 여백은 모든 카드가 .panel 기본값(24px)을 쓰고, 버튼 너비를 고정해 제목 칸 너비를 카드마다 맞춘다. */
   .form-line {
     align-items: flex-start;
   }
+  .form-line > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
   .form-line h3 {
     font-size: 15px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
   .form-line .btn {
+    flex-shrink: 0;
+    min-width: 108px;
     font-size: 12px;
     padding: 0 10px;
   }

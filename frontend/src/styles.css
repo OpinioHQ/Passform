@@ -2087,9 +2087,14 @@ textarea::placeholder {
     --landing-gutter: var(--space-4);
     --landing-rhythm: var(--space-12);
   }
+  /* 휴대폰: 버튼 줄과 첫 카드 사이, 제목과 설명 사이를 조금 더 띄운다. */
+  .landing-hero {
+    padding-bottom: calc(var(--landing-rhythm) + var(--space-4));
+  }
   .landing-hero h1 {
     font-size: 42px;
     letter-spacing: -1.2px;
+    margin-bottom: calc(var(--space-8) + var(--space-2));
   }
   .landing-hero p {
     font-size: 16px;

@@ -1971,6 +1971,11 @@ textarea::placeholder {
   .heading-row {
     align-items: flex-start;
   }
+  /* 응답 화면: 제목과 버튼이 한 줄에 다 들어가지 않으면 버튼을 제목 아래 줄로 내려 제목이 줄바꿈되지 않게 한다. */
+  .response-page .heading-row {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
   .heading-row h1 {
     font-size: 25px;
   }

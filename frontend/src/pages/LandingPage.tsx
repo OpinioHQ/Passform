@@ -20,6 +20,10 @@ export function LandingPage({
   const features = useRevealOnce<HTMLDivElement>();
   return (
     <div className="landing-page">
+      <div className="top-notice">
+        Passform은 2027년 1월 1일에 서비스를 종료했습니다. 필요한 응답은 1월 16일까지 이 화면 맨
+        아래 개인정보처리방침의 문의처로 요청해 주세요. 남은 데이터는 1월 17일에 모두 지웁니다.
+      </div>
       <section className="landing-hero">
         {/* 등장 효과: landing-rise-N 순서로 한 번 떠오른다(CSS만, 움직임 줄이기면 없음). */}
         <div className="landing-hero-copy">
